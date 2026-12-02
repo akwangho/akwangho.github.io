@@ -58,6 +58,7 @@ header p{margin-top:8px;font-size:.9rem;color:var(--ink-soft)}
 }
 .notice strong{color:var(--ink)}
 .notice a{color:var(--jade);text-decoration:none;border-bottom:1px dotted currentColor}
+.notice .src-note{display:block;margin-top:8px;font-size:.8rem}
 
 /* ── section head ─────────────────────── */
 .section-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:36px 0 16px}
@@ -98,6 +99,8 @@ header p{margin-top:8px;font-size:.9rem;color:var(--ink-soft)}
   display:inline-block;font-size:.72rem;font-weight:800;color:var(--jade);
   border:1px solid currentColor;border-radius:5px;padding:0 5px;margin-right:6px;vertical-align:2px;
 }
+.def .sense{font-size:.75rem;font-weight:800;color:var(--amber);margin-right:2px}
+.def .alt{display:block;margin-top:4px;font-size:.78rem;font-weight:500;color:var(--ink-soft)}
 .eg{margin-top:9px;padding-left:12px;border-left:2px solid var(--line);font-size:.86rem;color:var(--ink-soft)}
 .eg .label{font-weight:800;color:var(--amber);margin-right:4px}
 .src{margin-top:12px;font-size:.74rem;color:var(--ink-soft)}
@@ -143,20 +146,21 @@ footer a{color:var(--jade);text-decoration:none}
 <header>
   <span class="eyebrow">南一國語 五乙 · 詞語練習</span>
   <h1>語詞解釋 <span class="accent">補充頁</span></h1>
-  <p>參考已經寫完的例子，把還沒寫的解釋補齊 —— 釋義取自教育部《國語辭典簡編本》</p>
+  <p>參考已經寫完的例子，把還沒寫的解釋補齊 —— 釋義優先採用教育部《重編國語辭典修訂本》</p>
 </header>
 
 <div class="wrap">
 
   <div class="notice">
     <strong>這份頁面補了 9 個還沒寫的語詞：</strong>爭執、慰問、畢業、相聚、翻修、磊落、坦誠、區分、敵對。<br>
-    解釋以 <a href="https://dict.concised.moe.edu.tw/" target="_blank" rel="noopener">教育部《國語辭典簡編本》</a> 為主，例句也大多直接引用辭典。頁面下方的「已完成的例子」是原本寫好的部分，可以對照句型。
+    釋義一律以 <a href="https://dict.revised.moe.edu.tw/" target="_blank" rel="noopener">教育部《重編國語辭典修訂本》</a> 為第一優先；該典只有古文書證、語感較難時，例句才取自《國語辭典簡編本》或改寫成小學生容易懂的白話句子。
+    <span class="src-note">※ 每張卡片下方的「來源」都直接連到該詞在重編本的條目，可以點開核對。</span>
   </div>
 
   <div class="section-head">
     <h2>一、這次補上的語詞</h2>
     <span class="count">9 個</span>
-    <span class="note">點卡片下方的連結可看辭典原文</span>
+    <span class="note">釋義：重編國語辭典修訂本</span>
   </div>
 
   <div class="grid">
@@ -171,8 +175,8 @@ footer a{color:var(--jade);text-decoration:none}
         <span class="tag">新補充</span>
       </div>
       <p class="def"><span class="label">釋義</span>各執己見，不肯相讓。</p>
-      <p class="eg"><span class="label">例句</span>人與人之間若能互相關懷、互相信賴，許多爭執自然消弭於無形。</p>
-      <p class="src">來源：<a href="https://dict.concised.moe.edu.tw/search.jsp?word=%E7%88%AD%E5%9F%B7" target="_blank" rel="noopener">教育部辭典 · 爭執</a></p>
+      <p class="eg"><span class="label">例句</span>人與人之間若能互相關懷、互相信賴，許多爭執自然消弭於無形。（簡編本例句）</p>
+      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=117319" target="_blank" rel="noopener">重編國語辭典修訂本 · 爭執</a></p>
     </article>
 
     <article class="word">
@@ -184,9 +188,9 @@ footer a{color:var(--jade);text-decoration:none}
         </div>
         <span class="tag">新補充</span>
       </div>
-      <p class="def"><span class="label">釋義</span>安慰問候。</p>
-      <p class="eg"><span class="label">例句</span>閒暇時，她常和朋友到養老院慰問老人。</p>
-      <p class="src">來源：<a href="https://dict.concised.moe.edu.tw/search.jsp?word=%E6%85%B0%E5%95%8F" target="_blank" rel="noopener">教育部辭典 · 慰問</a></p>
+      <p class="def"><span class="label">釋義</span>安慰問候。<span class="alt">重編本另註：也作「慰存」。</span></p>
+      <p class="eg"><span class="label">例句</span>閒暇時，她常和朋友到養老院慰問老人。（簡編本例句）</p>
+      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=161433" target="_blank" rel="noopener">重編國語辭典修訂本 · 慰問</a></p>
     </article>
 
     <article class="word">
@@ -198,9 +202,9 @@ footer a{color:var(--jade);text-decoration:none}
         </div>
         <span class="tag">新補充</span>
       </div>
-      <p class="def"><span class="label">釋義</span>在學校修完全部的課程。</p>
-      <p class="eg"><span class="label">例句</span>哥哥今年要從國小畢業了，全家人都替他高興。</p>
-      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/search.jsp?word=%E7%95%A2%E6%A5%AD" target="_blank" rel="noopener">教育部《重編國語辭典修訂本》· 畢業</a></p>
+      <p class="def"><span class="label">釋義</span>在學校或訓練班修完全部的課程。<span class="alt">重編本另有第二義：籃球五次犯滿，戲稱為「畢業」。</span></p>
+      <p class="eg"><span class="label">例句</span>哥哥今年要從國小畢業了，全家人都替他高興。（補充例句）</p>
+      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=18012" target="_blank" rel="noopener">重編國語辭典修訂本 · 畢業</a></p>
     </article>
 
     <article class="word">
@@ -212,9 +216,9 @@ footer a{color:var(--jade);text-decoration:none}
         </div>
         <span class="tag">新補充</span>
       </div>
-      <p class="def"><span class="label">釋義</span>彼此會合、同在一起。</p>
-      <p class="eg"><span class="label">例句</span>我長年在外工作，只有逢年過節才會返鄉與家人相聚。</p>
-      <p class="src">來源：<a href="https://dict.concised.moe.edu.tw/search.jsp?word=%E7%9B%B8%E8%81%9A" target="_blank" rel="noopener">教育部辭典 · 相聚</a></p>
+      <p class="def"><span class="label">釋義</span>彼此會合。</p>
+      <p class="eg"><span class="label">例句</span>我長年在外工作，只有逢年過節才會返鄉與家人相聚。（簡編本例句）</p>
+      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=109577" target="_blank" rel="noopener">重編國語辭典修訂本 · 相聚</a></p>
     </article>
 
     <article class="word">
@@ -226,9 +230,9 @@ footer a{color:var(--jade);text-decoration:none}
         </div>
         <span class="tag">新補充</span>
       </div>
-      <p class="def"><span class="label">釋義</span>依舊有的規模重新加以修建。</p>
-      <p class="eg"><span class="label">例句</span>這座廟宇經過翻修後，已煥然一新。</p>
-      <p class="src">來源：<a href="https://dict.concised.moe.edu.tw/search.jsp?word=%E7%BF%BB%E4%BF%AE" target="_blank" rel="noopener">教育部辭典 · 翻修</a></p>
+      <p class="def"><span class="label">釋義</span>重新修造。</p>
+      <p class="eg"><span class="label">例句</span>這座廟宇經過翻修後，頓時煥然一新。（重編本例句）</p>
+      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=34788" target="_blank" rel="noopener">重編國語辭典修訂本 · 翻修</a></p>
     </article>
 
     <article class="word">
@@ -240,9 +244,9 @@ footer a{color:var(--jade);text-decoration:none}
         </div>
         <span class="tag">新補充</span>
       </div>
-      <p class="def"><span class="label">釋義</span>形容胸懷坦蕩，心地光明。</p>
-      <p class="eg"><span class="label">例句</span>他行事光明磊落，絕不做偷偷摸摸的勾當。</p>
-      <p class="src">來源：<a href="https://dict.concised.moe.edu.tw/search.jsp?word=%E7%A3%8A%E8%90%BD" target="_blank" rel="noopener">教育部辭典 · 磊落</a></p>
+      <p class="def"><span class="label">釋義</span><span class="sense">③</span>形容胸懷坦蕩，心地光明。<span class="alt">重編本共收四義：①山高大的樣子 ②眾多錯雜的樣子 ③胸懷坦蕩 ④容儀俊偉；課文用的是第③義。</span></p>
+      <p class="eg"><span class="label">例句</span>他行事光明磊落，絕不做偷偷摸摸的勾當。（簡編本例句）</p>
+      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=59792" target="_blank" rel="noopener">重編國語辭典修訂本 · 磊落</a></p>
     </article>
 
     <article class="word">
@@ -255,8 +259,8 @@ footer a{color:var(--jade);text-decoration:none}
         <span class="tag">新補充</span>
       </div>
       <p class="def"><span class="label">釋義</span>坦白真誠。</p>
-      <p class="eg"><span class="label">例句</span>朋友之間，就是要坦誠相見、肝膽相照。</p>
-      <p class="src">來源：<a href="https://dict.concised.moe.edu.tw/search.jsp?word=%E5%9D%A6%E8%AA%A0" target="_blank" rel="noopener">教育部辭典 · 坦誠</a></p>
+      <p class="eg"><span class="label">例句</span>朋友之間，就是要肝膽相照、坦誠相見。（重編本例句）</p>
+      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=51272" target="_blank" rel="noopener">重編國語辭典修訂本 · 坦誠</a></p>
     </article>
 
     <article class="word">
@@ -268,9 +272,9 @@ footer a{color:var(--jade);text-decoration:none}
         </div>
         <span class="tag">新補充</span>
       </div>
-      <p class="def"><span class="label">釋義</span>區別劃分。</p>
-      <p class="eg"><span class="label">例句</span>這對雙胞胎姊妹長得實在太像了，連親戚朋友都無法區分。</p>
-      <p class="src">來源：<a href="https://dict.concised.moe.edu.tw/search.jsp?word=%E5%8D%80%E5%88%86" target="_blank" rel="noopener">教育部辭典 · 區分</a></p>
+      <p class="def"><span class="label">釋義</span>區別劃分。<span class="alt">重編本相似詞：劃分。</span></p>
+      <p class="eg"><span class="label">例句</span>這對雙胞胎姊妹長得實在太像了，連親戚朋友都無法區分。（簡編本例句）</p>
+      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=103005" target="_blank" rel="noopener">重編國語辭典修訂本 · 區分</a></p>
     </article>
 
     <article class="word">
@@ -282,9 +286,9 @@ footer a{color:var(--jade);text-decoration:none}
         </div>
         <span class="tag">新補充</span>
       </div>
-      <p class="def"><span class="label">釋義</span>彼此因利害相衝突，或所處立場不同，而採取的一種對抗、對立，甚至仇視的態度。</p>
-      <p class="eg"><span class="label">例句</span>辯論比賽時，敵對的雙方必須保持良好的風度。</p>
-      <p class="src">來源：<a href="https://dict.concised.moe.edu.tw/search.jsp?word=%E6%95%B5%E5%B0%8D" target="_blank" rel="noopener">教育部辭典 · 敵對</a></p>
+      <p class="def"><span class="label">釋義</span>彼此因利害相衝突，或所據立場不同，而採取的一種對抗，甚或仇視的態度。<span class="alt">重編本相反詞：親善、友好。</span></p>
+      <p class="eg"><span class="label">例句</span>辯論比賽時，敵對的雙方必須保持優良的風度。（重編本例句）</p>
+      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=44993" target="_blank" rel="noopener">重編國語辭典修訂本 · 敵對</a></p>
     </article>
 
   </div>
@@ -321,7 +325,7 @@ footer a{color:var(--jade);text-decoration:none}
 </div>
 
 <footer>
-  <p>資料來源：<a href="https://dict.concised.moe.edu.tw/" target="_blank" rel="noopener">教育部《國語辭典簡編本》</a> ／ <a href="https://dict.revised.moe.edu.tw/" target="_blank" rel="noopener">《重編國語辭典修訂本》</a></p>
+  <p>主要來源：<a href="https://dict.revised.moe.edu.tw/" target="_blank" rel="noopener">教育部《重編國語辭典修訂本》</a> ／ 例句補充：<a href="https://dict.concised.moe.edu.tw/" target="_blank" rel="noopener">《國語辭典簡編本》</a></p>
 </footer>
 
 </body>
