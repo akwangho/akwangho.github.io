@@ -1,0 +1,1771 @@
+{
+  "title": "Eat More Vegetables!",
+  "subtitle": "Veggie Speak Lab · 蔬菜口說實驗室",
+  "source": "https://www.youtube.com/watch?v=dfgUcVVO-KI",
+  "generated": "2026-12-04",
+  "count": 100,
+  "groups": [
+    {
+      "id": 1,
+      "title": "Veggie Basics",
+      "zh": "蔬菜入門",
+      "emoji": "🥕"
+    },
+    {
+      "id": 2,
+      "title": "Supermarket Trip",
+      "zh": "超市採買",
+      "emoji": "🛒"
+    },
+    {
+      "id": 3,
+      "title": "Food & Feelings",
+      "zh": "食物與心情",
+      "emoji": "💛"
+    },
+    {
+      "id": 4,
+      "title": "Cooking Time",
+      "zh": "動手煮蔬菜",
+      "emoji": "🍳"
+    },
+    {
+      "id": 5,
+      "title": "Salad & Sandwich",
+      "zh": "沙拉與三明治",
+      "emoji": "🥪"
+    },
+    {
+      "id": 6,
+      "title": "Onion & Cabbage",
+      "zh": "洋蔥與高麗菜",
+      "emoji": "🧅"
+    },
+    {
+      "id": 7,
+      "title": "Corn & Green Beans",
+      "zh": "玉米與四季豆",
+      "emoji": "🌽"
+    },
+    {
+      "id": 8,
+      "title": "Recipes & Tips",
+      "zh": "食譜與小撇步",
+      "emoji": "📖"
+    },
+    {
+      "id": 9,
+      "title": "Your Turn",
+      "zh": "換你說說看",
+      "emoji": "🎯"
+    },
+    {
+      "id": 10,
+      "title": "Raw Food Challenge",
+      "zh": "生食大挑戰",
+      "emoji": "🥗"
+    }
+  ],
+  "sentences": [
+    {
+      "id": 1,
+      "group": 1,
+      "text": "What are vegetables?",
+      "zh": "什麼是蔬菜？",
+      "focus": "vegetables",
+      "level": 1,
+      "duration": 1.64,
+      "audio": {
+        "opus": "audio/001.webm",
+        "m4a": "audio/001.m4a"
+      },
+      "source": {
+        "start": 55.62,
+        "end": 57.0
+      }
+    },
+    {
+      "id": 2,
+      "group": 1,
+      "text": "Lots of different colors, too.",
+      "zh": "也有很多不同的顏色。",
+      "focus": "different",
+      "level": 1,
+      "duration": 2.08,
+      "audio": {
+        "opus": "audio/002.webm",
+        "m4a": "audio/002.m4a"
+      },
+      "source": {
+        "start": 66.66,
+        "end": 68.48
+      }
+    },
+    {
+      "id": 3,
+      "group": 1,
+      "text": "Vegetables are healthy and delicious.",
+      "zh": "蔬菜既健康又美味。",
+      "focus": "Vegetables",
+      "level": 1,
+      "duration": 3.64,
+      "audio": {
+        "opus": "audio/003.webm",
+        "m4a": "audio/003.m4a"
+      },
+      "source": {
+        "start": 100.62,
+        "end": 104.0
+      }
+    },
+    {
+      "id": 4,
+      "group": 1,
+      "text": "Vegetables are good for you.",
+      "zh": "蔬菜對你有益。",
+      "focus": "Vegetables",
+      "level": 1,
+      "duration": 1.82,
+      "audio": {
+        "opus": "audio/004.webm",
+        "m4a": "audio/004.m4a"
+      },
+      "source": {
+        "start": 255.04,
+        "end": 256.6
+      }
+    },
+    {
+      "id": 5,
+      "group": 1,
+      "text": "Some people even say veggies for short.",
+      "zh": "有些人甚至會簡稱它們為 veggies。",
+      "focus": "veggies",
+      "level": 2,
+      "duration": 3.9,
+      "audio": {
+        "opus": "audio/005.webm",
+        "m4a": "audio/005.m4a"
+      },
+      "source": {
+        "start": 75.98,
+        "end": 79.62
+      }
+    },
+    {
+      "id": 6,
+      "group": 1,
+      "text": "Yes, we all need to eat more vegetables.",
+      "zh": "是的，我們都需要多吃蔬菜。",
+      "focus": "vegetables",
+      "level": 2,
+      "duration": 3.4,
+      "audio": {
+        "opus": "audio/006.webm",
+        "m4a": "audio/006.m4a"
+      },
+      "source": {
+        "start": 52.02,
+        "end": 55.16
+      }
+    },
+    {
+      "id": 7,
+      "group": 1,
+      "text": "Well, vegetables are plants that we can eat.",
+      "zh": "嗯，蔬菜是我們可以吃的植物。",
+      "focus": "vegetables",
+      "level": 2,
+      "duration": 4.48,
+      "audio": {
+        "opus": "audio/007.webm",
+        "m4a": "audio/007.m4a"
+      },
+      "source": {
+        "start": 57.0,
+        "end": 61.22
+      }
+    },
+    {
+      "id": 8,
+      "group": 1,
+      "text": "Ah, that sounds like something my mom would have said.",
+      "zh": "啊，那聽起來像是我媽媽會說的話。",
+      "focus": "something",
+      "level": 3,
+      "duration": 4.25,
+      "audio": {
+        "opus": "audio/008.webm",
+        "m4a": "audio/008.m4a"
+      },
+      "source": {
+        "start": 47.95,
+        "end": 51.94
+      }
+    },
+    {
+      "id": 9,
+      "group": 1,
+      "text": "They're healthy, but not always something people love to eat.",
+      "zh": "它們很健康，但不一定是人們愛吃的東西。",
+      "focus": "something",
+      "level": 3,
+      "duration": 4.56,
+      "audio": {
+        "opus": "audio/009.webm",
+        "m4a": "audio/009.m4a"
+      },
+      "source": {
+        "start": 90.92,
+        "end": 95.22
+      }
+    },
+    {
+      "id": 10,
+      "group": 1,
+      "text": "Each kind of vegetable has different kinds of vitamins in it.",
+      "zh": "每種蔬菜含有不同種類的維生素。",
+      "focus": "vegetable",
+      "level": 3,
+      "duration": 5.02,
+      "audio": {
+        "opus": "audio/010.webm",
+        "m4a": "audio/010.m4a"
+      },
+      "source": {
+        "start": 86.08,
+        "end": 90.84
+      }
+    },
+    {
+      "id": 11,
+      "group": 2,
+      "text": "What about corn?",
+      "zh": "玉米呢？",
+      "focus": "corn",
+      "level": 1,
+      "duration": 1.68,
+      "audio": {
+        "opus": "audio/011.webm",
+        "m4a": "audio/011.m4a"
+      },
+      "source": {
+        "start": 223.74,
+        "end": 225.16
+      }
+    },
+    {
+      "id": 12,
+      "group": 2,
+      "text": "He's shopping for vegetables.",
+      "zh": "他在買蔬菜。",
+      "focus": "vegetables",
+      "level": 1,
+      "duration": 2.54,
+      "audio": {
+        "opus": "audio/012.webm",
+        "m4a": "audio/012.m4a"
+      },
+      "source": {
+        "start": 309.46,
+        "end": 311.74
+      }
+    },
+    {
+      "id": 13,
+      "group": 2,
+      "text": "What are you shopping for?",
+      "zh": "你在買什麼？",
+      "focus": "shopping",
+      "level": 1,
+      "duration": 2.1,
+      "audio": {
+        "opus": "audio/013.webm",
+        "m4a": "audio/013.m4a"
+      },
+      "source": {
+        "start": 245.84,
+        "end": 247.68
+      }
+    },
+    {
+      "id": 14,
+      "group": 2,
+      "text": "How can I do that?",
+      "zh": "我該怎麼做？",
+      "focus": "How",
+      "level": 1,
+      "duration": 1.8,
+      "audio": {
+        "opus": "audio/014.webm",
+        "m4a": "audio/014.m4a"
+      },
+      "source": {
+        "start": 260.54,
+        "end": 262.08
+      }
+    },
+    {
+      "id": 15,
+      "group": 2,
+      "text": "I have to eat more vegetables.",
+      "zh": "我必須多吃蔬菜。",
+      "focus": "vegetables",
+      "level": 2,
+      "duration": 2.08,
+      "audio": {
+        "opus": "audio/015.webm",
+        "m4a": "audio/015.m4a"
+      },
+      "source": {
+        "start": 258.36,
+        "end": 260.18
+      }
+    },
+    {
+      "id": 16,
+      "group": 2,
+      "text": "I don't eat enough of them.",
+      "zh": "我吃得不夠多。",
+      "focus": "don't",
+      "level": 2,
+      "duration": 3.56,
+      "audio": {
+        "opus": "audio/016.webm",
+        "m4a": "audio/016.m4a"
+      },
+      "source": {
+        "start": 346.64,
+        "end": 349.94
+      }
+    },
+    {
+      "id": 17,
+      "group": 2,
+      "text": "He knows he doesn't eat enough of them.",
+      "zh": "他知道自己吃得不夠多。",
+      "focus": "doesn't",
+      "level": 2,
+      "duration": 3.28,
+      "audio": {
+        "opus": "audio/017.webm",
+        "m4a": "audio/017.m4a"
+      },
+      "source": {
+        "start": 312.4,
+        "end": 315.42
+      }
+    },
+    {
+      "id": 18,
+      "group": 2,
+      "text": "Some of them are ready to eat right away.",
+      "zh": "有些食物可以直接吃。",
+      "focus": "ready",
+      "level": 2,
+      "duration": 3.08,
+      "audio": {
+        "opus": "audio/018.webm",
+        "m4a": "audio/018.m4a"
+      },
+      "source": {
+        "start": 292.94,
+        "end": 295.76
+      }
+    },
+    {
+      "id": 19,
+      "group": 2,
+      "text": "I don't eat enough of them, but I don't really like them.",
+      "zh": "我吃得不夠多，但我真的不太喜歡它們。",
+      "focus": "don't",
+      "level": 3,
+      "duration": 4.66,
+      "audio": {
+        "opus": "audio/019.webm",
+        "m4a": "audio/019.m4a"
+      },
+      "source": {
+        "start": 249.7,
+        "end": 254.1
+      }
+    },
+    {
+      "id": 20,
+      "group": 2,
+      "text": "Remember, a supermarket is a really big store where you can buy all kinds of foods.",
+      "zh": "記住，超市是一間很大的商店，你可以在那裡買到各種食物。",
+      "focus": "supermarket",
+      "level": 3,
+      "duration": 6.34,
+      "audio": {
+        "opus": "audio/020.webm",
+        "m4a": "audio/020.m4a"
+      },
+      "source": {
+        "start": 286.54,
+        "end": 292.62
+      }
+    },
+    {
+      "id": 21,
+      "group": 3,
+      "text": "Those are good.",
+      "zh": "那些很好。",
+      "focus": "good",
+      "level": 1,
+      "duration": 1.42,
+      "audio": {
+        "opus": "audio/021.webm",
+        "m4a": "audio/021.m4a"
+      },
+      "source": {
+        "start": 274.54,
+        "end": 275.7
+      }
+    },
+    {
+      "id": 22,
+      "group": 3,
+      "text": "But they're yummy.",
+      "zh": "但它們很好吃。",
+      "focus": "they're",
+      "level": 1,
+      "duration": 1.86,
+      "audio": {
+        "opus": "audio/022.webm",
+        "m4a": "audio/022.m4a"
+      },
+      "source": {
+        "start": 423.72,
+        "end": 425.32
+      }
+    },
+    {
+      "id": 23,
+      "group": 3,
+      "text": "Are you warm enough?",
+      "zh": "你夠暖和嗎？",
+      "focus": "warm",
+      "level": 1,
+      "duration": 2.42,
+      "audio": {
+        "opus": "audio/023.webm",
+        "m4a": "audio/023.m4a"
+      },
+      "source": {
+        "start": 370.52,
+        "end": 372.68
+      }
+    },
+    {
+      "id": 24,
+      "group": 3,
+      "text": "We don't have enough money.",
+      "zh": "我們沒有足夠的錢。",
+      "focus": "don't",
+      "level": 1,
+      "duration": 3.04,
+      "audio": {
+        "opus": "audio/024.webm",
+        "m4a": "audio/024.m4a"
+      },
+      "source": {
+        "start": 364.52,
+        "end": 367.3
+      }
+    },
+    {
+      "id": 25,
+      "group": 3,
+      "text": "I don't really like them.",
+      "zh": "我真的不太喜歡它們。",
+      "focus": "don't",
+      "level": 1,
+      "duration": 2.16,
+      "audio": {
+        "opus": "audio/025.webm",
+        "m4a": "audio/025.m4a"
+      },
+      "source": {
+        "start": 409.8,
+        "end": 411.7
+      }
+    },
+    {
+      "id": 26,
+      "group": 3,
+      "text": "Those are bad for you.",
+      "zh": "那些對你有害。",
+      "focus": "bad",
+      "level": 1,
+      "duration": 2.48,
+      "audio": {
+        "opus": "audio/026.webm",
+        "m4a": "audio/026.m4a"
+      },
+      "source": {
+        "start": 418.86,
+        "end": 421.08
+      }
+    },
+    {
+      "id": 27,
+      "group": 3,
+      "text": "Yeah, he doesn't really like them.",
+      "zh": "是啊，他真的不太喜歡它們。",
+      "focus": "doesn't",
+      "level": 2,
+      "duration": 2.0,
+      "audio": {
+        "opus": "audio/027.webm",
+        "m4a": "audio/027.m4a"
+      },
+      "source": {
+        "start": 329.36,
+        "end": 331.1
+      }
+    },
+    {
+      "id": 28,
+      "group": 3,
+      "text": "I should eat more of them.",
+      "zh": "我應該多吃一點。",
+      "focus": "eat",
+      "level": 2,
+      "duration": 2.44,
+      "audio": {
+        "opus": "audio/028.webm",
+        "m4a": "audio/028.m4a"
+      },
+      "source": {
+        "start": 404.16,
+        "end": 406.34
+      }
+    },
+    {
+      "id": 29,
+      "group": 3,
+      "text": "But I like chocolate and chips.",
+      "zh": "但我喜歡巧克力和洋芋片。",
+      "focus": "chocolate",
+      "level": 2,
+      "duration": 3.22,
+      "audio": {
+        "opus": "audio/029.webm",
+        "m4a": "audio/029.m4a"
+      },
+      "source": {
+        "start": 415.1,
+        "end": 418.06
+      }
+    },
+    {
+      "id": 30,
+      "group": 3,
+      "text": "Maybe that's why he doesn't eat enough of them.",
+      "zh": "也許這就是他吃得不夠多的原因。",
+      "focus": "doesn't",
+      "level": 2,
+      "duration": 3.16,
+      "audio": {
+        "opus": "audio/030.webm",
+        "m4a": "audio/030.m4a"
+      },
+      "source": {
+        "start": 331.24,
+        "end": 334.14
+      }
+    },
+    {
+      "id": 31,
+      "group": 4,
+      "text": "It's not hard.",
+      "zh": "這不難。",
+      "focus": "It's",
+      "level": 1,
+      "duration": 1.58,
+      "audio": {
+        "opus": "audio/031.webm",
+        "m4a": "audio/031.m4a"
+      },
+      "source": {
+        "start": 651.3,
+        "end": 652.62
+      }
+    },
+    {
+      "id": 32,
+      "group": 4,
+      "text": "Put vegetables on sandwiches.",
+      "zh": "把蔬菜放在三明治裡。",
+      "focus": "vegetables",
+      "level": 1,
+      "duration": 2.58,
+      "audio": {
+        "opus": "audio/032.webm",
+        "m4a": "audio/032.m4a"
+      },
+      "source": {
+        "start": 262.56,
+        "end": 264.88
+      }
+    },
+    {
+      "id": 33,
+      "group": 4,
+      "text": "Do you cook many vegetables?",
+      "zh": "你常煮蔬菜嗎？",
+      "focus": "vegetables",
+      "level": 1,
+      "duration": 2.92,
+      "audio": {
+        "opus": "audio/033.webm",
+        "m4a": "audio/033.m4a"
+      },
+      "source": {
+        "start": 642.9,
+        "end": 645.56
+      }
+    },
+    {
+      "id": 34,
+      "group": 4,
+      "text": "Do you have good recipes?",
+      "zh": "你有好食譜嗎？",
+      "focus": "recipes",
+      "level": 1,
+      "duration": 2.58,
+      "audio": {
+        "opus": "audio/034.webm",
+        "m4a": "audio/034.m4a"
+      },
+      "source": {
+        "start": 660.58,
+        "end": 662.9
+      }
+    },
+    {
+      "id": 35,
+      "group": 4,
+      "text": "You can also enjoy onions on sandwiches.",
+      "zh": "你也可以在三明治裡加洋蔥。",
+      "focus": "sandwiches",
+      "level": 2,
+      "duration": 4.0,
+      "audio": {
+        "opus": "audio/035.webm",
+        "m4a": "audio/035.m4a"
+      },
+      "source": {
+        "start": 119.34,
+        "end": 123.08
+      }
+    },
+    {
+      "id": 36,
+      "group": 4,
+      "text": "With good recipes, you can enjoy vegetables.",
+      "zh": "有了好食譜，你就能享受蔬菜。",
+      "focus": "vegetables",
+      "level": 2,
+      "duration": 3.6,
+      "audio": {
+        "opus": "audio/036.webm",
+        "m4a": "audio/036.m4a"
+      },
+      "source": {
+        "start": 664.34,
+        "end": 667.68
+      }
+    },
+    {
+      "id": 37,
+      "group": 4,
+      "text": "You can cook vegetables such as cabbage or carrots.",
+      "zh": "你可以煮高麗菜或胡蘿蔔等蔬菜。",
+      "focus": "vegetables",
+      "level": 2,
+      "duration": 4.4,
+      "audio": {
+        "opus": "audio/037.webm",
+        "m4a": "audio/037.m4a"
+      },
+      "source": {
+        "start": 646.88,
+        "end": 651.02
+      }
+    },
+    {
+      "id": 38,
+      "group": 4,
+      "text": "Or you can cook onions with meat for a nice flavor.",
+      "zh": "或者你可以把洋蔥和肉一起煮，增添好味道。",
+      "focus": "onions",
+      "level": 3,
+      "duration": 5.1,
+      "audio": {
+        "opus": "audio/038.webm",
+        "m4a": "audio/038.m4a"
+      },
+      "source": {
+        "start": 123.78,
+        "end": 128.62
+      }
+    },
+    {
+      "id": 39,
+      "group": 4,
+      "text": "And you can cook green beans and corn in many delicious ways.",
+      "zh": "而且你可以用許多美味的方式烹調四季豆和玉米。",
+      "focus": "delicious",
+      "level": 3,
+      "duration": 6.44,
+      "audio": {
+        "opus": "audio/039.webm",
+        "m4a": "audio/039.m4a"
+      },
+      "source": {
+        "start": 128.96,
+        "end": 135.14
+      }
+    },
+    {
+      "id": 40,
+      "group": 4,
+      "text": "You can cook vegetables such as cabbage or carrots, or you can eat them raw.",
+      "zh": "你可以煮高麗菜或胡蘿蔔等蔬菜，也可以生吃。",
+      "focus": "vegetables",
+      "level": 3,
+      "duration": 8.32,
+      "audio": {
+        "opus": "audio/040.webm",
+        "m4a": "audio/040.m4a"
+      },
+      "source": {
+        "start": 104.48,
+        "end": 112.54
+      }
+    },
+    {
+      "id": 41,
+      "group": 5,
+      "text": "I like lettuce in salads.",
+      "zh": "我喜歡沙拉裡加萵苣。",
+      "focus": "lettuce",
+      "level": 1,
+      "duration": 2.74,
+      "audio": {
+        "opus": "audio/041.webm",
+        "m4a": "audio/041.m4a"
+      },
+      "source": {
+        "start": 950.12,
+        "end": 952.6
+      }
+    },
+    {
+      "id": 42,
+      "group": 5,
+      "text": "What vegetables are great on sandwiches?",
+      "zh": "哪些蔬菜加在三明治裡很棒？",
+      "focus": "vegetables",
+      "level": 2,
+      "duration": 5.24,
+      "audio": {
+        "opus": "audio/042.webm",
+        "m4a": "audio/042.m4a"
+      },
+      "source": {
+        "start": 165.14,
+        "end": 170.12
+      }
+    },
+    {
+      "id": 43,
+      "group": 5,
+      "text": "Yeah, we eat them just like vegetables.",
+      "zh": "是啊，我們就像吃蔬菜一樣吃它們。",
+      "focus": "vegetables",
+      "level": 2,
+      "duration": 2.56,
+      "audio": {
+        "opus": "audio/043.webm",
+        "m4a": "audio/043.m4a"
+      },
+      "source": {
+        "start": 491.53,
+        "end": 493.83
+      }
+    },
+    {
+      "id": 44,
+      "group": 5,
+      "text": "Lettuce, tomatoes, and onions are great on sandwiches.",
+      "zh": "萵苣、番茄和洋蔥加在三明治裡很棒。",
+      "focus": "sandwiches",
+      "level": 2,
+      "duration": 4.92,
+      "audio": {
+        "opus": "audio/044.webm",
+        "m4a": "audio/044.m4a"
+      },
+      "source": {
+        "start": 192.66,
+        "end": 197.32
+      }
+    },
+    {
+      "id": 45,
+      "group": 5,
+      "text": "The question is, what vegetables are great on sandwiches?",
+      "zh": "問題是：哪些蔬菜加在三明治裡很棒？",
+      "focus": "vegetables",
+      "level": 2,
+      "duration": 5.74,
+      "audio": {
+        "opus": "audio/045.webm",
+        "m4a": "audio/045.m4a"
+      },
+      "source": {
+        "start": 461.25,
+        "end": 466.73
+      }
+    },
+    {
+      "id": 46,
+      "group": 5,
+      "text": "Which one of those is not actually a vegetable?",
+      "zh": "其中哪一個其實不是蔬菜？",
+      "focus": "vegetable",
+      "level": 2,
+      "duration": 2.94,
+      "audio": {
+        "opus": "audio/046.webm",
+        "m4a": "audio/046.m4a"
+      },
+      "source": {
+        "start": 479.83,
+        "end": 482.51
+      }
+    },
+    {
+      "id": 47,
+      "group": 5,
+      "text": "Lettuce is a leafy vegetable that is often crispy.",
+      "zh": "萵苣是一種葉菜類，通常很清脆。",
+      "focus": "vegetable",
+      "level": 2,
+      "duration": 4.58,
+      "audio": {
+        "opus": "audio/047.webm",
+        "m4a": "audio/047.m4a"
+      },
+      "source": {
+        "start": 512.81,
+        "end": 517.13
+      }
+    },
+    {
+      "id": 48,
+      "group": 5,
+      "text": "Lettuce and tomatoes are good in salads and on sandwiches.",
+      "zh": "萵苣和番茄加在沙拉和三明治裡都很棒。",
+      "focus": "sandwiches",
+      "level": 3,
+      "duration": 5.82,
+      "audio": {
+        "opus": "audio/048.webm",
+        "m4a": "audio/048.m4a"
+      },
+      "source": {
+        "start": 113.24,
+        "end": 118.8
+      }
+    },
+    {
+      "id": 49,
+      "group": 5,
+      "text": "Well, the answer is lettuce, tomatoes, and onions are great on sandwiches.",
+      "zh": "嗯，答案是萵苣、番茄和洋蔥加在三明治裡很棒。",
+      "focus": "sandwiches",
+      "level": 3,
+      "duration": 8.1,
+      "audio": {
+        "opus": "audio/049.webm",
+        "m4a": "audio/049.m4a"
+      },
+      "source": {
+        "start": 467.37,
+        "end": 475.21
+      }
+    },
+    {
+      "id": 50,
+      "group": 5,
+      "text": "Yeah, it's green and can go in a salad or on a sandwich.",
+      "zh": "是啊，它是綠色的，可以加在沙拉或三明治裡。",
+      "focus": "sandwich",
+      "level": 3,
+      "duration": 4.66,
+      "audio": {
+        "opus": "audio/050.webm",
+        "m4a": "audio/050.m4a"
+      },
+      "source": {
+        "start": 517.37,
+        "end": 521.77
+      }
+    },
+    {
+      "id": 51,
+      "group": 6,
+      "text": "One of those is cabbage.",
+      "zh": "其中一種是高麗菜。",
+      "focus": "cabbage",
+      "level": 1,
+      "duration": 2.2,
+      "audio": {
+        "opus": "audio/051.webm",
+        "m4a": "audio/051.m4a"
+      },
+      "source": {
+        "start": 774.32,
+        "end": 776.26
+      }
+    },
+    {
+      "id": 52,
+      "group": 6,
+      "text": "Do you eat raw onions?",
+      "zh": "你吃生洋蔥嗎？",
+      "focus": "onions",
+      "level": 1,
+      "duration": 2.66,
+      "audio": {
+        "opus": "audio/052.webm",
+        "m4a": "audio/052.m4a"
+      },
+      "source": {
+        "start": 959.26,
+        "end": 961.66
+      }
+    },
+    {
+      "id": 53,
+      "group": 6,
+      "text": "These onions have a strong flavor.",
+      "zh": "這些洋蔥味道很重。",
+      "focus": "onions",
+      "level": 2,
+      "duration": 3.06,
+      "audio": {
+        "opus": "audio/053.webm",
+        "m4a": "audio/053.m4a"
+      },
+      "source": {
+        "start": 1053.88,
+        "end": 1056.68
+      }
+    },
+    {
+      "id": 54,
+      "group": 6,
+      "text": "Onions come in a few different colors.",
+      "zh": "洋蔥有幾種不同的顏色。",
+      "focus": "different",
+      "level": 2,
+      "duration": 2.78,
+      "audio": {
+        "opus": "audio/054.webm",
+        "m4a": "audio/054.m4a"
+      },
+      "source": {
+        "start": 522.51,
+        "end": 525.03
+      }
+    },
+    {
+      "id": 55,
+      "group": 6,
+      "text": "You can cut them and cook them down.",
+      "zh": "你可以把它們切開再煮軟。",
+      "focus": "cook",
+      "level": 2,
+      "duration": 3.54,
+      "audio": {
+        "opus": "audio/055.webm",
+        "m4a": "audio/055.m4a"
+      },
+      "source": {
+        "start": 525.33,
+        "end": 528.61
+      }
+    },
+    {
+      "id": 56,
+      "group": 6,
+      "text": "They can make you cry when you cut them.",
+      "zh": "切洋蔥時它們會讓你流淚。",
+      "focus": "make",
+      "level": 2,
+      "duration": 3.76,
+      "audio": {
+        "opus": "audio/056.webm",
+        "m4a": "audio/056.m4a"
+      },
+      "source": {
+        "start": 1048.12,
+        "end": 1051.62
+      }
+    },
+    {
+      "id": 57,
+      "group": 6,
+      "text": "They have a nice sweet flavor when you cook them, right?",
+      "zh": "煮熟後它們有很好的甜味，對吧？",
+      "focus": "flavor",
+      "level": 3,
+      "duration": 3.76,
+      "audio": {
+        "opus": "audio/057.webm",
+        "m4a": "audio/057.m4a"
+      },
+      "source": {
+        "start": 528.85,
+        "end": 532.35
+      }
+    },
+    {
+      "id": 58,
+      "group": 6,
+      "text": "But when you eat them raw, they can be a little bit spicy.",
+      "zh": "但生吃時，它們會有點辛辣。",
+      "focus": "little",
+      "level": 3,
+      "duration": 3.88,
+      "audio": {
+        "opus": "audio/058.webm",
+        "m4a": "audio/058.m4a"
+      },
+      "source": {
+        "start": 532.55,
+        "end": 536.17
+      }
+    },
+    {
+      "id": 59,
+      "group": 6,
+      "text": "Now, cabbage looks a little bit like lettuce, but it's a lot harder.",
+      "zh": "高麗菜看起來有點像萵苣，但硬得多。",
+      "focus": "cabbage",
+      "level": 3,
+      "duration": 5.7,
+      "audio": {
+        "opus": "audio/059.webm",
+        "m4a": "audio/059.m4a"
+      },
+      "source": {
+        "start": 776.62,
+        "end": 782.06
+      }
+    },
+    {
+      "id": 60,
+      "group": 6,
+      "text": "You probably don't want to eat cabbage raw, but it's tasty when cooked.",
+      "zh": "你可能不會想生吃高麗菜，但煮熟後很好吃。",
+      "focus": "probably",
+      "level": 3,
+      "duration": 5.8,
+      "audio": {
+        "opus": "audio/060.webm",
+        "m4a": "audio/060.m4a"
+      },
+      "source": {
+        "start": 782.3,
+        "end": 787.84
+      }
+    },
+    {
+      "id": 61,
+      "group": 7,
+      "text": "Such as carrots, cabbage, and corn.",
+      "zh": "例如紅蘿蔔、高麗菜和玉米。",
+      "focus": "corn",
+      "level": 1,
+      "duration": 1.13,
+      "audio": {
+        "opus": "audio/061.webm",
+        "m4a": "audio/061.m4a"
+      },
+      "source": {
+        "start": 1189.85,
+        "end": 1193.09
+      }
+    },
+    {
+      "id": 62,
+      "group": 7,
+      "text": "Corn is her favorite vegetable.",
+      "zh": "玉米是她最喜歡的蔬菜。",
+      "focus": "vegetable",
+      "level": 1,
+      "duration": 3.62,
+      "audio": {
+        "opus": "audio/062.webm",
+        "m4a": "audio/062.m4a"
+      },
+      "source": {
+        "start": 979.91,
+        "end": 983.27
+      }
+    },
+    {
+      "id": 63,
+      "group": 7,
+      "text": "Corn is a very popular vegetable.",
+      "zh": "玉米是很受歡迎的蔬菜。",
+      "focus": "vegetable",
+      "level": 2,
+      "duration": 3.28,
+      "audio": {
+        "opus": "audio/063.webm",
+        "m4a": "audio/063.m4a"
+      },
+      "source": {
+        "start": 792.44,
+        "end": 795.46
+      }
+    },
+    {
+      "id": 64,
+      "group": 7,
+      "text": "These green beans are too salty.",
+      "zh": "這些四季豆太鹹了。",
+      "focus": "green",
+      "level": 2,
+      "duration": 3.46,
+      "audio": {
+        "opus": "audio/064.webm",
+        "m4a": "audio/064.m4a"
+      },
+      "source": {
+        "start": 1013.96,
+        "end": 1017.16
+      }
+    },
+    {
+      "id": 65,
+      "group": 7,
+      "text": "This corn is nice and sweet.",
+      "zh": "這玉米又香又甜。",
+      "focus": "sweet",
+      "level": 2,
+      "duration": 3.18,
+      "audio": {
+        "opus": "audio/065.webm",
+        "m4a": "audio/065.m4a"
+      },
+      "source": {
+        "start": 1026.42,
+        "end": 1029.34
+      }
+    },
+    {
+      "id": 66,
+      "group": 7,
+      "text": "Usually, you can eat the whole thing.",
+      "zh": "通常你可以整根吃掉。",
+      "focus": "Usually",
+      "level": 2,
+      "duration": 2.7,
+      "audio": {
+        "opus": "audio/066.webm",
+        "m4a": "audio/066.m4a"
+      },
+      "source": {
+        "start": 837.88,
+        "end": 840.32
+      }
+    },
+    {
+      "id": 67,
+      "group": 7,
+      "text": "Mom is cooking green beans for dinner.",
+      "zh": "媽媽正在煮四季豆當晚餐。",
+      "focus": "cooking",
+      "level": 2,
+      "duration": 4.34,
+      "audio": {
+        "opus": "audio/067.webm",
+        "m4a": "audio/067.m4a"
+      },
+      "source": {
+        "start": 969.0,
+        "end": 973.08
+      }
+    },
+    {
+      "id": 68,
+      "group": 7,
+      "text": "And green beans are pretty good, too.",
+      "zh": "四季豆也相當不錯。",
+      "focus": "pretty",
+      "level": 2,
+      "duration": 3.18,
+      "audio": {
+        "opus": "audio/068.webm",
+        "m4a": "audio/068.m4a"
+      },
+      "source": {
+        "start": 1195.72,
+        "end": 1198.64
+      }
+    },
+    {
+      "id": 69,
+      "group": 7,
+      "text": "Just like it sounds, these are beans that are green.",
+      "zh": "就像字面意思，它們是綠色的豆子。",
+      "focus": "sounds",
+      "level": 3,
+      "duration": 4.56,
+      "audio": {
+        "opus": "audio/069.webm",
+        "m4a": "audio/069.m4a"
+      },
+      "source": {
+        "start": 825.54,
+        "end": 829.84
+      }
+    },
+    {
+      "id": 70,
+      "group": 7,
+      "text": "There's a long green outside part that's a little harder with smaller beans inside.",
+      "zh": "外面有一層較硬的長綠皮，裡面有比較小的豆子。",
+      "focus": "There's",
+      "level": 3,
+      "duration": 7.46,
+      "audio": {
+        "opus": "audio/070.webm",
+        "m4a": "audio/070.m4a"
+      },
+      "source": {
+        "start": 830.16,
+        "end": 837.36
+      }
+    },
+    {
+      "id": 71,
+      "group": 8,
+      "text": "It's pretty tasty.",
+      "zh": "這相當美味。",
+      "focus": "pretty",
+      "level": 1,
+      "duration": 1.74,
+      "audio": {
+        "opus": "audio/071.webm",
+        "m4a": "audio/071.m4a"
+      },
+      "source": {
+        "start": 893.08,
+        "end": 894.56
+      }
+    },
+    {
+      "id": 72,
+      "group": 8,
+      "text": "That does sound very delicious.",
+      "zh": "那聽起來真的很好吃。",
+      "focus": "delicious",
+      "level": 1,
+      "duration": 2.04,
+      "audio": {
+        "opus": "audio/072.webm",
+        "m4a": "audio/072.m4a"
+      },
+      "source": {
+        "start": 894.8,
+        "end": 896.58
+      }
+    },
+    {
+      "id": 73,
+      "group": 8,
+      "text": "So, find some good recipes.",
+      "zh": "所以，找些好食譜吧。",
+      "focus": "recipes",
+      "level": 1,
+      "duration": 2.84,
+      "audio": {
+        "opus": "audio/073.webm",
+        "m4a": "audio/073.m4a"
+      },
+      "source": {
+        "start": 1199.82,
+        "end": 1202.4
+      }
+    },
+    {
+      "id": 74,
+      "group": 8,
+      "text": "Maybe you have some fun recipes.",
+      "zh": "也許你有一些有趣的食譜。",
+      "focus": "recipes",
+      "level": 2,
+      "duration": 2.52,
+      "audio": {
+        "opus": "audio/074.webm",
+        "m4a": "audio/074.m4a"
+      },
+      "source": {
+        "start": 1387.2,
+        "end": 1389.46
+      }
+    },
+    {
+      "id": 75,
+      "group": 8,
+      "text": "Just don't make them too unhealthy, right?",
+      "zh": "只是別把它們弄得太不健康，對吧？",
+      "focus": "unhealthy",
+      "level": 2,
+      "duration": 3.48,
+      "audio": {
+        "opus": "audio/075.webm",
+        "m4a": "audio/075.m4a"
+      },
+      "source": {
+        "start": 907.72,
+        "end": 910.94
+      }
+    },
+    {
+      "id": 76,
+      "group": 8,
+      "text": "And how do you like to cook them?",
+      "zh": "你喜歡怎麼煮它們？",
+      "focus": "like",
+      "level": 2,
+      "duration": 2.76,
+      "audio": {
+        "opus": "audio/076.webm",
+        "m4a": "audio/076.m4a"
+      },
+      "source": {
+        "start": 1384.52,
+        "end": 1387.02
+      }
+    },
+    {
+      "id": 77,
+      "group": 8,
+      "text": "After you cook them, they become nice and soft.",
+      "zh": "煮過之後，它們會變得又軟又好吃。",
+      "focus": "become",
+      "level": 2,
+      "duration": 3.08,
+      "audio": {
+        "opus": "audio/077.webm",
+        "m4a": "audio/077.m4a"
+      },
+      "source": {
+        "start": 1374.78,
+        "end": 1377.6
+      }
+    },
+    {
+      "id": 78,
+      "group": 8,
+      "text": "One popular French recipe is green beans with crunchy almonds.",
+      "zh": "一道受歡迎的法國食譜是四季豆佐脆杏仁。",
+      "focus": "popular",
+      "level": 3,
+      "duration": 6.64,
+      "audio": {
+        "opus": "audio/078.webm",
+        "m4a": "audio/078.m4a"
+      },
+      "source": {
+        "start": 886.4,
+        "end": 892.78
+      }
+    },
+    {
+      "id": 79,
+      "group": 8,
+      "text": "Add some different spices, maybe even a little bit of butter.",
+      "zh": "加一些不同的香料，甚至一點奶油。",
+      "focus": "different",
+      "level": 3,
+      "duration": 4.46,
+      "audio": {
+        "opus": "audio/079.webm",
+        "m4a": "audio/079.m4a"
+      },
+      "source": {
+        "start": 903.42,
+        "end": 907.62
+      }
+    },
+    {
+      "id": 80,
+      "group": 8,
+      "text": "And I also like to make fruit juices or vegetable juices with it.",
+      "zh": "我也喜歡用它來做果汁或蔬菜汁。",
+      "focus": "vegetable",
+      "level": 3,
+      "duration": 4.92,
+      "audio": {
+        "opus": "audio/080.webm",
+        "m4a": "audio/080.m4a"
+      },
+      "source": {
+        "start": 1355.12,
+        "end": 1359.78
+      }
+    },
+    {
+      "id": 81,
+      "group": 9,
+      "text": "These are too salty.",
+      "zh": "這些太鹹了。",
+      "focus": "salty",
+      "level": 1,
+      "duration": 3.84,
+      "audio": {
+        "opus": "audio/081.webm",
+        "m4a": "audio/081.m4a"
+      },
+      "source": {
+        "start": 1004.7,
+        "end": 1008.28
+      }
+    },
+    {
+      "id": 82,
+      "group": 9,
+      "text": "This vegetable is yellow.",
+      "zh": "這蔬菜是黃色的。",
+      "focus": "vegetable",
+      "level": 1,
+      "duration": 2.22,
+      "audio": {
+        "opus": "audio/082.webm",
+        "m4a": "audio/082.m4a"
+      },
+      "source": {
+        "start": 1022.36,
+        "end": 1024.32
+      }
+    },
+    {
+      "id": 83,
+      "group": 9,
+      "text": "This is nice and sweet.",
+      "zh": "這又香又甜。",
+      "focus": "sweet",
+      "level": 1,
+      "duration": 3.92,
+      "audio": {
+        "opus": "audio/083.webm",
+        "m4a": "audio/083.m4a"
+      },
+      "source": {
+        "start": 1018.48,
+        "end": 1022.14
+      }
+    },
+    {
+      "id": 84,
+      "group": 9,
+      "text": "How do you cook cabbage?",
+      "zh": "你都怎麼煮高麗菜？",
+      "focus": "cabbage",
+      "level": 1,
+      "duration": 2.16,
+      "audio": {
+        "opus": "audio/084.webm",
+        "m4a": "audio/084.m4a"
+      },
+      "source": {
+        "start": 1040.24,
+        "end": 1042.14
+      }
+    },
+    {
+      "id": 85,
+      "group": 9,
+      "text": "These have a strong flavor.",
+      "zh": "這些味道很重。",
+      "focus": "strong",
+      "level": 1,
+      "duration": 4.04,
+      "audio": {
+        "opus": "audio/085.webm",
+        "m4a": "audio/085.m4a"
+      },
+      "source": {
+        "start": 1044.08,
+        "end": 1047.86
+      }
+    },
+    {
+      "id": 86,
+      "group": 9,
+      "text": "Put lettuce on your sandwich.",
+      "zh": "把萵苣放在你的三明治上。",
+      "focus": "sandwich",
+      "level": 1,
+      "duration": 2.87,
+      "audio": {
+        "opus": "audio/086.webm",
+        "m4a": "audio/086.m4a"
+      },
+      "source": {
+        "start": 1063.97,
+        "end": 1066.58
+      }
+    },
+    {
+      "id": 87,
+      "group": 9,
+      "text": "These vegetables are long and green.",
+      "zh": "這些蔬菜又長又綠。",
+      "focus": "vegetables",
+      "level": 2,
+      "duration": 4.06,
+      "audio": {
+        "opus": "audio/087.webm",
+        "m4a": "audio/087.m4a"
+      },
+      "source": {
+        "start": 1008.28,
+        "end": 1012.08
+      }
+    },
+    {
+      "id": 88,
+      "group": 9,
+      "text": "Friends, what vegetables do you like?",
+      "zh": "朋友們，你們喜歡什麼蔬菜？",
+      "focus": "vegetables",
+      "level": 2,
+      "duration": 3.64,
+      "audio": {
+        "opus": "audio/088.webm",
+        "m4a": "audio/088.m4a"
+      },
+      "source": {
+        "start": 1333.58,
+        "end": 1336.96
+      }
+    },
+    {
+      "id": 89,
+      "group": 9,
+      "text": "This is a big round and leafy vegetable.",
+      "zh": "這是一種又大又圓的葉菜。",
+      "focus": "vegetable",
+      "level": 2,
+      "duration": 4.76,
+      "audio": {
+        "opus": "audio/089.webm",
+        "m4a": "audio/089.m4a"
+      },
+      "source": {
+        "start": 1033.76,
+        "end": 1038.26
+      }
+    },
+    {
+      "id": 90,
+      "group": 9,
+      "text": "The words for today are cabbage, lettuce, onions, green beans, and corn.",
+      "zh": "今天要學的單字是高麗菜、萵苣、洋蔥、四季豆和玉米。",
+      "focus": "cabbage",
+      "level": 3,
+      "duration": 6.14,
+      "audio": {
+        "opus": "audio/090.webm",
+        "m4a": "audio/090.m4a"
+      },
+      "source": {
+        "start": 993.88,
+        "end": 999.76
+      }
+    },
+    {
+      "id": 91,
+      "group": 10,
+      "text": "That is what that word raw means.",
+      "zh": "那就是 raw 這個字的意思。",
+      "focus": "means",
+      "level": 2,
+      "duration": 2.3,
+      "audio": {
+        "opus": "audio/091.webm",
+        "m4a": "audio/091.m4a"
+      },
+      "source": {
+        "start": 546.81,
+        "end": 548.85
+      }
+    },
+    {
+      "id": 92,
+      "group": 10,
+      "text": "Raw vegetables can be good and healthy.",
+      "zh": "生蔬菜可以很好吃又健康。",
+      "focus": "vegetables",
+      "level": 2,
+      "duration": 4.36,
+      "audio": {
+        "opus": "audio/092.webm",
+        "m4a": "audio/092.m4a"
+      },
+      "source": {
+        "start": 553.43,
+        "end": 557.53
+      }
+    },
+    {
+      "id": 93,
+      "group": 10,
+      "text": "Raw meats can be a little dangerous.",
+      "zh": "生肉可能有點危險。",
+      "focus": "dangerous",
+      "level": 2,
+      "duration": 3.48,
+      "audio": {
+        "opus": "audio/093.webm",
+        "m4a": "audio/093.m4a"
+      },
+      "source": {
+        "start": 557.81,
+        "end": 561.03
+      }
+    },
+    {
+      "id": 94,
+      "group": 10,
+      "text": "If you don't cook something, then it is raw.",
+      "zh": "如果你沒有煮過某樣東西，它就是生的。",
+      "focus": "something",
+      "level": 2,
+      "duration": 4.08,
+      "audio": {
+        "opus": "audio/094.webm",
+        "m4a": "audio/094.m4a"
+      },
+      "source": {
+        "start": 549.15,
+        "end": 552.97
+      }
+    },
+    {
+      "id": 95,
+      "group": 10,
+      "text": "Sam agrees with Sarah that vegetables are nice on sandwiches.",
+      "zh": "山姆同意莎拉說的，蔬菜加在三明治裡很棒。",
+      "focus": "vegetables",
+      "level": 3,
+      "duration": 4.9,
+      "audio": {
+        "opus": "audio/095.webm",
+        "m4a": "audio/095.m4a"
+      },
+      "source": {
+        "start": 536.77,
+        "end": 541.41
+      }
+    },
+    {
+      "id": 96,
+      "group": 10,
+      "text": "And he says that he likes raw or uncooked carrots.",
+      "zh": "他說他喜歡生胡蘿蔔。",
+      "focus": "uncooked",
+      "level": 3,
+      "duration": 5.0,
+      "audio": {
+        "opus": "audio/096.webm",
+        "m4a": "audio/096.m4a"
+      },
+      "source": {
+        "start": 541.69,
+        "end": 546.43
+      }
+    },
+    {
+      "id": 97,
+      "group": 10,
+      "text": "And actually, they do have more vitamins than cooked ones.",
+      "zh": "而且事實上，它們的維生素比煮熟的多。",
+      "focus": "actually",
+      "level": 3,
+      "duration": 4.08,
+      "audio": {
+        "opus": "audio/097.webm",
+        "m4a": "audio/097.m4a"
+      },
+      "source": {
+        "start": 625.52,
+        "end": 629.34
+      }
+    },
+    {
+      "id": 98,
+      "group": 10,
+      "text": "You don't need to spend too much time preparing most raw vegetables.",
+      "zh": "你不需要花太多時間準備大部分的生蔬菜。",
+      "focus": "vegetables",
+      "level": 3,
+      "duration": 5.3,
+      "audio": {
+        "opus": "audio/098.webm",
+        "m4a": "audio/098.m4a"
+      },
+      "source": {
+        "start": 568.51,
+        "end": 573.55
+      }
+    },
+    {
+      "id": 99,
+      "group": 10,
+      "text": "But raw vegetables are like eating grass.",
+      "zh": "不過，生蔬菜吃起來像在吃草。",
+      "focus": "grass",
+      "level": 3,
+      "duration": 2.16,
+      "audio": {
+        "opus": "audio/099.webm",
+        "m4a": "audio/099.m4a"
+      },
+      "source": {
+        "start": 614.42,
+        "end": 616.32
+      }
+    },
+    {
+      "id": 100,
+      "group": 10,
+      "text": "And if you need to eat more vegetables, you can try eating more raw vegetables.",
+      "zh": "如果你需要多吃蔬菜，可以試試多吃生蔬菜。",
+      "focus": "vegetables",
+      "level": 3,
+      "duration": 5.12,
+      "audio": {
+        "opus": "audio/100.webm",
+        "m4a": "audio/100.m4a"
+      },
+      "source": {
+        "start": 563.39,
+        "end": 568.25
+      }
+    }
+  ]
+}

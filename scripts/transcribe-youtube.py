@@ -41,6 +41,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--model", default="medium.en", help="faster-whisper model (default: medium.en)")
     parser.add_argument("--language", default="en", help="Language code (default: en)")
     parser.add_argument("--json", dest="json_out", help="Optional path for raw segments JSON")
+    parser.add_argument("--audio-path", type=Path, help="Use this exact WAV instead of downloading")
+    parser.add_argument("--skip-download", action="store_true", help="Use the newest WAV in the cache")
     parser.add_argument(
         "--cache-dir",
         default=str(Path(__file__).resolve().parent / ".cache"),
@@ -115,11 +117,20 @@ def segments_to_srt(segments) -> str:
 def transcribe(audio_path: Path, model_name: str, language: str):
     from faster_whisper import WhisperModel
 
+    import wave
+    import numpy as np
+
     print(f"Loading model {model_name}...", file=sys.stderr)
     model = WhisperModel(model_name, device="cpu", compute_type="int8")
     print(f"Transcribing {audio_path}...", file=sys.stderr)
+    # Feed PCM directly so PyAV version differences cannot break WAV decoding.
+    with wave.open(str(audio_path), "rb") as wav:
+        if wav.getnchannels() != 1 or wav.getsampwidth() != 2 or wav.getframerate() != 16000:
+            raise ValueError("Expected mono 16-bit 16 kHz PCM WAV; run ffmpeg -ar 16000 -ac 1 first")
+        audio_data = np.frombuffer(wav.readframes(wav.getnframes()), dtype=np.int16)
+        audio_data = audio_data.astype(np.float32) / 32768.0
     segments, info = model.transcribe(
-        str(audio_path),
+        audio_data,
         language=language,
         vad_filter=True,
         word_timestamps=True,
@@ -140,7 +151,17 @@ def main() -> int:
     output_srt = Path(args.output_srt)
     output_srt.parent.mkdir(parents=True, exist_ok=True)
 
-    audio_path = download_audio(url, cache_dir)
+    if args.audio_path:
+        audio_path = args.audio_path
+        if not audio_path.is_file():
+            raise FileNotFoundError(f"Audio file not found: {audio_path}")
+    elif args.skip_download:
+        wav_files = sorted(cache_dir.glob("*.wav"), key=lambda p: p.stat().st_mtime, reverse=True)
+        if not wav_files:
+            raise FileNotFoundError(f"No WAV file found in {cache_dir}")
+        audio_path = wav_files[0]
+    else:
+        audio_path = download_audio(url, cache_dir)
     segments, info = transcribe(audio_path, args.model, args.language)
 
     if args.json_out:
@@ -153,6 +174,14 @@ def main() -> int:
                     "start": seg.start,
                     "end": seg.end,
                     "text": clean_text(seg.text or ""),
+                    "words": [
+                        {
+                            "word": word.word,
+                            "start": word.start,
+                            "end": word.end,
+                        }
+                        for word in (seg.words or [])
+                    ],
                 }
                 for seg in segments
                 if not should_skip(clean_text(seg.text or ""))
