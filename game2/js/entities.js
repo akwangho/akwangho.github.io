@@ -172,7 +172,7 @@ function damagePlayer(G, srcX) {
   A.sfx.hurt(); G.hitstop = 0.06; G.shake(9, 0.3); G.flash('#ff5e7a', 0.28);
   G.burst(p.x + p.w / 2, p.y + p.h / 2, 12, '#ff5e7a', 'pop');
   G.float(p.x + p.w / 2, p.y - 10, G.run.hearts > 0 ? '哎呀！' : '', '#ff5e7a');
-  if (G.run.hearts <= 0) G.onPlayerDead();
+  if (G.run.hearts <= 0) G.startDying();
   return true;
 }
 /* ---- 敵人 ---- */

@@ -29,6 +29,8 @@ const Game = {
   init() {
     Input.init(CV);
     this.bg = buildBackground('jungle'); /* 標題畫面背景 */
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (dpr > 1) { CV.width = W * dpr; CV.height = H * dpr; CTX.scale(dpr, dpr); }
     this.loadSprite();
     if (!window.__SMOKE__) requestAnimationFrame(ts => this.frame(ts));
   },
@@ -67,6 +69,7 @@ const Game = {
     switch (this.state) {
       case 'title': this.updTitle(dt); break;
       case 'play': this.updPlay(dt); break;
+      case 'dying': this.updDying(dt); break;
       case 'pause': this.updPause(dt); break;
       case 'clear': this.updClear(dt); break;
       case 'upgrade': this.updUpgrade(dt); break;
@@ -178,9 +181,26 @@ const Game = {
     this.confetti(120); this.shake(8, 0.5);
     if (this.boss) this.burst(this.boss.x + 75, this.boss.y + 60, 30, '#ffd23f', 'pop');
   },
+  startDying() {
+    if (this.state !== 'play') return;
+    this.state = 'dying'; this.deadT = 0;
+    const p = this.player;
+    p.deadRot = 0; p.vy = -540; p.vx = 0;
+    A.stopMusic(); A.sfx.over();
+    this.shake(6, 0.4);
+    this.flash('#ffffff', 0.25);
+  },
+  updDying(dt) {
+    this.deadT += dt;
+    const p = this.player;
+    p.deadRot = (p.deadRot || 0) + dt * 7.5;
+    p.vy += 1750 * dt; p.y += p.vy * dt;
+    this.updFx(dt);
+    this.updIris(dt);
+    if (this.deadT > 1.25) this.onPlayerDead();
+  },
   onPlayerDead() {
     this.state = 'over'; this.overT = 0;
-    A.stopMusic(); A.sfx.over();
     const d = Save.data;
     d.bestBananas = Math.max(d.bestBananas, this.run.bananas);
     d.bestStars = Math.max(d.bestStars, this.run.stars);
@@ -301,7 +321,7 @@ const Game = {
     if (p.y > 780) { /* 掉進洞裡：扣 1 愛心並回到檢查點 */
       this.run.hearts--;
       A.sfx.hurt(); this.flash('#ff5e7a', 0.3); this.shake(8, 0.3);
-      if (this.run.hearts <= 0) { this.onPlayerDead(); return; }
+      if (this.run.hearts <= 0) { this.startDying(); return; }
       this.float(p.x + 23, p.y, '小心缺口！', '#7ee8fa');
       p.x = this.respawn.x; p.y = this.respawn.y - 60;
       p.vx = 0; p.vy = 0; p.inv = 2; p.dashT = 0;
@@ -466,7 +486,7 @@ const Game = {
     if (this.state === 'title') this.drawTitle(c);
     else {
       this.drawWorld(c);
-      if (this.state === 'play' || this.state === 'pause' || this.state === 'clear' || this.state === 'upgrade') this.drawHUD(c);
+      if (this.state !== 'over' && this.state !== 'win') this.drawHUD(c);
     }
     if (this.state === 'pause') this.drawPause(c);
     if (this.state === 'clear') this.drawClear(c);
@@ -555,6 +575,25 @@ const Game = {
       c.restore();
     }
     c.restore();
+    /* 前景視差剪影（景深） */
+    if (this.bg.fg) {
+      const per = this.bg.fg._period || W;
+      const ox = -((this.cam.x * 1.26) % per);
+      c.save();
+      c.globalAlpha = 0.42;
+      for (let x2 = ox - per; x2 < W; x2 += per) c.drawImage(this.bg.fg, Math.round(x2), Math.round(-this.cam.y * 0.12));
+      c.restore();
+    }
+    /* 洞窟動態光源：以玩家為中心的光圈 */
+    if (this.lvl.biome === 'cave') {
+      const px = clamp(this.player.x + this.player.w / 2 - this.cam.x, 0, W);
+      const py = clamp(this.player.y + this.player.h / 2 - this.cam.y, 0, H);
+      const g2 = c.createRadialGradient(px, py, 80, px, py, 430);
+      g2.addColorStop(0, 'rgba(6,9,22,0)');
+      g2.addColorStop(1, 'rgba(6,9,22,0.6)');
+      c.fillStyle = g2;
+      c.fillRect(0, 0, W, H);
+    }
   },
   drawProj(c, pr) {
     c.save();
@@ -594,24 +633,22 @@ const Game = {
     }
     const blink = p.inv > 0 && Math.floor(this.t * 18) % 2 === 0 && p.dashT <= 0;
     if (!blink) {
-      c.save();
-      c.translate(cx, bottom);
-      const moving = Math.abs(p.vx) > 40;
-      const bob = p.ground && moving ? Math.sin(p.runT * 18) * 2.5 : Math.sin(this.t * 2.4) * 1.5;
-      c.rotate(p.ground ? (moving ? Math.sin(p.runT * 9) * 0.06 : 0) : clamp(p.vx / 1600, -0.14, 0.14));
-      const sy = 1 - p.squash * 1.7 + p.stretch * 1.3;
-      const sx = 1 + p.squash * 1.3 - p.stretch * 0.6;
-      c.scale(p.face * sx, sy);
-      const img = (p.inv > 0.9 && p.dashT <= 0 && this.spriteHurt) ? this.spriteHurt : this.sprite;
-      if (this.spriteReady && img) {
-        const dh = 116, dw = dh * (img.width / img.height);
-        c.drawImage(img, -dw / 2, -dh + bob, dw, dh);
-      } else {
-        c.fillStyle = '#9aa2ab';
-        c.beginPath(); c.arc(0, -34, 26, 0, TAU); c.fill();
-        c.beginPath(); c.arc(0, -78, 20, 0, TAU); c.fill();
+      let pose = 'idle', phase = 0;
+      if (this.state === 'dying') pose = 'dead';
+      else if (p.inv > 1.25) pose = 'hurt';
+      else if (!p.ground) { pose = p.vy < -40 ? 'jump' : 'fall'; }
+      else if (Math.abs(p.vx) > 30) {
+        pose = Math.abs(p.vx) > p.maxSpeed * 0.72 ? 'run' : 'walk';
+        phase = (p.runT * 2.4) % 1;
       }
-      c.restore();
+      drawMonkey(c, {
+        x: cx, y: bottom, size: 118, dir: p.face,
+        pose, phase, t: this.t,
+        squash: p.squash * 2, stretch: p.stretch * 1.6,
+        rot: this.state === 'dying' ? (p.deadRot || 0)
+          : (p.ground && Math.abs(p.vx) <= 30 ? 0 : clamp(p.vx / 1600, -0.14, 0.14)),
+        blink: ((this.t + 0.6) % 3.6) < 0.13
+      });
     }
     if (this.run.shield) {
       c.save();
@@ -745,16 +782,11 @@ const Game = {
     text(c, '香蕉大王被你的勇氣感動了，', W / 2, 226, 26, '#ffffff');
     text(c, '把香蕉分享給叢林的每一個人！', W / 2, 264, 26, '#ffffff');
     text(c, `🍌 ${this.run.bananas}　⭐ ${this.run.stars}　💪 ${this.run.kills}`, W / 2, 330, 30, '#7ee8fa');
-    if (this.spriteReady) {
-      const mx2 = 170, my2 = 442 - Math.abs(Math.sin(this.t * 5)) * 26;
+    {
+      const mx2 = 170, my2 = 448 - Math.abs(Math.sin(this.t * 5)) * 26;
       c.save(); c.globalAlpha = 0.22 * a; c.fillStyle = '#000';
       c.beginPath(); c.ellipse(mx2, 452, 38, 8, 0, 0, TAU); c.fill(); c.restore();
-      const dh2 = 128, dw2 = dh2 * (this.sprite.width / this.sprite.height);
-      c.save(); c.globalAlpha = a;
-      c.translate(mx2, my2);
-      c.rotate(Math.sin(this.t * 5) * 0.09);
-      c.drawImage(this.sprite, -dw2 / 2, -dh2, dw2, dh2);
-      c.restore();
+      drawMonkey(c, { x: mx2, y: my2, size: 150, dir: 1, pose: 'win', t: this.t });
     }
     this.drawBtn(c, '再玩一次（空白鍵）', W / 2 - 125, 390, 250, 52);
     this.drawBtn(c, '回到標題', W / 2 - 125, 456, 250, 52);
@@ -780,14 +812,7 @@ const Game = {
     const mx = W - 240, my = 462;
     c.save(); c.globalAlpha = 0.25; c.fillStyle = '#000';
     c.beginPath(); c.ellipse(mx, my + 6, 66, 12, 0, 0, TAU); c.fill(); c.restore();
-    if (this.spriteReady) {
-      const dh = 300, dw = dh * (this.sprite.width / this.sprite.height);
-      c.save();
-      c.translate(mx, my + bob);
-      c.rotate(Math.sin(this.titleT * 1.4) * 0.05);
-      c.drawImage(this.sprite, -dw / 2, -dh, dw, dh);
-      c.restore();
-    }
+    drawMonkey(c, { x: mx, y: my + bob * 0.5, size: 312, dir: -1, pose: 'idle', t: this.titleT, blink: (this.titleT % 3.4) < 0.14 });
     c.save();
     c.translate(W / 2 - 90, 150);
     c.rotate(Math.sin(this.titleT * 1.8) * 0.02);

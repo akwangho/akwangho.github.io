@@ -31,9 +31,13 @@
 ## 技術
 
 - 純 HTML5 Canvas + 原生 JavaScript，零外部函式庫、零外部素材。
-- 美術：全程序化繪製（`js/art.js`，含視差背景、可愛敵人、粒子特效）。
+- 美術：全程序化繪製（`js/art.js`，含視差背景、前景剪影、洞窟動態光源、粒子特效）。
 - 音樂與音效：Web Audio API 即時合成（`js/audio.js`，四種關卡主題曲）。
-- 玩家角色：使用者提供的猴子娃娃照片去背製成 sprite（`assets/monkey.png`）。
+- 玩家角色：以程式**向量重繪**的猴子（`js/monkey.js`）——參考原娃娃照片重新設計，
+  含待機／走路／跑步／跳躍／落下／受傷／死亡／勝利 8 種姿態 × 左右朝向，
+  解析度隨螢幕 DPR 即時渲染（高於 `game/assets/monkey-sheet.png` 的 1536×1024）。
+  另附高解析 sprite sheet：`assets/monkey-hd-sheet.png`（1920×1920，每格 480px），
+  可用 `tools/make_monkey_sheet.py` 重新產生；原始照片去背 `assets/monkey.png` 保留作為素材來源。
 - 關卡：種子亂數程序化生成（`js/level.js`），每一輪都不一樣。
 - 測試：`node test/smoke.js` 用 stub DOM 逐幀模擬整個遊戲流程。
 

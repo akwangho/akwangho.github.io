@@ -360,8 +360,69 @@ function buildBackground(biome) {
     }
   }
 
+  /* 前景剪影層（fx≈1.26，畫在實體之後製造景深） */
+  let fgOut = null;
+  {
+    const c = mk(900, 620), g = c.getContext('2d');
+    const dark = {
+      jungle: 'rgba(22,58,34,0.9)', cave: 'rgba(10,12,26,0.92)',
+      sky: 'rgba(255,255,255,0.85)', boss: 'rgba(16,8,24,0.92)'
+    }[kind];
+    if (kind === 'jungle') {
+      for (let i = 0; i < 7; i++) {
+        const lx = 60 + i * 130 + h32(i * 31 + 3) * 50;
+        const ly = 470 + h32(i * 17 + 5) * 90;
+        const ls = 0.8 + h32(i * 13 + 7) * 0.7;
+        for (const off of [-900, 0, 900]) {
+          g.fillStyle = dark;
+          g.beginPath();
+          g.ellipse(lx + off, ly, 64 * ls, 20 * ls, -0.5 + h32(i) * 0.9, 0, TAU);
+          g.fill();
+          g.beginPath();
+          g.ellipse(lx + off + 30 * ls, ly - 26 * ls, 52 * ls, 16 * ls, -0.9 + h32(i) * 0.9, 0, TAU);
+          g.fill();
+        }
+      }
+    } else if (kind === 'cave') {
+      for (let i = 0; i < 9; i++) {
+        const sx2 = 40 + i * 100 + h32(i * 7 + 2) * 40;
+        const sh = 60 + h32(i * 11 + 4) * 130;
+        for (const off of [-900, 0, 900]) {
+          g.fillStyle = dark;
+          g.beginPath();
+          g.moveTo(sx2 + off - 26, -10);
+          g.lineTo(sx2 + off + 26, -10);
+          g.lineTo(sx2 + off, sh);
+          g.closePath();
+          g.fill();
+        }
+      }
+    } else if (kind === 'sky') {
+      for (let i = 0; i < 5; i++) {
+        const cx2 = 80 + i * 190 + h32(i * 5 + 1) * 60;
+        const cy2 = 500 + h32(i * 3 + 2) * 60;
+        for (const off of [-900, 0, 900]) {
+          g.fillStyle = dark;
+          for (const [dx, dy, r2] of [[0, 0, 60], [45, -14, 44], [-42, -10, 40], [14, -30, 36]]) {
+            g.beginPath(); g.arc(cx2 + off + dx, cy2 + dy, r2, 0, TAU); g.fill();
+          }
+        }
+      }
+    } else {
+      for (let i = 0; i < 6; i++) {
+        const px2 = 60 + i * 150 + h32(i * 9 + 6) * 40;
+        for (const off of [-900, 0, 900]) {
+          g.fillStyle = dark;
+          rr(g, px2 + off, 120, 44, 500, 12); g.fill();
+          rr(g, px2 + off - 12, 96, 68, 26, 10); g.fill();
+        }
+      }
+    }
+    c._period = 900;
+    fgOut = c;
+  }
   const ambientMap = { jungle: 'leaves', cave: 'fireflies', sky: 'wind', boss: 'embers' };
-  return { layers: layers, ambient: ambientMap[kind] };
+  return { layers: layers, fg: fgOut, ambient: ambientMap[kind] };
 }
 
 /* ----------------------------------------

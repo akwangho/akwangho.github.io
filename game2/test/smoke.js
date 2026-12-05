@@ -50,13 +50,14 @@ global.Image = class {
 };
 
 /* ---- 載入遊戲腳本（順序同 index.html） ---- */
-for (const f of ['core.js', 'audio.js', 'art.js', 'entities.js', 'level.js', 'game.js']) {
+for (const f of ['core.js', 'audio.js', 'art.js', 'monkey.js', 'entities.js', 'level.js', 'game.js']) {
   const code = fs.readFileSync(path.join(root, 'js', f), 'utf8');
   vm.runInThisContext(code, { filename: f });
 }
 const G = n => vm.runInThisContext(n);
 const Game = G('Game'), Input = G('Input'), A = G('A');
 const generateLevel = G('generateLevel'), damageBoss = G('damageBoss'), damagePlayer = G('damagePlayer');
+const drawMonkey = G('drawMonkey'), MONKEY_POSES = G('MONKEY_POSES');
 
 let pass = 0, fail = 0;
 function ok(cond, msg) {
@@ -69,6 +70,19 @@ for (let i = 0; i < 4; i++) {
   ok(lv.plats.length > 3, `stage ${i} (${lv.biome}) 平台數 ${lv.plats.length}`);
   ok(i === 3 ? (lv.enemies.some(e => e.type === 'boss')) : lv.enemies.length >= 4, `stage ${i} 敵人數 ${lv.enemies.length}`);
   ok(i === 3 ? lv.items.length > 8 : lv.items.length > 20, `stage ${i} 道具數 ${lv.items.length}`);
+}
+
+console.log('== 猴子向量繪製（全姿態） ==');
+{
+  let drawOK = true, err = '';
+  for (const pose of MONKEY_POSES) {
+    for (const dir of [1, -1]) {
+      try {
+        drawMonkey(makeCtx(gameCanvas), { x: 100, y: 200, size: 118, dir, pose, t: 1.3, phase: 0.37, blink: pose === 'idle' });
+      } catch (e) { drawOK = false; err = pose + '/' + dir + ': ' + e.message; }
+    }
+  }
+  ok(drawOK, '八種姿態 × 左右向繪製無例外 ' + (err ? '(' + err + ')' : ''));
 }
 
 console.log('== 標題畫面 ==');
@@ -133,7 +147,9 @@ console.log('== 受傷與遊戲結束 ==');
 Game.beginStage(0);
 Game.run.hearts = 1;
 damagePlayer(Game, Game.player.x + 50);
-ok(Game.state === 'over', '愛心歸零 → over');
+ok(Game.state === 'dying', '愛心歸零 → 死亡旋轉動畫');
+for (let f = 0; f < 120 && Game.state !== 'over'; f++) Game.tick(1 / 60);
+ok(Game.state === 'over', '死亡動畫結束 → over');
 for (let f = 0; f < 60; f++) Game.tick(1 / 60);
 Input.jp = true; Game.tick(1 / 60);
 for (let f = 0; f < 200 && Game.state !== 'play'; f++) Game.tick(1 / 60);
