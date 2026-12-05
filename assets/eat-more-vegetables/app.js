@@ -8,7 +8,8 @@
   }
   const sentences = DATA.sentences;
   const groups = DATA.groups;
-  const BASE = 'assets/eat-more-vegetables/';
+  // Works from both the site root and eng/ without hard-coding the page depth.
+  const BASE = new URL('../assets/eat-more-vegetables/', location.href).href;
   const STORAGE_KEY = 'veggie-voice-quest-v1';
   const $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -30,6 +31,7 @@
   let countdownTimers = [];
   let recordStart = 0;
   let recordMax = 15000;
+  let prepStartedAt = 0;
   let lastLoud = 0;
   let chunks = [];
   let attemptUrl = '';
@@ -199,6 +201,7 @@
     clearAttempt();
     $('result').hidden = true;
     recordingState = 'preparing';
+    prepStartedAt = performance.now();
     $('recordBtn').disabled = false;
     $('recordBtnText').textContent = '取消準備';
     $('recordTitle').textContent = '準備麥克風…';
@@ -370,8 +373,12 @@
     const blob = new Blob(chunks, { type: mediaRecorder?.mimeType || 'audio/webm' });
     cleanupMedia();
     if (blob.size < 300) {
+      recordingState = 'idle';
+      resetRecordButton();
+      $('recordTitle').textContent = '沒有錄到聲音';
+      $('recordHint').textContent = '靠近麥克風，聽到「GO!」後把整句說完，再按停止。';
       toast('沒有錄到聲音，請再試一次。');
-      resetRecordButton(); return;
+      return;
     }
     if (attemptUrl) URL.revokeObjectURL(attemptUrl);
     attemptUrl = URL.createObjectURL(blob);
@@ -525,6 +532,7 @@
   $('slowReference').addEventListener('click', () => playReference(.75));
   $('recordBtn').addEventListener('click', () => {
     if (recordingState === 'recording') stopRecording();
+    else if (recordingState === 'preparing' && performance.now() - prepStartedAt < 450) { /* ignore double-click */ }
     else if (recordingState === 'countdown' || recordingState === 'preparing') cancelRecording();
     else if (recordingState === 'idle' || recordingState === 'result') startRecording();
   });

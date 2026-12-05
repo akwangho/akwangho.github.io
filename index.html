@@ -2,62 +2,273 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#173f35">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🥦%3C/text%3E%3C/svg%3E">
-<meta name="description" content="用 Eat More Vegetables 真實影片的 100 句原音，練習英語跟讀、節奏與抑揚頓挫。純前端評分，錄音不上傳。">
-<title>Veggie Voice Quest｜蔬菜英語跟讀島</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📚%3C/text%3E%3C/svg%3E">
+<title>英語學習大廳 — 故事聽力與文法闖關</title>
 <style>
-:root{--forest:#173f35;--forest2:#245a49;--lime:#b9e768;--lime2:#dff5ae;--cream:#fbf9ed;--paper:#fffef8;--orange:#ff9d4d;--yellow:#ffd65a;--pink:#ff7e74;--blue:#69a8e7;--ink:#20352f;--muted:#6c7c73;--line:#dfe6d5;--shadow:0 16px 40px rgba(34,65,48,.10);--radius:26px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--cream);font-family:"Nunito","Avenir Next","PingFang TC","Noto Sans TC",system-ui,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer}a{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid rgba(105,168,231,.5);outline-offset:3px}[hidden]{display:none!important}
-body:before,body:after{content:"";position:fixed;border-radius:50%;pointer-events:none;z-index:-1;filter:blur(2px)}body:before{width:420px;height:420px;background:#eef5cf;top:-170px;right:-120px}body:after{width:360px;height:360px;background:#f7e8c9;bottom:-180px;left:-160px}
-.topbar{max-width:1240px;margin:auto;padding:22px 28px 12px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:12px;text-decoration:none}.brand-mark{width:49px;height:49px;display:grid;place-items:center;background:var(--forest);border-radius:16px;font-size:27px;transform:rotate(-4deg);box-shadow:0 5px 0 #0e2e26}.brand strong{display:block;font-size:18px;letter-spacing:-.4px}.brand small{display:block;color:var(--muted);font-weight:700;font-size:11px;letter-spacing:1.6px;margin-top:2px}.top-actions{display:flex;gap:9px}.soft-btn{border:1.5px solid var(--line);background:rgba(255,254,248,.8);color:var(--forest);border-radius:999px;padding:10px 16px;font-weight:800;font-size:14px;transition:.2s}.soft-btn:hover{background:#fff;transform:translateY(-2px);border-color:#b7c9ae}
-.wrap{max-width:1240px;margin:auto;padding:0 28px 40px}.hero{display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;padding:35px 4px 28px}.eyebrow{display:flex;align-items:center;gap:8px;color:#52734d;font-size:12px;letter-spacing:2.4px;font-weight:900;text-transform:uppercase}.eyebrow:before{content:"";width:26px;height:3px;border-radius:4px;background:var(--orange)}h1{font-size:clamp(34px,4.5vw,58px);letter-spacing:-2.4px;line-height:1.08;margin:12px 0 13px;color:var(--forest);font-weight:950}h1 .highlight{position:relative;display:inline-block;z-index:0}h1 .highlight:after{content:"";height:13px;background:var(--lime);position:absolute;left:-3px;right:-3px;bottom:3px;z-index:-1;transform:rotate(-1.5deg);border-radius:50%}.hero p{margin:0;color:var(--muted);font-weight:650;line-height:1.7;max-width:620px}.hero-stats{display:flex;gap:10px}.stat-pill{min-width:104px;padding:15px 17px;background:var(--paper);border:1.5px solid var(--line);border-radius:20px;box-shadow:0 5px 0 rgba(38,73,50,.05)}.stat-pill span{display:block;font-size:11px;color:var(--muted);font-weight:800}.stat-pill strong{display:block;font-size:23px;margin-top:3px;color:var(--forest)}
-.game-shell{display:grid;grid-template-columns:270px minmax(0,1fr);border-radius:32px;background:var(--paper);border:1px solid #e0e7d7;box-shadow:var(--shadow);overflow:hidden;min-height:650px}.mission-panel{background:var(--forest);color:#fff;padding:27px 21px;position:relative;overflow:hidden}.mission-panel:after{content:"";position:absolute;width:190px;height:190px;border:36px solid rgba(255,255,255,.025);border-radius:50%;bottom:-105px;left:-65px;pointer-events:none}.mission-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.mission-heading h2{font-size:17px;margin:0}.tiny-label{font-size:10px;letter-spacing:1.4px;color:#c0d6c8;font-weight:800}.overall-progress{height:7px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:9px 0 23px}.overall-progress>i{display:block;width:0;height:100%;background:var(--lime);border-radius:9px;transition:width .6s}.level-list{display:grid;gap:7px;position:relative;z-index:1}.level-btn{border:0;background:transparent;color:#c6d8cd;border-radius:16px;padding:10px 11px;display:grid;grid-template-columns:37px 1fr auto;align-items:center;text-align:left;gap:10px;transition:.2s;width:100%}.level-btn:hover{background:rgba(255,255,255,.07);color:#fff}.level-btn.active{background:var(--lime);color:var(--forest);box-shadow:0 5px 15px rgba(0,0,0,.12)}.level-emoji{width:37px;height:37px;background:rgba(255,255,255,.09);display:grid;place-items:center;border-radius:12px;font-size:20px}.level-btn.active .level-emoji{background:rgba(255,255,255,.55)}.level-name strong{display:block;font-size:13px}.level-name small{display:block;font-size:10px;opacity:.7;margin-top:2px;font-weight:700}.level-score{font-size:10px;font-weight:900}.privacy-note{margin-top:22px;padding:13px 10px 0;border-top:1px solid rgba(255,255,255,.12);font-size:11px;color:#b9cec0;line-height:1.6;display:flex;gap:8px}
-.practice{padding:26px 32px 30px;min-width:0;position:relative}.practice-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.crumb{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:850;color:var(--muted)}.crumb b{color:var(--forest)}.map-btn{border:0;background:#edf3e3;color:var(--forest);border-radius:12px;padding:9px 13px;font-weight:850;font-size:12px}.stepper{display:flex;align-items:center;gap:0;margin:23px 0 20px}.step{display:flex;align-items:center;gap:7px;color:#9ba79d;font-size:12px;font-weight:850}.step i{font-style:normal;width:25px;height:25px;border:2px solid #dce4d7;display:grid;place-items:center;border-radius:50%;font-size:11px}.step.active{color:var(--forest)}.step.active i{background:var(--forest);border-color:var(--forest);color:#fff}.step.done i{background:var(--lime);border-color:var(--lime);color:var(--forest)}.step-line{height:2px;background:#e3e9dd;flex:1;max-width:55px;margin:0 9px}
-.sentence-stage{background:linear-gradient(145deg,#f3f7e7,#f9f8ee);border:1px solid #e2e9d5;border-radius:24px;padding:24px 28px;position:relative;overflow:hidden}.sentence-stage:before{content:"“";position:absolute;right:18px;top:-25px;font-family:Georgia,serif;font-size:150px;color:rgba(72,104,58,.055);font-weight:bold}.sentence-tag{display:inline-flex;align-items:center;border-radius:999px;background:#e3efc9;color:#476535;font-size:10px;letter-spacing:1.2px;font-weight:900;padding:6px 11px;text-transform:uppercase}.sentence-en{font-size:clamp(25px,3vw,38px);line-height:1.3;letter-spacing:-.8px;margin:14px 0 8px;max-width:850px;color:var(--forest);font-weight:900;position:relative}.sentence-en .focus-word{color:#b65d25;border-bottom:4px solid #ffd090}.sentence-zh{color:var(--muted);font-weight:650;font-size:15px;margin:0;min-height:24px}.zh-toggle{border:0;background:transparent;color:#6b7f6c;text-decoration:underline;text-underline-offset:3px;font-size:11px;padding:5px 0;font-weight:750}.source-link{position:absolute;right:18px;bottom:13px;font-size:10px;color:#81917f;text-decoration:none}.source-link:hover{color:var(--forest)}
-.listen-row{display:flex;align-items:center;gap:13px;margin-top:20px;flex-wrap:wrap}.play-reference{border:0;background:var(--forest);color:#fff;border-radius:16px;padding:13px 19px;display:inline-flex;align-items:center;gap:9px;font-weight:900;box-shadow:0 5px 0 #0c2f26;transition:.15s}.play-reference:hover{background:var(--forest2);transform:translateY(-1px)}.play-reference:active{transform:translateY(4px);box-shadow:0 1px 0 #0c2f26}.play-reference.playing{background:#b65d25}.speed-btn{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px 14px;color:var(--forest);font-weight:850;font-size:13px}.listen-hint{font-size:11px;color:var(--muted);font-weight:650;margin-left:auto}
-.record-zone{margin-top:20px;border:1.5px dashed #cad8bd;border-radius:22px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:18px;transition:.25s;background:rgba(255,255,255,.6)}.record-zone.recording{border-color:var(--pink);background:#fff4ef;box-shadow:0 0 0 5px rgba(255,126,116,.08)}.record-copy strong{display:block;font-size:16px;color:var(--forest)}.record-copy p{font-size:12px;color:var(--muted);margin:5px 0 0;line-height:1.5}.mic-btn{border:0;background:var(--orange);color:#4b2a16;border-radius:18px;min-width:140px;padding:15px 18px;font-weight:950;box-shadow:0 5px 0 #d97937;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:8px}.mic-btn:hover{transform:translateY(-2px);filter:saturate(1.1)}.mic-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #d97937}.mic-btn.recording{background:var(--pink);box-shadow:0 5px 0 #d95851;color:#fff;animation:micPulse 1.5s infinite}.mic-btn:disabled{opacity:.55;cursor:wait;transform:none}.mic-icon{font-size:21px}.record-timer{font-variant-numeric:tabular-nums;color:#c6564d;font-weight:900;margin-left:7px}.live-wave{width:100%;height:54px;grid-column:1/-1;display:none}.recording .live-wave{display:block}.countdown{grid-column:1/-1;text-align:center;font-size:44px;font-weight:950;color:var(--orange);min-height:0}.countdown:empty{display:none}
-.result{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:20px;animation:resultIn .45s cubic-bezier(.2,.8,.2,1)}.result-top{display:grid;grid-template-columns:110px 1fr;gap:20px;align-items:center}.score-ring{width:105px;height:105px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--lime) 0deg,#e8eddf 0deg)}.score-ring:before{content:"";position:absolute;inset:9px;background:#fff;border-radius:50%}.score-number{position:relative;text-align:center;color:var(--forest);font-size:34px;font-weight:950;line-height:1}.score-number small{display:block;font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:5px}.result-message{font-size:20px;color:var(--forest);margin:0 0 4px;font-weight:950}.result-sub{font-size:12px;color:var(--muted);margin:0;line-height:1.5}.score-bars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.score-item{background:#f7f8f1;padding:11px 13px;border-radius:14px}.score-label{display:flex;justify-content:space-between;font-size:11px;font-weight:850;color:var(--muted);margin-bottom:7px}.score-label b{color:var(--forest)}.bar{height:6px;background:#e5eadf;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:5px;transition:width .9s .2s}.score-item:nth-child(2) .bar i{background:var(--orange)}.score-item:nth-child(3) .bar i{background:#88b94f}.pitch-panel{margin:10px 0 15px}.pitch-title{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);font-weight:750;margin-bottom:5px}.pitch-key{display:flex;gap:12px}.pitch-key span:before{content:"";display:inline-block;width:13px;height:3px;border-radius:2px;background:var(--forest);margin:0 4px 3px 0}.pitch-key span:last-child:before{background:var(--orange)}#pitchChart{display:block;width:100%;height:100px;background:#fafbf5;border-radius:12px}.recognized{font-size:11px;color:var(--muted);background:#f7f8f2;border-radius:10px;padding:8px 11px;margin:8px 0;line-height:1.5}.result-actions{display:flex;gap:9px;margin-top:13px}.primary-btn,.next-btn{border:0;border-radius:14px;padding:12px 17px;font-weight:900}.primary-btn{background:#edf1e7;color:var(--forest)}.next-btn{background:var(--forest);color:#fff;margin-left:auto}.review-btn{border:0;background:transparent;color:#637c6b;text-decoration:underline;font-size:12px;font-weight:800;padding:10px}.attempt-playback{width:100%;height:34px;margin-top:10px}.loading-spinner{display:inline-block;width:16px;height:16px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px;margin-right:7px}
-.coach-strip{display:flex;align-items:center;gap:13px;margin-top:18px;padding:0 4px}.mini-mascot{font-size:33px;animation:float 3s ease-in-out infinite}.coach-strip p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}.coach-strip strong{color:var(--forest)}.keyboard-hint{margin-left:auto;white-space:nowrap;font-size:10px;color:#96a394}.keyboard-hint kbd{border:1px solid #d9e0d2;border-bottom-width:2px;border-radius:4px;padding:2px 5px;background:#fff}
-.more-learning{max-width:1240px;margin:0 auto;padding:0 28px 45px}.more-learning details{background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:22px;padding:0 22px}.more-learning summary{cursor:pointer;padding:19px 0;font-size:14px;font-weight:900;color:var(--forest)}.activity-links{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 0 20px}.activity-links a{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;font-size:12px;font-weight:800;line-height:1.45;transition:.2s}.activity-links a:hover{border-color:#9ab486;transform:translateY(-2px)}.activity-links span{display:block;font-size:22px;margin-bottom:5px}.footer{text-align:center;color:#8c998e;font-size:11px;line-height:1.7;padding:0 20px 35px}.footer a{color:#55755f;font-weight:800}
-dialog{border:0;border-radius:26px;padding:0;width:min(860px,calc(100% - 30px));max-height:86vh;background:var(--paper);color:var(--ink);box-shadow:0 30px 100px rgba(13,45,34,.3)}dialog::backdrop{background:rgba(18,48,39,.55);backdrop-filter:blur(5px)}.dialog-head{padding:22px 25px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:2}.dialog-head h2{margin:0;font-size:21px;color:var(--forest)}.close-btn{border:0;background:#eef2e7;width:34px;height:34px;border-radius:50%;color:var(--forest);font-size:18px}.dialog-body{padding:20px 25px 25px}.map-tools{display:flex;gap:10px;margin-bottom:15px}.map-search{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:10px 13px;background:#fff;color:var(--ink)}.map-filter{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:8px;color:var(--forest);font-weight:750}.sentence-map{display:grid;grid-template-columns:1fr 1fr;gap:8px}.map-row{border:1px solid var(--line);background:#fff;border-radius:13px;padding:11px 12px;text-align:left;display:grid;grid-template-columns:31px 1fr auto;align-items:center;gap:8px;color:var(--ink)}.map-row:hover,.map-row.current{border-color:#97b477;background:#f2f7e7}.map-row .num{width:29px;height:29px;border-radius:9px;background:#edf2e4;display:grid;place-items:center;font-size:10px;font-weight:900}.map-row .map-en{font-size:12px;font-weight:800;line-height:1.35}.map-row .map-zh{font-size:10px;color:var(--muted);margin-top:3px}.map-best{font-size:11px;font-weight:900;color:#698647}.help-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.help-card{background:#f3f6ea;border-radius:17px;padding:18px}.help-card b{display:block;color:var(--forest);font-size:15px;margin:8px 0}.help-card p{font-size:12px;color:var(--muted);line-height:1.65;margin:0}.help-icon{font-size:29px}.tech-note{margin-top:16px;padding:15px;background:#fff6e4;border:1px solid #f3e3bd;border-radius:15px;font-size:12px;line-height:1.65;color:#746043}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--forest);color:#fff;padding:12px 19px;border-radius:14px;font-size:13px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:calc(100% - 30px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}#confetti{position:fixed;inset:0;pointer-events:none;z-index:99;width:100%;height:100%}.veggie-pop{position:absolute;font-size:27px;pointer-events:none;animation:veggiePop 1s ease-out forwards;z-index:5}
-@keyframes spin{to{transform:rotate(360deg)}}@keyframes float{50%{transform:translateY(-5px) rotate(4deg)}}@keyframes micPulse{50%{box-shadow:0 5px 0 #d95851,0 0 0 9px rgba(255,126,116,.14)}}@keyframes resultIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes veggiePop{0%{opacity:0;transform:translateY(10px) scale(.4) rotate(0)}30%{opacity:1}100%{opacity:0;transform:translateY(-100px) scale(1.2) rotate(25deg)}}
-@media(max-width:950px){.game-shell{grid-template-columns:210px minmax(0,1fr)}.practice{padding:24px 22px}.mission-panel{padding:24px 14px}.hero-stats{display:none}.activity-links{grid-template-columns:repeat(3,1fr)}.keyboard-hint{display:none}.sentence-map{grid-template-columns:1fr}.listen-hint{display:none}}
-@media(max-width:700px){.topbar{padding:16px 16px 8px}.brand small{display:none}.brand strong{font-size:15px}.brand-mark{width:42px;height:42px;font-size:23px}.top-actions .soft-btn{padding:9px 11px;font-size:12px}.top-actions .soft-btn:first-child{display:none}.wrap{padding:0 13px 28px}.hero{padding:26px 5px 21px}.hero p{font-size:13px}h1{letter-spacing:-1.5px}.game-shell{display:block;border-radius:24px}.mission-panel{padding:15px 16px}.mission-heading{margin-bottom:8px}.overall-progress{margin:6px 0 12px}.level-list{display:flex;overflow-x:auto;gap:7px;padding-bottom:5px;scroll-snap-type:x mandatory}.level-btn{min-width:158px;grid-template-columns:31px 1fr;padding:8px;border-radius:13px;scroll-snap-align:start}.level-emoji{width:31px;height:31px;font-size:17px}.level-name strong{font-size:11px;white-space:nowrap}.level-score{display:none}.privacy-note{display:none}.practice{padding:18px 14px 22px}.stepper{margin:18px 0 15px}.step{font-size:10px}.step i{width:22px;height:22px}.sentence-stage{padding:20px 18px}.sentence-en{font-size:26px}.source-link{display:none}.record-zone{grid-template-columns:1fr;padding:16px;text-align:center}.mic-btn{width:100%}.record-copy p{font-size:11px}.result-top{grid-template-columns:90px 1fr;gap:13px}.score-ring{width:88px;height:88px}.score-number{font-size:29px}.score-bars{gap:6px}.score-item{padding:9px 8px}.score-label{font-size:9px}.result-message{font-size:18px}.more-learning{padding:0 13px 30px}.activity-links{grid-template-columns:repeat(2,1fr)}.help-grid{grid-template-columns:1fr}.map-tools{flex-direction:column}.dialog-body,.dialog-head{padding-left:17px;padding-right:17px}.result-actions{flex-wrap:wrap}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+:root {
+  --sky: #5BC8F5; --sun: #FFD93D; --grass: #6BCB77; --coral: #FF6B6B;
+  --lavender: #C3A6FF; --peach: #FFB347; --ink: #2D3047; --card: #FFFDF5;
+  --shadow: 0 4px 20px rgba(45,48,71,.10); --r: 18px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', 'Noto Sans TC', 'PingFang TC', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: linear-gradient(160deg, #e0f7fa, #fff9e6 50%, #fce4f0);
+  min-height: 100vh; color: var(--ink); padding-bottom: 60px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+header {
+  background: linear-gradient(135deg, #6a3de8, #7B68EE, var(--sky));
+  padding: 36px 20px 30px; text-align: center;
+  box-shadow: 0 6px 24px rgba(106,61,232,.30);
+}
+header h1 {
+  font-size: clamp(1.5rem, 5vw, 2.6rem); color: #fff; font-weight: 900;
+  text-shadow: 3px 3px 0 rgba(0,0,0,.12); line-height: 1.3;
+}
+header p {
+  color: rgba(255,255,255,.92); font-size: .95rem; margin-top: 8px; font-weight: 700;
+}
+
+.container { max-width: 800px; margin: 0 auto; padding: 0 16px; }
+
+.intro {
+  background: linear-gradient(135deg, #fff, #f8f6ff);
+  border-radius: var(--r); margin: 24px auto; max-width: 800px;
+  padding: 22px 26px; box-shadow: var(--shadow); text-align: center;
+}
+.intro p {
+  font-size: 1rem; line-height: 1.8; color: #555; font-weight: 600;
+}
+.intro .count-badge {
+  display: inline-block; background: linear-gradient(135deg, var(--lavender), #9B59D8);
+  color: #fff; border-radius: 50px; padding: 4px 16px; font-size: .9rem;
+  font-weight: 800; margin-top: 10px;
+}
+
+.story-list { max-width: 800px; margin: 0 auto; padding: 0 16px; }
+
+.story-card {
+  background: var(--card); border-radius: var(--r); padding: 0;
+  margin-bottom: 18px; box-shadow: var(--shadow);
+  overflow: hidden; transition: transform .2s, box-shadow .2s;
+  display: block; text-decoration: none; color: inherit;
+}
+.story-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(45,48,71,.18);
+}
+
+.story-card-inner { display: flex; align-items: stretch; }
+
+.story-color {
+  width: 8px; min-height: 100%; flex-shrink: 0;
+}
+
+.story-content {
+  flex: 1; padding: 22px 24px; display: flex; flex-direction: column; gap: 8px;
+}
+
+.story-meta {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+
+.story-date {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: #f0f0f0; border-radius: 8px; padding: 4px 12px;
+  font-size: .8rem; font-weight: 700; color: #777;
+  white-space: nowrap;
+}
+.story-date .date-icon { font-size: .9rem; }
+
+.story-number {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%; font-size: .82rem;
+  font-weight: 900; color: #fff; flex-shrink: 0;
+}
+
+.story-title {
+  font-size: clamp(1.1rem, 3.5vw, 1.4rem); font-weight: 900;
+  line-height: 1.4; color: var(--ink);
+}
+
+.story-subtitle {
+  font-size: .88rem; color: #888; font-weight: 600; line-height: 1.5;
+}
+
+.story-arrow {
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 20px; font-size: 1.5rem; color: #ccc;
+  transition: color .2s;
+}
+.story-card:hover .story-arrow { color: var(--ink); }
+
+@media (max-width: 500px) {
+  .story-content { padding: 16px 16px; }
+  .story-arrow { padding: 0 12px; font-size: 1.2rem; }
+  .story-card-inner { min-height: 0; }
+}
+
+footer {
+  text-align: center; padding: 30px 20px; color: #aaa; font-size: .78rem; margin-top: 16px;
+}
+footer span { color: var(--coral); }
 </style>
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="#top" aria-label="Veggie Voice Quest 首頁"><span class="brand-mark">🥦</span><span><strong>Veggie Voice Quest</strong><small>蔬菜英語跟讀島</small></span></a>
-  <div class="top-actions"><button class="soft-btn" id="helpBtn">? 怎麼玩</button><button class="soft-btn" id="openMapTop">🗺️ 100 句地圖</button></div>
+
+<header>
+  <h1>📚 英語學習大廳</h1>
+  <p>故事聽力 ＆ 文法闖關 ｜ 選擇一個學習活動開始挑戰！</p>
 </header>
-<main id="top" class="wrap">
-  <section class="hero">
-    <div><div class="eyebrow">Listen · Echo · Grow</div><h1>開口說，讓你的<br><span class="highlight">蔬菜花園長大！</span></h1><p>聽真實影片的一句話，再模仿聲音的高低、強弱和節奏。<br>不是只認字——這次，讓耳朵和嘴巴一起挑戰！</p></div>
-    <div class="hero-stats"><div class="stat-pill"><span>收集星星</span><strong id="starCount">☆ 0</strong></div><div class="stat-pill"><span>完成句子</span><strong><span id="doneCount">0</span><small>/100</small></strong></div></div>
-  </section>
-  <section class="game-shell" aria-label="英語跟讀練習">
-    <aside class="mission-panel"><div class="mission-heading"><h2>🌱 我的闖關旅程</h2><span class="tiny-label" id="progressLabel">0 / 100</span></div><div class="overall-progress"><i id="overallBar"></i></div><nav class="level-list" id="levelList" aria-label="十個練習關卡"></nav><div class="privacy-note"><span>🔒</span><span>錄音只在你的瀏覽器分析，<br>不會上傳，也不會保存。</span></div></aside>
-    <section class="practice">
-      <div class="practice-top"><div class="crumb"><span id="groupEmoji">🥕</span><b id="groupName">蔬菜入門</b><span>•</span><span>第 <b id="sentenceNumber">1</b> / 100 句</span></div><button class="map-btn" id="openMap">全部句子 ↗</button></div>
-      <div class="stepper" aria-label="練習步驟"><div class="step active" id="step1"><i>1</i>聽原音</div><div class="step-line"></div><div class="step" id="step2"><i>2</i>模仿說</div><div class="step-line"></div><div class="step" id="step3"><i>3</i>收星星</div></div>
-      <div class="sentence-stage" id="sentenceStage"><span class="sentence-tag" id="focusTag">Today's echo</span><h2 class="sentence-en" id="sentenceEn">Loading…</h2><p class="sentence-zh" id="sentenceZh" hidden></p><button class="zh-toggle" id="zhToggle" aria-expanded="false">顯示中文意思</button><a class="source-link" id="sourceLink" href="https://www.youtube.com/watch?v=dfgUcVVO-KI" target="_blank" rel="noopener">原影片片段 ↗</a></div>
-      <div class="listen-row"><button class="play-reference" id="playReference"><span id="playIcon">▶</span><span id="playLabel">聽老師說</span></button><button class="speed-btn" id="slowReference" title="用 0.75 倍速播放">🐢 慢速聽</button><span class="listen-hint" id="listenHint">先聽 1–2 次，注意粗體字</span></div>
-      <div class="record-zone" id="recordZone"><div class="record-copy"><strong id="recordTitle">換你當小老師！</strong><p id="recordHint">按下麥克風，模仿剛才的聲音。說完再按一次停止。</p></div><button class="mic-btn" id="recordBtn"><span class="mic-icon">🎙️</span><span id="recordBtnText">開始跟讀</span><span class="record-timer" id="recordTimer" hidden>0.0s</span></button><canvas class="live-wave" id="liveWave" aria-label="錄音音量波形"></canvas><div class="countdown" id="countdown" aria-live="assertive"></div></div>
-      <div class="result" id="result" hidden aria-live="polite"><div class="result-top"><div class="score-ring" id="scoreRing"><div class="score-number"><span id="totalScore">0</span><small>TOTAL</small></div></div><div><h3 class="result-message" id="resultMessage">太棒了！</h3><p class="result-sub" id="resultSub"></p></div></div><div class="score-bars"><div class="score-item"><div class="score-label"><span>🗣️ 聲音相似</span><b id="clarityScore">0</b></div><div class="bar"><i id="clarityBar"></i></div></div><div class="score-item"><div class="score-label"><span>🎵 音調起伏</span><b id="pitchScore">0</b></div><div class="bar"><i id="pitchBar"></i></div></div><div class="score-item"><div class="score-label"><span>🥁 節奏停頓</span><b id="rhythmScore">0</b></div><div class="bar"><i id="rhythmBar"></i></div></div></div><div class="pitch-panel"><div class="pitch-title"><span>你的音調山路，有跟著老師爬嗎？</span><div class="pitch-key"><span>老師</span><span>你</span></div></div><canvas id="pitchChart"></canvas></div><div class="recognized" id="recognizedText" hidden></div><button class="review-btn" id="reviewAttempt" hidden>🔊 聽聽自己的錄音</button><audio class="attempt-playback" id="attemptPlayback" controls hidden></audio><div class="result-actions"><button class="primary-btn" id="retryBtn">↻ 再試一次</button><button class="next-btn" id="nextBtn">下一句出發 →</button></div></div>
-      <div class="coach-strip"><span class="mini-mascot" id="coachMascot">🥕</span><p id="coachText"><strong>胡蘿蔔教練說：</strong>不需要大聲喊，清楚、自然就很棒！</p><span class="keyboard-hint"><kbd>空白鍵</kbd> 播放　<kbd>R</kbd> 錄音</span></div>
-    </section>
-  </section>
-</main>
-<section class="more-learning"><details><summary>📚 逛逛其他英語學習活動</summary><div class="activity-links"><a href="2026-11-11-be-verbs-do-does.html"><span>🐵</span>Monkey Grammar Mission</a><a href="eng/2026-09-20-whale-watching-recite.html"><span>🐋</span>Whale Watching 背誦闖關</a><a href="2026-05-11-new-watch-dog.html"><span>🐕</span>Brave Dog's Story</a><a href="2026-03-05-butterfly-saturday.html"><span>🦋</span>Amy's Butterfly Saturday</a><a href="2026-03-03-city-adventure.html"><span>🏙️</span>Lily's Big City Adventure</a><a href="2026-03-01-birthday-story.html"><span>🎂</span>Miki's Magical Birthday</a><a href="2026-02-28-listening-quiz.html"><span>🧙‍♂️</span>巫師奇奇的森林露營記</a><a href="2025-09-29-summer-camp.html"><span>🏕️</span>The King's Summer Camp</a></div></details></section>
-<footer class="footer">教材來源：<a href="https://www.youtube.com/watch?v=dfgUcVVO-KI" target="_blank" rel="noopener">大家說英語・Eat More Vegetables!</a>（僅供個人學習）<br>Pure Web App · Web Audio + MediaRecorder · 無需帳號、無需伺服器分析</footer>
-<dialog id="mapDialog"><div class="dialog-head"><h2>🗺️ 100 句探險地圖</h2><button class="close-btn" data-close="mapDialog" aria-label="關閉">×</button></div><div class="dialog-body"><div class="map-tools"><input class="map-search" id="mapSearch" type="search" placeholder="搜尋英文或中文…" aria-label="搜尋句子"><select class="map-filter" id="mapFilter" aria-label="篩選關卡"><option value="all">全部 10 個關卡</option></select></div><div class="sentence-map" id="sentenceMap"></div></div></dialog>
-<dialog id="helpDialog"><div class="dialog-head"><h2>🌟 三步成為跟讀小老師</h2><button class="close-btn" data-close="helpDialog" aria-label="關閉">×</button></div><div class="dialog-body"><div class="help-grid"><div class="help-card"><span class="help-icon">👂</span><b>1. 仔細聽</b><p>聽原音，也可以按慢速。注意句子上揚、下降，以及哪些字說得比較用力。</p></div><div class="help-card"><span class="help-icon">🎙️</span><b>2. 模仿說</b><p>允許使用麥克風後，按「開始跟讀」。盡量模仿長短、停頓和音調，說完再按停止。</p></div><div class="help-card"><span class="help-icon">🌱</span><b>3. 收星星</b><p>看看聲音、音調、節奏三項回饋。60 分過關，80 分以上能收集更多星星！</p></div></div><div class="tech-note"><strong>🔬 評分怎麼運作？</strong><br>程式直接比較兩段錄音的聲譜、音高曲線與音量節奏，並用動態時間校正（DTW）容忍說話速度不同。若瀏覽器支援語音辨識，辨出的單字只占少量輔助分數。這是練習回饋，不是正式發音檢定；安靜環境與耳機麥克風會更準確。Chrome／Edge 體驗最佳，需 HTTPS 或 localhost 才能錄音。</div></div></dialog>
-<canvas id="confetti"></canvas><div class="toast" id="toast" role="status"></div>
-<script src="assets/eat-more-vegetables/sentences.js"></script>
-<script src="assets/eat-more-vegetables/scoring.js"></script>
-<script src="assets/eat-more-vegetables/app.js"></script>
+
+<div class="intro container">
+  <p>故事包含 <strong>聽力填空</strong> 和 <strong>閱讀測驗</strong>；<br>文法專區則用遊戲和測驗，幫你練好英語句型！</p>
+  <span class="count-badge">共 9 個學習活動</span>
+</div>
+
+<div class="story-list">
+
+  <a href="eng/2026-12-04-veggie-voice-quest.html" class="story-card">
+    <div class="story-card-inner">
+      <div class="story-color" style="background: linear-gradient(180deg, #b9e768, #2f8f5b);"></div>
+      <div class="story-content">
+        <div class="story-meta">
+          <span class="story-number" style="background: #2f8f5b;">★</span>
+          <span class="story-date"><span class="date-icon">🎙️</span> 2026-12-04</span>
+        </div>
+        <div class="story-title">🥦 Veggie Voice Quest</div>
+        <div class="story-subtitle">蔬菜英語跟讀島 — 100 句影片原音，練習聲音、音調與節奏</div>
+      </div>
+      <div class="story-arrow">›</div>
+    </div>
+  </a>
+
+  <a href="2026-11-11-be-verbs-do-does.html" class="story-card">
+    <div class="story-card-inner">
+      <div class="story-color" style="background: linear-gradient(180deg, #a8e063, #2f8f5b);"></div>
+      <div class="story-content">
+        <div class="story-meta">
+          <span class="story-number" style="background: #2f8f5b;">★</span>
+          <span class="story-date"><span class="date-icon">🎯</span> 小五文法專區</span>
+        </div>
+        <div class="story-title">🐵 Monkey Grammar Mission</div>
+        <div class="story-subtitle">Be 動詞 × Do/Does 互動闖關 — 8 關練習、即時解析與 10 題總測</div>
+      </div>
+      <div class="story-arrow">›</div>
+    </div>
+  </a>
+
+  <a href="eng/2026-09-20-whale-watching-recite.html" class="story-card">
+    <div class="story-card-inner">
+      <div class="story-color" style="background: linear-gradient(180deg, #38bdf8, #0ea5e9);"></div>
+      <div class="story-content">
+        <div class="story-meta">
+          <span class="story-number" style="background: #0ea5e9;">1</span>
+          <span class="story-date"><span class="date-icon">📅</span> 2026-09-20</span>
+        </div>
+        <div class="story-title">🐋 Whale Watching 背誦闘關</div>
+        <div class="story-subtitle">Unit 1 課文背誦遊戲 — 排句子、補單字、聽音選句、盲背挑戰</div>
+      </div>
+      <div class="story-arrow">›</div>
+    </div>
+  </a>
+
+  <a href="2026-05-11-new-watch-dog.html" class="story-card">
+    <div class="story-card-inner">
+      <div class="story-color" style="background: linear-gradient(180deg, #f97316, #fb923c);"></div>
+      <div class="story-content">
+        <div class="story-meta">
+          <span class="story-number" style="background: #f97316;">2</span>
+          <span class="story-date"><span class="date-icon">📅</span> 2026-05-11</span>
+        </div>
+        <div class="story-title">🐕 Brave Dog's Story</div>
+        <div class="story-subtitle">勇敢狗狗的看門故事 — 互動英語預習與測驗</div>
+      </div>
+      <div class="story-arrow">›</div>
+    </div>
+  </a>
+
+  <a href="2026-03-05-butterfly-saturday.html" class="story-card">
+    <div class="story-card-inner">
+      <div class="story-color" style="background: linear-gradient(180deg, #6BCB77, #3AAFDF);"></div>
+      <div class="story-content">
+        <div class="story-meta">
+          <span class="story-number" style="background: #6BCB77;">3</span>
+          <span class="story-date"><span class="date-icon">📅</span> 2026-03-05</span>
+        </div>
+        <div class="story-title">🦋 Amy's Butterfly Saturday</div>
+        <div class="story-subtitle">Amy的蝴蝶週六 — 英語聽力與閱讀測驗</div>
+      </div>
+      <div class="story-arrow">›</div>
+    </div>
+  </a>
+
+  <a href="2026-03-03-city-adventure.html" class="story-card">
+    <div class="story-card-inner">
+      <div class="story-color" style="background: linear-gradient(180deg, #5BC8F5, #3AAFDF);"></div>
+      <div class="story-content">
+        <div class="story-meta">
+          <span class="story-number" style="background: #5BC8F5;">4</span>
+          <span class="story-date"><span class="date-icon">📅</span> 2026-03-03</span>
+        </div>
+        <div class="story-title">🏙️ Lily's Big City Adventure</div>
+        <div class="story-subtitle">Lily的城市大冒險 — 英語聽力與閱讀測驗</div>
+      </div>
+      <div class="story-arrow">›</div>
+    </div>
+  </a>
+
+  <a href="2026-03-01-birthday-story.html" class="story-card">
+    <div class="story-card-inner">
+      <div class="story-color" style="background: linear-gradient(180deg, #e91e8c, #ff6b9d);"></div>
+      <div class="story-content">
+        <div class="story-meta">
+          <span class="story-number" style="background: #E91E8C;">5</span>
+          <span class="story-date"><span class="date-icon">📅</span> 2026-03-01 10:53</span>
+        </div>
+        <div class="story-title">🎂 Miki's Magical Camping Birthday</div>
+        <div class="story-subtitle">Miki的露營生日派對 — 英語聽力與閱讀測驗</div>
+      </div>
+      <div class="story-arrow">›</div>
+    </div>
+  </a>
+
+  <a href="2026-02-28-listening-quiz.html" class="story-card">
+    <div class="story-card-inner">
+      <div class="story-color" style="background: linear-gradient(180deg, #6a3de8, #9b59d8);"></div>
+      <div class="story-content">
+        <div class="story-meta">
+          <span class="story-number" style="background: #9B59D8;">6</span>
+          <span class="story-date"><span class="date-icon">📅</span> 2026-02-28 01:33</span>
+        </div>
+        <div class="story-title">🧙‍♂️ 巫師奇奇的森林露營記</div>
+        <div class="story-subtitle">Wizard Qiqi's Forest Camping — 英語聽力測驗</div>
+      </div>
+      <div class="story-arrow">›</div>
+    </div>
+  </a>
+
+  <a href="2025-09-29-summer-camp.html" class="story-card">
+    <div class="story-card-inner">
+      <div class="story-color" style="background: linear-gradient(180deg, #7B68EE, #5BC8F5);"></div>
+      <div class="story-content">
+        <div class="story-meta">
+          <span class="story-number" style="background: #7B68EE;">7</span>
+          <span class="story-date"><span class="date-icon">📅</span> 2025-09-29 15:16</span>
+        </div>
+        <div class="story-title">🏕️ The King's Summer Camp 👑</div>
+        <div class="story-subtitle">國王的夏日露營 — 英語聽力故事測驗</div>
+      </div>
+      <div class="story-arrow">›</div>
+    </div>
+  </a>
+
+</div>
+
+<footer><p>✨ 專為努力學英語的小朋友設計 ✨ ｜ <span>英語學習大廳</span></p></footer>
+
 </body>
 </html>

@@ -29,11 +29,13 @@ def timestamp(seconds: float) -> str:
 
 
 def align(data: dict, asr: dict) -> None:
-    # Auto captions merged away the spoken "good. But" in this line. Use the
-    # actual second sentence confirmed by large-v3 word-level transcription.
+    # The cached ASR pass duplicated "raw vegetables" and invented a "But" at
+    # the start of this line. Fresh large-v3 and medium.en passes both confirm
+    # the source audio says the full sentence below, starting around 612.1.
     row99 = data["sentences"][98]
-    row99.update(text="But raw vegetables are like eating grass.",
-                 zh="不過，生蔬菜吃起來像在吃草。", focus="grass")
+    row99.update(text="I know my mom says that raw vegetables are like eating grass.",
+                 zh="我知道我媽說生蔬菜吃起來像在吃草。", focus="grass",
+                 source={"start": 612.08, "end": 616.64})
     # The auto-caption-only "I love corn" has no intelligible speech in its
     # clip. Replace it with a complete, independently confirmed corn sentence.
     row61 = data["sentences"][60]
@@ -46,6 +48,8 @@ def align(data: dict, asr: dict) -> None:
     word_tokens = [tokens(w["word"])[0] for w in words]
     unmatched = []
     for row in data["sentences"]:
+        if row["id"] == 99:
+            continue
         target = tokens(row["text"])
         candidates = []
         for i in range(len(words) - len(target) + 1):

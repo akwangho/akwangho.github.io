@@ -1094,7 +1094,7 @@
       "zh": "例如紅蘿蔔、高麗菜和玉米。",
       "focus": "corn",
       "level": 1,
-      "duration": 1.13,
+      "duration": 3.5,
       "audio": {
         "opus": "audio/061.webm",
         "m4a": "audio/061.m4a"
@@ -1736,18 +1736,18 @@
     {
       "id": 99,
       "group": 10,
-      "text": "But raw vegetables are like eating grass.",
-      "zh": "不過，生蔬菜吃起來像在吃草。",
+      "text": "I know my mom says that raw vegetables are like eating grass.",
+      "zh": "我知道我媽說生蔬菜吃起來像在吃草。",
       "focus": "grass",
       "level": 3,
-      "duration": 2.16,
+      "duration": 4.82,
       "audio": {
         "opus": "audio/099.webm",
         "m4a": "audio/099.m4a"
       },
       "source": {
-        "start": 614.42,
-        "end": 616.32
+        "start": 612.08,
+        "end": 616.64
       }
     },
     {

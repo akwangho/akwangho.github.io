@@ -20,9 +20,20 @@
             <span class="text-gray-400 font-normal text-lg">English Preview</span>
         </h1>
         <p class="mt-2 text-gray-600">點選下方課程進入影片＋課文／單字／句型的互動教材。</p>
+        <a href="../index.html" class="mt-3 inline-flex items-center gap-1 text-sm font-bold text-sky-700 hover:text-sky-900">← 回到故事首頁</a>
     </header>
 
     <main class="max-w-2xl mx-auto p-6 md:p-8">
+        <a href="2026-12-04-veggie-voice-quest.html"
+           class="group mb-6 flex items-center gap-4 rounded-2xl border-2 border-lime-200 bg-gradient-to-r from-lime-50 via-emerald-50 to-amber-50 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-lime-400 hover:shadow-lg">
+            <span class="text-5xl drop-shadow-sm">🥦</span>
+            <div class="min-w-0 flex-1">
+                <span class="inline-block rounded-full bg-lime-200 px-2.5 py-0.5 text-[11px] font-black tracking-wide text-lime-900">NEW · 100 句真實原音</span>
+                <h2 class="mt-1.5 text-xl font-black text-emerald-900 group-hover:text-emerald-700">Veggie Voice Quest｜蔬菜英語跟讀島</h2>
+                <p class="mt-1 text-sm font-medium leading-relaxed text-gray-600">聽一句、說一句，比對聲音、音調與節奏。用《Eat More Vegetables!》的 100 句影片原音練習跟讀。</p>
+            </div>
+            <span class="shrink-0 text-2xl text-emerald-500 transition-transform group-hover:translate-x-1">→</span>
+        </a>
         <ul id="lesson-list" class="space-y-4">
             <!-- 課程連結由下方 script 的 lessonList 資料渲染 -->
         </ul>
@@ -31,6 +42,12 @@
     <script>
         // 課程列表：新增課程時在此加入一筆 { title, href, emoji, date } 即可
         const lessonList = [
+            {
+                title: "Veggie Voice Quest：100 句蔬菜跟讀島",
+                href: "2026-12-04-veggie-voice-quest.html",
+                emoji: "🥦",
+                date: "2026-12-04"
+            },
             {
                 title: "Whale Watching 背誦闖關",
                 href: "2026-09-20-whale-watching-recite.html",
