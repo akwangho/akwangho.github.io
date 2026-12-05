@@ -1,0 +1,752 @@
+'use strict';
+/* 星星猴子大冒險 — game.js：主迴圈、狀態機、相機、HUD 與各種畫面 */
+const UPGRADES = [
+  { id: 'djump', icon: '🌀', name: '二段跳', desc: '空中可以再跳一次！' },
+  { id: 'spring', icon: '👟', name: '彈簧鞋', desc: '跳躍高度大大提升！' },
+  { id: 'boots', icon: '💨', name: '疾風之靴', desc: '跑得更快更靈活！' },
+  { id: 'magnet', icon: '🧲', name: '香蕉磁鐵', desc: '香蕉會自動飛過來' },
+  { id: 'heart', icon: '❤️', name: '愛心背包', desc: '愛心上限 +1 並補滿' },
+  { id: 'shield', icon: '🛡️', name: '星星護盾', desc: '每關開始自動有護盾' },
+  { id: 'shock', icon: '📢', name: '踩擊波', desc: '踩敵人時發出衝擊波' },
+  { id: 'lucky', icon: '🍀', name: '幸運香蕉', desc: '香蕉分數變成兩倍！' },
+  { id: 'fire', icon: '🔥', name: '火球術', desc: '按 X 發射火球攻擊' },
+  { id: 'dash', icon: '⚡', name: '疾風衝刺', desc: '按 C 衝刺（無敵！）' },
+  { id: 'feather', icon: '🪶', name: '羽毛帽', desc: '空中更好控制、緩降' }
+];
+const Game = {
+  state: 'title', /* title|play|pause|clear|upgrade|over|win */
+  run: null, lvl: null, player: null, boss: null, bossWin: false,
+  enemies: [], items: [], projs: [], parts: [], texts: [],
+  bg: null, cam: { x: 0, y: 0, shakeT: 0, shakeMag: 0, sx: 0, sy: 0 },
+  t: 0, hitstop: 0, flashCol: '#ffffff', flashA: 0,
+  iris: 0, irisDir: 0, irisCb: null,
+  banner: '', bannerT: 0, upgChoices: [], upgSel: 0,
+  titleT: 0, clearT: 0, overT: 0, winT: 0, comboT: 0, comboN: 0,
+  seed: (Math.random() * 1e9) | 0, _last: 0,
+  sprite: null, spriteHurt: null, spriteReady: false,
+  muteBtn: { x: 926, y: 30 },
+  /* ---------- 啟動 ---------- */
+  init() {
+    Input.init(CV);
+    this.loadSprite();
+    if (!window.__SMOKE__) requestAnimationFrame(ts => this.frame(ts));
+  },
+  loadSprite() {
+    const img = new Image();
+    img.onload = () => {
+      this.sprite = img; this.spriteReady = true;
+      this.spriteHurt = this.makeTint(img, 'rgba(255,70,90,0.5)');
+    };
+    img.src = 'assets/monkey.png';
+  },
+  makeTint(img, color) {
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = color;
+    g.fillRect(0, 0, c.width, c.height);
+    return c;
+  },
+  frame(ts) {
+    if (!this._last) this._last = ts;
+    const dt = Math.min((ts - this._last) / 1000, 1 / 20);
+    this._last = ts;
+    this.tick(dt);
+    requestAnimationFrame(t => this.frame(t));
+  },
+  tick(dt) {
+    this.t += dt;
+    if (Input.muteEdge) A.toggleMute();
+    if (Input.click.edge && dist2(Input.click.x, Input.click.y, this.muteBtn.x, this.muteBtn.y) < 26 * 26) {
+      A.ensure(); A.toggleMute(); Input.click.edge = false;
+    }
+    this.flashA = Math.max(0, this.flashA - dt * 2.2);
+    switch (this.state) {
+      case 'title': this.updTitle(dt); break;
+      case 'play': this.updPlay(dt); break;
+      case 'pause': this.updPause(dt); break;
+      case 'clear': this.updClear(dt); break;
+      case 'upgrade': this.updUpgrade(dt); break;
+      case 'over': this.updOver(dt); break;
+      case 'win': this.updWin(dt); break;
+    }
+    this.draw();
+    Input.endFrame();
+  },
+  /* ---------- 特效輔助 ---------- */
+  burst(x, y, n, color, kind) {
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, TAU), s = rand(50, kind === 'pop' ? 270 : 170);
+      this.parts.push({
+        kind, x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 70,
+        life: kind === 'dust' ? 0.45 : 0.6, maxLife: kind === 'dust' ? 0.45 : 0.6,
+        size: rand(4, kind === 'pop' ? 10 : 7), color, rot: rand(0, TAU), vr: rand(-9, 9)
+      });
+    }
+  },
+  confetti(n) {
+    for (let i = 0; i < n; i++) {
+      this.parts.push({
+        kind: 'confetti', x: this.cam.x + rand(0, W), y: this.cam.y - 20,
+        vx: rand(-60, 60), vy: rand(40, 160), life: rand(1.5, 2.8), maxLife: 2.8,
+        size: rand(5, 9), color: pick(['#ff5e7a', '#ffd23f', '#7ee8fa', '#8cff9e', '#b18cff', '#ff9f43']),
+        rot: rand(0, TAU), vr: rand(-10, 10)
+      });
+    }
+  },
+  float(x, y, txt, color) {
+    if (!txt) return;
+    this.texts.push({ x, y, txt, color, life: 0.95, maxLife: 0.95 });
+  },
+  shake(mag, dur) {
+    this.cam.shakeMag = Math.max(this.cam.shakeMag, mag);
+    this.cam.shakeT = Math.max(this.cam.shakeT, dur);
+  },
+  flash(col, a) { this.flashCol = col; this.flashA = Math.max(this.flashA, a); },
+  irisTo(cb) { if (this.irisDir === 1) return; this.irisDir = 1; this.irisCb = cb; },
+  updIris(dt) {
+    if (this.irisDir === 1) {
+      this.iris = Math.min(1, this.iris + dt * 2.8);
+      if (this.iris >= 1) {
+        this.irisDir = -1;
+        if (this.irisCb) { const cb = this.irisCb; this.irisCb = null; cb(); }
+      }
+    } else if (this.irisDir === -1) {
+      this.iris = Math.max(0, this.iris - dt * 2.2);
+      if (this.iris <= 0) this.irisDir = 0;
+    }
+  },
+  /* ---------- 執行週期 ---------- */
+  startRun() {
+    this.run = { stage: 0, upg: [], hearts: 5, maxHearts: 5, bananas: 0, stars: 0, kills: 0, shield: false };
+    this.seed = (Math.random() * 1e9) | 0;
+    this.beginStage(0);
+  },
+  beginStage(i) {
+    this.run.stage = i;
+    this.lvl = generateLevel(i, this.seed);
+    this.bg = buildBackground(this.lvl.biome);
+    this.enemies = this.lvl.enemies;
+    this.items = this.lvl.items;
+    this.projs = []; this.parts = []; this.texts = [];
+    this.player = makePlayer(this.lvl.spawn.x, this.lvl.spawn.y, this.run);
+    this.respawn = { x: this.lvl.spawn.x, y: this.lvl.spawn.y };
+    this.cam.x = 0; this.cam.y = 0; this.cam.shakeT = 0; this.cam.shakeMag = 0;
+    this.hitstop = 0; this.flashA = 0; this.comboN = 0; this.projs = [];
+    this.boss = this.lvl.boss ? this.enemies.find(e => e.type === 'boss') : null;
+    this.bossWin = false;
+    if (this.run.upg.includes('shield')) this.run.shield = true;
+    this.banner = this.lvl.name; this.bannerT = 2.4;
+    this.state = 'play';
+    A.playTheme(this.lvl.biome);
+  },
+  applyUpgrade(id) {
+    const r = this.run;
+    if (id === 'heart') { r.maxHearts++; r.hearts = r.maxHearts; }
+    else if (id === 'heal') { r.hearts = r.maxHearts; }
+    else if (!r.upg.includes(id)) r.upg.push(id);
+  },
+  openUpgrade() {
+    const pool = UPGRADES.filter(u => !this.run.upg.includes(u.id));
+    for (let i = pool.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    this.upgChoices = pool.slice(0, 3);
+    while (this.upgChoices.length < 3) this.upgChoices.push({ id: 'heal', icon: '💗', name: '愛心補給', desc: '把愛心全部補滿！' });
+    this.upgSel = 0;
+    this.state = 'upgrade';
+  },
+  chooseUpgrade(i) {
+    const u = this.upgChoices[i];
+    if (!u) return;
+    this.applyUpgrade(u.id);
+    A.sfx.select();
+    this.irisTo(() => this.beginStage(this.run.stage + 1));
+    this.state = 'clear';
+  },
+  stageClear() {
+    this.state = 'clear'; this.clearT = 0;
+    A.stopMusic(); A.sfx.flag();
+    this.confetti(60);
+    this.float(this.player.x + 23, this.player.y - 30, '過關！', '#ffd23f');
+  },
+  onBossDead() {
+    this.bossWin = true; this.state = 'clear'; this.clearT = 0;
+    A.stopMusic(); A.sfx.win();
+    this.confetti(120); this.shake(8, 0.5);
+    if (this.boss) this.burst(this.boss.x + 75, this.boss.y + 60, 30, '#ffd23f', 'pop');
+  },
+  onPlayerDead() {
+    this.state = 'over'; this.overT = 0;
+    A.stopMusic(); A.sfx.over();
+    const d = Save.data;
+    d.bestBananas = Math.max(d.bestBananas, this.run.bananas);
+    d.bestStars = Math.max(d.bestStars, this.run.stars);
+    Save.save();
+  },
+  winRun() {
+    this.state = 'win'; this.winT = 0;
+    const d = Save.data;
+    d.wins++; d.bestBananas = Math.max(d.bestBananas, this.run.bananas);
+    d.bestStars = Math.max(d.bestStars, this.run.stars);
+    Save.save();
+  },
+/* ---------- 狀態更新：標題 / 暫停 / 選強化 / 過關 / 結束 / 勝利 ---------- */
+  updTitle(dt) {
+    this.titleT += dt;
+    if (chance(0.05)) {
+      this.parts.push({
+        kind: 'banana-float', x: rand(0, W), y: H + 20, vx: rand(-20, 20), vy: rand(-70, -40),
+        life: 4, maxLife: 4, size: rand(10, 16), color: '#ffd23f', rot: rand(0, TAU), vr: rand(-2, 2)
+      });
+    }
+    this.parts = this.parts.filter(p => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; return p.life > 0; });
+    if (this.irisDir !== 0) { this.updIris(dt); return; }
+    if (Input.jp || Input.click.edge || Input.fireEdge || Input.dashEdge) {
+      A.ensure(); A.sfx.click();
+      this.irisTo(() => this.startRun());
+    }
+    this.updIris(dt);
+  },
+  updPause(dt) {
+    this.updIris(dt);
+    if (this.irisDir !== 0) return;
+    if (Input.pauseEdge) { this.state = 'play'; A.playTheme(this.lvl.biome); return; }
+    if (!Input.click.edge) return;
+    const c = Input.click;
+    if (this.btnHit(c, W / 2 - 110, 300, 220, 52)) { this.state = 'play'; A.sfx.click(); A.playTheme(this.lvl.biome); }
+    else if (this.btnHit(c, W / 2 - 110, 366, 220, 52)) { A.sfx.click(); this.irisTo(() => this.startRun()); }
+    else if (this.btnHit(c, W / 2 - 110, 432, 220, 52)) { A.sfx.click(); this.irisTo(() => { this.state = 'title'; this.bg = buildBackground('jungle'); }); }
+  },
+  updClear(dt) {
+    this.clearT += dt;
+    this.updFx(dt);
+    if (chance(0.12)) this.confetti(3);
+    this.updIris(dt);
+    if (this.irisDir !== 0) return;
+    if (this.bossWin) {
+      if (this.clearT > 2.4) this.irisTo(() => this.winRun());
+    } else if (this.clearT > 1.8) {
+      this.irisTo(() => this.openUpgrade());
+    }
+  },
+  updUpgrade(dt) {
+    this.updIris(dt);
+    if (this.irisDir !== 0) return;
+    if (Input.left && this.upgSel > 0) { this.upgSel--; A.sfx.click(); }
+    if (Input.right && this.upgSel < 2) { this.upgSel++; A.sfx.click(); }
+    if (Input.digitEdge) { this.chooseUpgrade(Input.digitEdge - 1); return; }
+    if (Input.jp) { this.chooseUpgrade(this.upgSel); return; }
+    if (Input.click.edge) {
+      for (let i = 0; i < 3; i++) {
+        if (this.btnHit(Input.click, W / 2 + (i - 1) * 268 - 105, H / 2 - 135, 210, 270)) {
+          this.chooseUpgrade(i);
+          return;
+        }
+      }
+    }
+  },
+  updOver(dt) {
+    this.overT += dt;
+    this.updFx(dt);
+    this.updIris(dt);
+    if (this.irisDir !== 0 || this.overT < 0.6) return;
+    if (Input.jp || (Input.click.edge && this.btnHit(Input.click, W / 2 - 110, 330, 220, 52))) {
+      A.sfx.click();
+      this.irisTo(() => this.startRun());
+    } else if (Input.click.edge && this.btnHit(Input.click, W / 2 - 110, 396, 220, 52)) {
+      A.sfx.click();
+      this.irisTo(() => { this.state = 'title'; this.bg = buildBackground('jungle'); });
+    }
+  },
+  updWin(dt) {
+    this.winT += dt;
+    this.updFx(dt);
+    if (chance(0.25)) this.confetti(4);
+    this.updIris(dt);
+    if (this.irisDir !== 0 || this.winT < 1) return;
+    if (Input.jp || (Input.click.edge && this.btnHit(Input.click, W / 2 - 110, 390, 220, 52))) {
+      A.sfx.click();
+      this.irisTo(() => this.startRun());
+    } else if (Input.click.edge && this.btnHit(Input.click, W / 2 - 110, 456, 220, 52)) {
+      A.sfx.click();
+      this.irisTo(() => { this.state = 'title'; this.bg = buildBackground('jungle'); });
+    }
+  },
+  btnHit(c, x, y, w, h) {
+    return c.x > x && c.x < x + w && c.y > y && c.y < y + h;
+  },
+/* ---------- 遊玩更新 ---------- */
+  updPlay(dt) {
+    if (this.hitstop > 0) { this.hitstop -= dt; this.updIris(dt); return; }
+    if (Input.pauseEdge && this.irisDir === 0) { this.state = 'pause'; A.stopMusic(); return; }
+    const p = this.player;
+    updatePlayer(p, dt, this);
+    this.updCam(dt);
+    for (const e of this.enemies) if (e.alive) updateEnemy(e, dt, this);
+    this.touchEnemies();
+    this.projs = this.projs.filter(pr => updateProj(pr, dt, this));
+    this.updItems(dt);
+    this.updGoal();
+    this.updFx(dt);
+    this.updAmbient(dt);
+    this.updIris(dt);
+    this.bannerT -= dt;
+    if (p.y > 780) { /* 掉進洞裡：扣 1 愛心並回到檢查點 */
+      this.run.hearts--;
+      A.sfx.hurt(); this.flash('#ff5e7a', 0.3); this.shake(8, 0.3);
+      if (this.run.hearts <= 0) { this.onPlayerDead(); return; }
+      this.float(p.x + 23, p.y, '小心缺口！', '#7ee8fa');
+      p.x = this.respawn.x; p.y = this.respawn.y - 60;
+      p.vx = 0; p.vy = 0; p.inv = 2; p.dashT = 0;
+      this.burst(p.x + 23, p.y + 32, 10, '#7ee8fa', 'spark');
+    }
+  },
+  touchEnemies() {
+    const p = this.player;
+    for (const e of this.enemies) {
+      if (!e.alive) continue;
+      const eb = { x: e.x + 4, y: e.y + 4, w: Math.max(8, e.w - 8), h: Math.max(8, e.h - 6) };
+      if (!overlap(p, eb)) continue;
+      const stomping = p.vy > 120 && (p.y + p.h) - e.y < e.h * 0.62;
+      if (e.type === 'boss') {
+        if (stomping) {
+          if (damageBoss(this, e)) {
+            p.vy = Input.jump ? -PHYS.stompBounceHold : -PHYS.stompBounce;
+            p.ground = false;
+          }
+        } else damagePlayer(this, e.x + e.w / 2);
+        continue;
+      }
+      if (stomping && e.stompable) {
+        killEnemy(this, e);
+        p.vy = Input.jump ? -PHYS.stompBounceHold : -PHYS.stompBounce;
+        p.ground = false; p.squash = 0.1;
+        this.hitstop = Math.max(this.hitstop, 0.045);
+        this.shake(5, 0.18);
+        if (this.run.upg.includes('shock')) {
+          const sx = e.x + e.w / 2, sy = e.y + e.h / 2;
+          this.parts.push({ kind: 'shock', x: sx, y: sy, vx: 0, vy: 0, life: 0.35, maxLife: 0.35, size: 10, color: '#ffd23f', rot: 0, vr: 0 });
+          for (const e2 of this.enemies) {
+            if (e2.alive && e2 !== e && dist2(e2.x + e2.w / 2, e2.y + e2.h / 2, sx, sy) < 155 * 155) killEnemy(this, e2);
+          }
+        }
+      } else {
+        damagePlayer(this, e.x + e.w / 2);
+      }
+    }
+  },
+  updItems(dt) {
+    const p = this.player, pcx = p.x + p.w / 2, pcy = p.y + p.h / 2;
+    const magnet = this.run.upg.includes('magnet');
+    for (const it of this.items) {
+      if (it.taken) continue;
+      it.t += dt;
+      if (magnet && it.type === 'banana') {
+        const d2v = dist2(it.x, it.y, pcx, pcy);
+        if (d2v < 190 * 190) {
+          const d = Math.sqrt(d2v) || 1;
+          it.x += (pcx - it.x) / d * 360 * dt;
+          it.y += (pcy - it.y) / d * 360 * dt;
+        }
+      }
+      const r = { x: it.x - 17, y: it.y - 17, w: 34, h: 34 };
+      if (!overlap(p, r)) continue;
+      it.taken = true;
+      if (it.type === 'banana') {
+        const v = this.run.upg.includes('lucky') ? 2 : 1;
+        this.run.bananas += v;
+        this.comboT = 0.8; this.comboN++;
+        A.sfx.coin(this.comboN);
+        this.float(it.x, it.y - 14, '+' + v, '#ffd23f');
+        this.burst(it.x, it.y, 5, '#ffd23f', 'spark');
+      } else if (it.type === 'heart') {
+        if (this.run.hearts < this.run.maxHearts) { this.run.hearts++; this.float(it.x, it.y - 14, '愛心 +1', '#ff7eb0'); }
+        else { this.run.bananas += 5; this.float(it.x, it.y - 14, '+5 香蕉', '#ff7eb0'); }
+        A.sfx.heart(); this.burst(it.x, it.y, 10, '#ff7eb0', 'spark');
+      } else if (it.type === 'star') {
+        this.run.stars++;
+        A.sfx.power(); this.flash('#ffd23f', 0.22);
+        this.float(it.x, it.y - 16, '星星！', '#ffd23f');
+        this.burst(it.x, it.y, 16, '#ffd23f', 'pop');
+      }
+    }
+    this.comboT -= dt;
+    if (this.comboT <= 0) this.comboN = 0;
+  },
+  updGoal() {
+    if (this.state !== 'play') return;
+    for (const cp of this.lvl.checkpoints) {
+      if (!cp.on && this.player.x > cp.x) {
+        cp.on = true;
+        this.respawn = { x: cp.x, y: cp.y - 80 };
+        A.sfx.checkpoint();
+        this.float(cp.x, cp.y - 130, '檢查點！', '#7ee8fa');
+        this.burst(cp.x, cp.y - 60, 10, '#7ee8fa', 'spark');
+      }
+    }
+    const g = this.lvl.goal;
+    if (!g) return;
+    if (Math.abs(this.player.x + this.player.w / 2 - g.x) < 42 && this.player.y + this.player.h > g.y - 220) {
+      this.stageClear();
+    }
+  },
+  updFx(dt) {
+    this.parts = this.parts.filter(pt => {
+      pt.life -= dt;
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt;
+      pt.rot += (pt.vr || 0) * dt;
+      if (pt.kind === 'leaf') pt.vx = Math.sin(pt.life * 5) * 44;
+      else if (pt.kind === 'confetti') pt.vy = Math.min(pt.vy + 480 * dt, 320);
+      else if (pt.kind === 'firefly') {
+        pt.vx = clamp(pt.vx + rand(-50, 50) * dt, -32, 32);
+        pt.vy = clamp(pt.vy + rand(-50, 50) * dt, -32, 32);
+      } else if (pt.kind === 'dust') pt.vy += 70 * dt;
+      else if (pt.kind === 'shock') { pt.vx = 0; pt.vy = 0; }
+      return pt.life > 0;
+    });
+    this.texts = this.texts.filter(tx => { tx.life -= dt; tx.y -= 42 * dt; return tx.life > 0; });
+  },
+  updAmbient(dt) {
+    const b = this.lvl.biome, cx = this.cam.x, cy = this.cam.y;
+    if (b === 'jungle' && chance(0.05)) {
+      this.parts.push({ kind: 'leaf', x: cx + rand(0, W), y: cy - 16, vx: rand(-30, -10), vy: rand(40, 80), life: 5, maxLife: 5, size: rand(6, 10), color: pick(['#8ed081', '#63c56f', '#b5e3a8']), rot: rand(0, TAU), vr: rand(-3, 3) });
+    } else if (b === 'cave' && chance(0.09)) {
+      this.parts.push({ kind: 'firefly', x: cx + rand(0, W), y: cy + rand(60, H - 60), vx: rand(-30, 30), vy: rand(-30, 30), life: rand(2.5, 4), maxLife: 4, size: rand(3, 5), color: '#7ee8fa', rot: 0, vr: 0 });
+    } else if (b === 'sky' && chance(0.06)) {
+      this.parts.push({ kind: 'wind', x: cx + W + 30, y: cy + rand(30, H - 80), vx: rand(-420, -300), vy: 0, life: 1.6, maxLife: 1.6, size: rand(40, 90), color: 'rgba(255,255,255,0.8)', rot: 0, vr: 0 });
+    } else if (b === 'boss' && chance(0.12)) {
+      this.parts.push({ kind: 'ember', x: cx + rand(0, W), y: cy + H + 10, vx: rand(-16, 16), vy: rand(-90, -50), life: rand(1.5, 3), maxLife: 3, size: rand(3, 6), color: pick(['#ff9f43', '#ff7a3d', '#ffd23f']), rot: 0, vr: 0 });
+    }
+  },
+  updCam(dt) {
+    const p = this.player;
+    const tx = clamp(p.x + p.w / 2 + p.face * 70 - W / 2, 0, this.lvl.len - W);
+    const ty = clamp(p.y - 380, -230, 24);
+    this.cam.x = lerp(this.cam.x, tx, 1 - Math.exp(-dt * 8));
+    this.cam.y = lerp(this.cam.y, ty, 1 - Math.exp(-dt * 4));
+    if (this.cam.shakeT > 0) {
+      this.cam.shakeT -= dt;
+      this.cam.sx = rand(-this.cam.shakeMag, this.cam.shakeMag);
+      this.cam.sy = rand(-this.cam.shakeMag, this.cam.shakeMag);
+      if (this.cam.shakeT <= 0) { this.cam.shakeMag = 0; this.cam.sx = 0; this.cam.sy = 0; }
+    }
+  },
+/* ---------- 繪製 ---------- */
+  draw() {
+    const c = CTX;
+    if (this.state === 'title') this.drawTitle(c);
+    else {
+      this.drawWorld(c);
+      if (this.state === 'play' || this.state === 'pause' || this.state === 'clear' || this.state === 'upgrade') this.drawHUD(c);
+    }
+    if (this.state === 'pause') this.drawPause(c);
+    if (this.state === 'clear') this.drawClear(c);
+    if (this.state === 'upgrade') this.drawUpgrade(c);
+    if (this.state === 'over') this.drawOver(c);
+    if (this.state === 'win') this.drawWin(c);
+    if (this.flashA > 0) {
+      c.save(); c.globalAlpha = this.flashA; c.fillStyle = this.flashCol;
+      c.fillRect(0, 0, W, H); c.restore();
+    }
+    drawVignette(c, 0.16);
+    if (this.iris > 0) {
+      c.save();
+      c.fillStyle = '#0b0d14';
+      c.beginPath();
+      c.rect(0, 0, W, H);
+      c.arc(W / 2, H / 2, Math.max(0, (Math.hypot(W, H) / 2 + 60) * (1 - this.iris)), 0, TAU);
+      c.fill('evenodd');
+      c.restore();
+    }
+    text(c, A.muted ? '🔇' : '🔊', this.muteBtn.x, this.muteBtn.y, 22, '#ffffff');
+  },
+  drawWorld(c) {
+    const th = this.lvl.theme;
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, th.skyTop); g.addColorStop(1, th.skyBot);
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    if (th.sun) {
+      c.save(); c.fillStyle = th.sun; c.globalAlpha = 0.9;
+      c.beginPath(); c.arc(W - 130 - this.cam.x * 0.03, 100 - this.cam.y * 0.05, 44, 0, TAU); c.fill();
+      c.restore();
+    }
+    for (const L of this.bg.layers) {
+      const per = L.cv._period || W;
+      const ox = -((this.cam.x * L.fx) % per);
+      const oy = -this.cam.y * L.fx * 0.35;
+      for (let x = ox - per; x < W; x += per) c.drawImage(L.cv, Math.round(x), Math.round(oy));
+    }
+    c.save();
+    c.translate(-Math.round(this.cam.x + this.cam.sx), -Math.round(this.cam.y + this.cam.sy));
+    for (const d of this.lvl.decos) drawDeco(c, d, th, this.t);
+    for (const p of this.lvl.plats) {
+      if (p.x + p.w < this.cam.x - 60 || p.x > this.cam.x + W + 60) continue;
+      drawPlatform(c, p, th);
+    }
+    for (const cp of this.lvl.checkpoints) drawFlag(c, { x: cp.x, y: cp.y }, this.t, cp.on ? 1 : 0.12);
+    if (this.lvl.goal) drawFlag(c, { x: this.lvl.goal.x, y: this.lvl.goal.y }, this.t, 1);
+    for (const h of this.lvl.hints) {
+      c.save(); c.globalAlpha = 0.92;
+      text(c, h.txt, h.x, h.y + Math.sin(this.t * 2 + h.x) * 4, 24, '#ffffff');
+      c.restore();
+    }
+    for (const it of this.items) {
+      if (it.taken || it.x < this.cam.x - 40 || it.x > this.cam.x + W + 40) continue;
+      drawItem(c, it, this.t);
+    }
+    for (const e of this.enemies) {
+      if (!e.alive || e.x + e.w < this.cam.x - 90 || e.x > this.cam.x + W + 90) continue;
+      if (e.invT > 0 && Math.floor(this.t * 16) % 2 === 0) continue;
+      drawEnemy(c, e, this.t);
+    }
+    for (const pr of this.projs) this.drawProj(c, pr);
+    this.drawPlayer(c);
+    for (const pt of this.parts) drawParticle(c, pt);
+    for (const tx of this.texts) {
+      c.save(); c.globalAlpha = clamp(tx.life / 0.4, 0, 1);
+      text(c, tx.txt, tx.x, tx.y, 24, tx.color);
+      c.restore();
+    }
+    c.restore();
+  },
+  drawProj(c, pr) {
+    c.save();
+    if (pr.kind === 'fire') {
+      c.fillStyle = '#ff9f43';
+      c.beginPath(); c.arc(pr.x + 10, pr.y + 10, 11, 0, TAU); c.fill();
+      c.fillStyle = '#ffd23f';
+      c.beginPath(); c.arc(pr.x + 10 - pr.vx * 0.01, pr.y + 10, 6, 0, TAU); c.fill();
+    } else if (pr.kind === 'nut') {
+      c.translate(pr.x + 13, pr.y + 13); c.rotate(pr.rot);
+      c.fillStyle = '#8d5a3a'; c.beginPath(); c.arc(0, 0, 12, 0, TAU); c.fill();
+      c.strokeStyle = '#6b3f27'; c.lineWidth = 3;
+      c.beginPath(); c.arc(0, 0, 12, 0, TAU); c.stroke();
+    } else if (pr.kind === 'rain') {
+      c.fillStyle = '#74b9ff';
+      c.beginPath(); c.ellipse(pr.x, pr.y + 10, 4, 10, 0, 0, TAU); c.fill();
+    } else if (pr.kind === 'gwave') {
+      c.fillStyle = 'rgba(203,183,232,0.9)';
+      c.beginPath(); c.arc(pr.x + 14, pr.y + 40, 18, Math.PI, 0); c.fill();
+    }
+    c.restore();
+  },
+  drawPlayer(c) {
+    const p = this.player;
+    const cx = p.x + p.w / 2, bottom = p.y + p.h;
+    let gy = null;
+    for (const pl of this.lvl.plats) {
+      if (cx > pl.x && cx < pl.x + pl.w && pl.y >= bottom - 6) {
+        if (gy === null || pl.y < gy) gy = pl.y;
+      }
+    }
+    if (gy !== null && gy - bottom < 220) {
+      const k = 1 - (gy - bottom) / 220;
+      c.save(); c.globalAlpha = 0.28 * k; c.fillStyle = '#000';
+      c.beginPath(); c.ellipse(cx, gy + 6, 16 + 16 * k, 7, 0, 0, TAU); c.fill();
+      c.restore();
+    }
+    const blink = p.inv > 0 && Math.floor(this.t * 18) % 2 === 0 && p.dashT <= 0;
+    if (!blink) {
+      c.save();
+      c.translate(cx, bottom);
+      const moving = Math.abs(p.vx) > 40;
+      const bob = p.ground && moving ? Math.sin(p.runT * 18) * 2.5 : Math.sin(this.t * 2.4) * 1.5;
+      c.rotate(p.ground ? (moving ? Math.sin(p.runT * 9) * 0.06 : 0) : clamp(p.vx / 1600, -0.14, 0.14));
+      const sy = 1 - p.squash * 1.7 + p.stretch * 1.3;
+      const sx = 1 + p.squash * 1.3 - p.stretch * 0.6;
+      c.scale(p.face * sx, sy);
+      const img = (p.inv > 0.9 && p.dashT <= 0 && this.spriteHurt) ? this.spriteHurt : this.sprite;
+      if (this.spriteReady && img) {
+        const dh = 116, dw = dh * (img.width / img.height);
+        c.drawImage(img, -dw / 2, -dh + bob, dw, dh);
+      } else {
+        c.fillStyle = '#9aa2ab';
+        c.beginPath(); c.arc(0, -34, 26, 0, TAU); c.fill();
+        c.beginPath(); c.arc(0, -78, 20, 0, TAU); c.fill();
+      }
+      c.restore();
+    }
+    if (this.run.shield) {
+      c.save();
+      c.globalAlpha = 0.2 + Math.sin(this.t * 5) * 0.08;
+      c.strokeStyle = '#7ee8fa'; c.lineWidth = 4;
+      c.beginPath(); c.arc(cx, p.y + p.h / 2, 48, 0, TAU); c.stroke();
+      c.restore();
+    }
+  },
+/* ---------- HUD 與畫面 ---------- */
+  drawHUD(c) {
+    for (let i = 0; i < this.run.maxHearts; i++) {
+      heartIcon(c, 36 + i * 32, 36, 12, i < this.run.hearts ? '#ff5e7a' : 'rgba(255,255,255,0.28)');
+    }
+    if (this.run.shield) starIcon(c, 44 + this.run.maxHearts * 32, 36, 11, '#7ee8fa');
+    bananaIcon(c, 36, 76, 11);
+    text(c, '× ' + this.run.bananas, 56, 82, 24, '#ffffff', 'left');
+    starIcon(c, 196, 76, 11, '#ffd23f');
+    text(c, '× ' + this.run.stars, 216, 82, 24, '#ffffff', 'left');
+    text(c, this.lvl.name, W / 2, 36, 24, '#ffffff');
+    if (this.boss && this.boss.alive) {
+      const bw = 320, bx = W / 2 - bw / 2, by = 58;
+      c.fillStyle = 'rgba(10,8,20,0.5)'; rr(c, bx, by, bw, 14, 7); c.fill();
+      const frac = Math.max(0, this.boss.hp / this.boss.maxHp);
+      if (frac > 0) { c.fillStyle = '#ff5e7a'; rr(c, bx, by, Math.max(14, bw * frac), 14, 7); c.fill(); }
+      text(c, '🍌 香蕉大王', W / 2, by - 10, 20, '#ffd23f');
+    }
+    if (this.bannerT > 0) {
+      const a = clamp(this.bannerT > 2 ? (2.4 - this.bannerT) * 2.5 : (this.bannerT < 0.6 ? this.bannerT / 0.6 : 1), 0, 1);
+      c.save(); c.globalAlpha = a;
+      c.fillStyle = 'rgba(10,12,24,0.55)';
+      c.fillRect(0, H / 2 - 96, W, 124);
+      text(c, this.banner, W / 2, H / 2 - 28, 42, '#ffd23f');
+      text(c, '出發！', W / 2, H / 2 + 12, 24, '#ffffff');
+      c.restore();
+    }
+  },
+  drawBtn(c, label, x, y, w, h, hot) {
+    c.save();
+    c.fillStyle = hot ? '#ffd23f' : 'rgba(255,255,255,0.92)';
+    rr(c, x, y, w, h, 14); c.fill();
+    c.strokeStyle = 'rgba(40,30,60,0.5)'; c.lineWidth = 3;
+    rr(c, x, y, w, h, 14); c.stroke();
+    text(c, label, x + w / 2, y + h / 2 + 8, 23, '#2b2340');
+    c.restore();
+  },
+  wrapText(c, str, x, y, maxW, lh) {
+    let line = '', yy = y;
+    for (const ch of str.split('')) {
+      if (c.measureText(line + ch).width > maxW) { c.fillText(line, x, yy); line = ch; yy += lh; }
+      else line += ch;
+    }
+    if (line) c.fillText(line, x, yy);
+  },
+  drawPause(c) {
+    c.save();
+    c.fillStyle = 'rgba(8,10,20,0.62)'; c.fillRect(0, 0, W, H);
+    text(c, '⏸ 暫停', W / 2, 190, 48, '#ffd23f');
+    this.drawBtn(c, '▶ 繼續遊戲', W / 2 - 110, 300, 220, 52);
+    this.drawBtn(c, '↻ 重新開始', W / 2 - 110, 366, 220, 52);
+    this.drawBtn(c, '🏠 回到標題', W / 2 - 110, 432, 220, 52);
+    text(c, '按 P 或點擊按鈕繼續', W / 2, 516, 18, 'rgba(255,255,255,0.7)');
+    c.restore();
+  },
+  drawClear(c) {
+    const a = clamp(this.clearT * 2, 0, 1) * 0.5;
+    c.save();
+    c.fillStyle = `rgba(8,10,20,${a})`; c.fillRect(0, 0, W, H);
+    const s = 1 + Math.sin(this.t * 6) * 0.03;
+    c.save(); c.translate(W / 2, 210); c.scale(s, s);
+    text(c, this.bossWin ? '🎉 打倒香蕉大王！' : '⭐ 關卡完成！', 0, 0, 52, '#ffd23f');
+    c.restore();
+    if (!this.bossWin) text(c, '接下來…選擇一個強化！', W / 2, 280, 26, '#ffffff');
+    c.restore();
+  },
+  drawUpgrade(c) {
+    c.save();
+    c.fillStyle = 'rgba(8,10,20,0.66)'; c.fillRect(0, 0, W, H);
+    text(c, '🌟 選一個強化！', W / 2, 120, 44, '#ffd23f');
+    text(c, '點擊卡片，或按 1 / 2 / 3', W / 2, 164, 20, 'rgba(255,255,255,0.8)');
+    for (let i = 0; i < 3; i++) {
+      const u = this.upgChoices[i];
+      const x = W / 2 + (i - 1) * 268 - 105;
+      const y = H / 2 - 135 + Math.sin(this.t * 2 + i * 1.3) * 7;
+      const w = 210, h = 270, hot = this.upgSel === i;
+      c.save();
+      c.fillStyle = hot ? '#fff7d6' : 'rgba(255,255,255,0.92)';
+      rr(c, x, y, w, h, 20); c.fill();
+      c.strokeStyle = hot ? '#ffb45e' : 'rgba(40,30,60,0.35)';
+      c.lineWidth = hot ? 5 : 3;
+      rr(c, x, y, w, h, 20); c.stroke();
+      text(c, u.icon, x + w / 2, y + 86, 56, '#333333');
+      text(c, u.name, x + w / 2, y + 152, 30, '#2b2340');
+      c.fillStyle = '#4a4360';
+      c.font = '19px "PingFang TC","Microsoft JhengHei",sans-serif';
+      c.textAlign = 'center';
+      this.wrapText(c, u.desc, x + w / 2, y + 198, 176, 26);
+      text(c, String(i + 1), x + w / 2, y + h - 16, 20, '#b8b0cc');
+      c.restore();
+    }
+    c.restore();
+  },
+  drawOver(c) {
+    const a = clamp(this.overT * 2, 0, 1);
+    c.save();
+    c.fillStyle = `rgba(20,6,14,${0.6 * a})`; c.fillRect(0, 0, W, H);
+    c.save(); c.globalAlpha = a;
+    text(c, '💪 別灰心！', W / 2, 160, 52, '#ff5e7a');
+    text(c, `這次收集了 ${this.run.bananas} 根香蕉、${this.run.stars} 顆星星`, W / 2, 232, 26, '#ffffff');
+    text(c, '再挑戰一次一定會更厲害！', W / 2, 274, 22, 'rgba(255,255,255,0.85)');
+    this.drawBtn(c, '再挑戰一次（空白鍵）', W / 2 - 125, 330, 250, 52);
+    this.drawBtn(c, '回到標題', W / 2 - 125, 396, 250, 52);
+    c.restore();
+    c.restore();
+  },
+  drawWin(c) {
+    const a = clamp(this.winT * 1.5, 0, 1);
+    c.save();
+    c.fillStyle = `rgba(10,8,26,${0.55 * a})`; c.fillRect(0, 0, W, H);
+    c.save(); c.globalAlpha = a;
+    const s = 1 + Math.sin(this.t * 4) * 0.04;
+    c.save(); c.translate(W / 2, 150); c.scale(s, s);
+    text(c, '🎉 冒險完成！', 0, 0, 56, '#ffd23f');
+    c.restore();
+    text(c, '香蕉大王被你的勇氣感動了，', W / 2, 226, 26, '#ffffff');
+    text(c, '把香蕉分享給叢林的每一個人！', W / 2, 264, 26, '#ffffff');
+    text(c, `🍌 ${this.run.bananas}　⭐ ${this.run.stars}　💪 ${this.run.kills}`, W / 2, 330, 30, '#7ee8fa');
+    this.drawBtn(c, '再玩一次（空白鍵）', W / 2 - 125, 390, 250, 52);
+    this.drawBtn(c, '回到標題', W / 2 - 125, 456, 250, 52);
+    c.restore();
+    c.restore();
+  },
+  drawTitle(c) {
+    const th = THEMES.jungle;
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, th.skyTop); g.addColorStop(1, th.skyBot);
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.save(); c.fillStyle = th.sun; c.globalAlpha = 0.95;
+    c.beginPath(); c.arc(150, 110, 46, 0, TAU); c.fill(); c.restore();
+    const scroll = this.titleT * 46;
+    for (const L of this.bg.layers) {
+      const per = L.cv._period || W;
+      const ox = -((scroll * L.fx) % per);
+      for (let x = ox - per; x < W; x += per) c.drawImage(L.cv, Math.round(x), 0);
+    }
+    c.fillStyle = th.ground; c.fillRect(0, 468, W, H - 468);
+    c.fillStyle = th.groundTop; c.fillRect(0, 468, W, 12);
+    const bob = Math.sin(this.titleT * 2.2) * 12;
+    const mx = W - 240, my = 462;
+    c.save(); c.globalAlpha = 0.25; c.fillStyle = '#000';
+    c.beginPath(); c.ellipse(mx, my + 6, 66, 12, 0, 0, TAU); c.fill(); c.restore();
+    if (this.spriteReady) {
+      const dh = 300, dw = dh * (this.sprite.width / this.sprite.height);
+      c.save();
+      c.translate(mx, my + bob);
+      c.rotate(Math.sin(this.titleT * 1.4) * 0.05);
+      c.drawImage(this.sprite, -dw / 2, -dh, dw, dh);
+      c.restore();
+    }
+    c.save();
+    c.translate(W / 2 - 90, 150);
+    c.rotate(Math.sin(this.titleT * 1.8) * 0.02);
+    text(c, '星星猴子大冒險', 0, 0, 64, '#ffd23f');
+    c.restore();
+    text(c, '叢林 → 洞窟 → 雲端 → 打倒香蕉大王！', W / 2 - 90, 210, 26, '#ffffff');
+    text(c, '跳到敵人頭上！收集香蕉與星星！', W / 2 - 90, 250, 22, 'rgba(255,255,255,0.92)');
+    const pu = 1 + Math.sin(this.titleT * 4) * 0.05;
+    c.save(); c.translate(W / 2 - 90, 350); c.scale(pu, pu);
+    this.drawBtn(c, '🌟 開始冒險！', -110, -30, 220, 60, true);
+    c.restore();
+    text(c, '點擊畫面或按空白鍵開始　·　← → 移動　·　空白鍵跳躍', W / 2 - 90, 424, 19, 'rgba(255,255,255,0.9)');
+    const d = Save.data;
+    text(c, `🏆 最佳紀錄　香蕉 ${d.bestBananas}　星星 ${d.bestStars}　通關 ${d.wins} 次`, W / 2 - 90, 502, 20, 'rgba(255,255,255,0.85)');
+    for (const pt of this.parts) {
+      if (pt.kind === 'banana-float') {
+        c.save(); c.globalAlpha = clamp(pt.life, 0, 1);
+        c.translate(pt.x, pt.y); c.rotate(pt.rot);
+        drawItem(c, { type: 'banana', x: 0, y: 0, t: 0 }, 0);
+        c.restore();
+      }
+    }
+  }
+};
+Game.init();

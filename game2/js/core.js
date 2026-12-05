@@ -1,0 +1,95 @@
+'use strict';
+/* 星星猴子大冒險 — core.js：常數、數學工具、亂數、存檔、輸入 */
+const W = 960, H = 540, TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+const irand = (a, b) => Math.floor(a + Math.random() * (b - a + 1));
+const chance = p => Math.random() < p;
+const pick = arr => arr[(Math.random() * arr.length) | 0];
+const dist2 = (ax, ay, bx, by) => { const dx = ax - bx, dy = ay - by; return dx * dx + dy * dy; };
+const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+/* 可重現亂數（關卡生成用） */
+function mulberry32(seed) {
+  let t = seed >>> 0;
+  return function () {
+    t += 0x6D2B79F5;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/* ---- 進度存檔（最佳紀錄） ---- */
+const Save = {
+  key: 'monkey_star_best_v1',
+  data: { bestBananas: 0, bestStars: 0, wins: 0, muted: false },
+  load() { try { const d = JSON.parse(localStorage.getItem(this.key)); if (d) Object.assign(this.data, d); } catch (e) { } },
+  save() { try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) { } }
+};
+Save.load();
+/* ---- 輸入（鍵盤 + 觸控按鈕 + 滑鼠點擊） ---- */
+const Input = {
+  left: false, right: false, down: false, jump: false, fire: false, dash: false,
+  jp: false, jr: false,            // 跳躍按下/放開（單幀邊緣）
+  fireEdge: false, dashEdge: false, digitEdge: 0,
+  pauseEdge: false, muteEdge: false,
+  click: { x: 0, y: 0, edge: false },
+  init(cv) {
+    const jumpKeys = ['Space', 'ArrowUp', 'KeyW'];
+    window.addEventListener('keydown', e => {
+      if (jumpKeys.includes(e.code) || e.code.startsWith('Arrow')) e.preventDefault();
+      if (e.repeat) return;
+      switch (e.code) {
+        case 'ArrowLeft': case 'KeyA': this.left = true; break;
+        case 'ArrowRight': case 'KeyD': this.right = true; break;
+        case 'ArrowDown': case 'KeyS': this.down = true; break;
+        case 'Space': case 'ArrowUp': case 'KeyW': this.jump = true; this.jp = true; break;
+        case 'KeyX': case 'KeyJ': this.fire = true; this.fireEdge = true; break;
+        case 'KeyC': case 'KeyK': case 'ShiftLeft': this.dash = true; this.dashEdge = true; break;
+        case 'KeyP': case 'Escape': this.pauseEdge = true; break;
+        case 'KeyM': this.muteEdge = true; break;
+        case 'Enter': this.jump = true; this.jp = true; break;
+        case 'Digit1': case 'Numpad1': this.digitEdge = 1; break;
+        case 'Digit2': case 'Numpad2': this.digitEdge = 2; break;
+        case 'Digit3': case 'Numpad3': this.digitEdge = 3; break;
+      }
+    });
+    window.addEventListener('keyup', e => {
+      switch (e.code) {
+        case 'ArrowLeft': case 'KeyA': this.left = false; break;
+        case 'ArrowRight': case 'KeyD': this.right = false; break;
+        case 'ArrowDown': case 'KeyS': this.down = false; break;
+        case 'Space': case 'ArrowUp': case 'KeyW': case 'Enter': this.jump = false; this.jr = true; break;
+        case 'KeyX': case 'KeyJ': this.fire = false; break;
+        case 'KeyC': case 'KeyK': case 'ShiftLeft': this.dash = false; break;
+      }
+    });
+    const pos = e => {
+      const r = cv.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+    };
+    cv.addEventListener('pointerdown', e => {
+      const p = pos(e);
+      this.click.x = p.x; this.click.y = p.y; this.click.edge = true;
+    });
+    document.querySelectorAll('.tbtn').forEach(b => {
+      const k = b.dataset.k;
+      const on = e => {
+        e.preventDefault();
+        if (k === 'jump') { this.jump = true; this.jp = true; }
+        else { this[k] = true; if (k === 'fire') this.fireEdge = true; if (k === 'dash') this.dashEdge = true; }
+      };
+      const off = e => { e.preventDefault(); this[k] = false; if (k === 'jump') this.jr = true; };
+      b.addEventListener('pointerdown', on);
+      b.addEventListener('pointerup', off);
+      b.addEventListener('pointercancel', off);
+      b.addEventListener('pointerleave', off);
+    });
+  },
+  endFrame() {
+    this.jp = false; this.jr = false; this.fireEdge = false; this.dashEdge = false;
+    this.pauseEdge = false; this.muteEdge = false; this.click.edge = false; this.digitEdge = 0;
+  }
+};
+const CV = document.getElementById('game');
+const CTX = CV.getContext('2d');

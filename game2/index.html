@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🍌 星星猴子大冒險</title>
+<style>
+  :root { --ui-font: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: #101418 radial-gradient(1200px 700px at 50% -10%, #26313d, #101418 70%);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--ui-font); overflow: hidden;
+    -webkit-user-select: none; user-select: none; touch-action: none;
+  }
+  #wrap { position: relative; }
+  canvas#game {
+    display: block; width: min(100vw, 177.78vh); max-height: 100vh; aspect-ratio: 16 / 9;
+    border-radius: 14px; background: #000;
+    box-shadow: 0 24px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06);
+  }
+  #touch {
+    position: fixed; inset: auto 0 0 0; display: none;
+    justify-content: space-between; padding: 0 4vw 5vh; pointer-events: none;
+  }
+  #touch .pad { display: flex; gap: 14px; align-items: flex-end; }
+  .tbtn {
+    pointer-events: auto; width: 64px; height: 64px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.5); background: rgba(255,255,255,.14);
+    color: #fff; font-size: 26px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  }
+  .tbtn:active { background: rgba(255,255,255,.38); }
+  @media (pointer: coarse) { #touch { display: flex; } }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game" width="960" height="540"></canvas></div>
+<div id="touch">
+  <div class="pad">
+    <button class="tbtn" data-k="left">◀</button>
+    <button class="tbtn" data-k="right">▶</button>
+  </div>
+  <div class="pad">
+    <button class="tbtn" data-k="dash">💨</button>
+    <button class="tbtn" data-k="fire">🔥</button>
+    <button class="tbtn" data-k="jump">⬆</button>
+  </div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/level.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

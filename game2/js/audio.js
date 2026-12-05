@@ -1,0 +1,266 @@
+'use strict';
+/* global Save */
+/* ============================================================
+   星星猴子大冒險 — 音效 & 音樂模組（零外部資源，全部由 Web Audio API 即時合成）
+   - 載入時不碰 window / document / AudioContext（只讀 Save.data.muted）
+   - 使用者第一次手勢互動呼叫 A.ensure() 之後才會建立音訊、開始發聲
+   - 音樂：16 分音符步進音序器（lookahead 0.18s），16 步循環
+   ============================================================ */
+const AudioSys = {
+  /* --- 核心節點（ensure() 時建立） --- */
+  ctx: null,
+  master: null,
+  mgain: null,   /* 音樂增益 0.32 */
+  sgain: null,   /* 音效增益 0.9 */
+  muted: (typeof Save !== 'undefined' && Save.data && Save.data.muted) || false,
+
+  /* --- 內部狀態 --- */
+  _timer: 0,        /* 音樂排程器，只啟動一次 */
+  _theme: null,     /* 當前樂曲設定 */
+  _themeName: null, /* 當前樂曲名（同名不重啟） */
+  _i: 0,            /* 步進索引 */
+  _t: 0,            /* 下一個音符的排程時間 */
+
+  /* --- 樂曲資料：{bpm, mel:[16 個 midi 或 -1 為休止], bass:[16], key} --- */
+  _themes: {
+    jungle: { /* C 大調五聲，輕快開心 */
+      bpm: 132, key: 'C', vol: 1,
+      mel:  [72, 76, 79, 76, 81, 79, 76, 79, 72, 74, 76, 74, 79, -1, 76, -1],
+      bass: [48, -1, 55, -1, 43, -1, 50, -1, 45, -1, 52, -1, 43, -1, 50, -1]
+    },
+    cave: { /* A 小調五聲，神秘、音量更柔 */
+      bpm: 100, key: 'Am', vol: 0.65,
+      mel:  [81, -1, -1, 79, -1, -1, 76, -1, 74, -1, -1, 76, -1, 79, -1, -1],
+      bass: [45, -1, -1, -1, 41, -1, -1, -1, 43, -1, -1, -1, 40, -1, -1, -1]
+    },
+    sky: { /* F 大調加 6 音（D），夢幻 */
+      bpm: 116, key: 'F', vol: 0.9,
+      mel:  [77, 81, 79, -1, 81, 77, 74, -1, 74, 77, 79, -1, 72, 74, -1, 72],
+      bass: [53, -1, -1, -1, 50, -1, -1, -1, 46, -1, -1, -1, 48, -1, -1, -1]
+    },
+    boss: { /* D 小調，緊張，bass 每步都打 */
+      bpm: 150, key: 'Dm', vol: 1,
+      mel:  [74, -1, 74, 77, -1, 74, -1, 72, 74, -1, 74, 77, 81, -1, 79, 76],
+      bass: [38, 38, 50, 38, 41, 38, 50, 38, 38, 38, 50, 38, 43, 43, 45, 45]
+    }
+  },
+
+  /* --- 初始化（必須由使用者手勢呼叫） --- */
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.muted ? 0 : 0.85;
+      this.master.connect(this.ctx.destination);
+      this.mgain = this.ctx.createGain();
+      this.mgain.gain.value = 0.32;
+      this.mgain.connect(this.master);
+      this.sgain = this.ctx.createGain();
+      this.sgain.gain.value = 0.9;
+      this.sgain.connect(this.master);
+      this._i = 0;
+      this._t = this.ctx.currentTime + 0.06;
+      if (!this._timer) this._timer = setInterval(() => this._sched(), 60);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  },
+
+  toggleMute() {
+    this.muted = !this.muted;
+    try {
+      Save.data.muted = this.muted;
+      Save.save();
+    } catch (e) { /* 忽略儲存失敗 */ }
+    if (this.master) this.master.gain.value = this.muted ? 0 : 0.85;
+    return this.muted;
+  },
+
+  playTheme(name) {
+    const th = this._themes[name];
+    if (!th) return;
+    if (this._themeName === name) return; /* 同名不重啟 */
+    this._themeName = name;
+    this._theme = th;
+    this._i = 0;
+    this._t = this.ctx ? this.ctx.currentTime + 0.06 : 0;
+  },
+
+  stopMusic() {
+    this._theme = null;
+    this._themeName = null;
+  },
+
+  _m(m) { return 440 * Math.pow(2, (m - 69) / 12); },
+
+  /* --- 音樂排程器：lookahead 0.18 秒的 16 分音符步進音序器 --- */
+  _sched() {
+    if (!this.ctx) return;
+    if (!this._theme || this.muted) { this._t = this.ctx.currentTime + 0.06; return; }
+    const th = this._theme;
+    const step = 15 / th.bpm;                /* 16 分音符長度 = 60/bpm/4 */
+    const now = this.ctx.currentTime;
+    if (this._t < now) this._t = now + 0.02; /* 分頁休眠後保護 */
+    while (this._t < now + 0.18) {
+      const i = this._i % 16;
+      const dt = this._t - now;
+      const m = th.mel[i];                   /* 旋律：square */
+      if (m >= 0) this._tone({ f: this._m(m), d: step * 0.9, type: 'square', v: 0.16 * (th.vol || 1), delay: dt, music: true });
+      const b = th.bass[i];                  /* 貝斯：triangle */
+      if (b >= 0) this._tone({ f: this._m(b), d: step * 0.9, type: 'triangle', v: 0.3 * (th.vol || 1), delay: dt, music: true });
+      if (i % 2 === 1) this._noise({ d: 0.035, v: 0.06 * (th.vol || 1), delay: dt, hp: 6500, music: true }); /* 弱拍 hat */
+      this._t += step;
+      this._i++;
+    }
+  },
+
+  /* --- 基礎音：attack/decay 指數包絡 --- */
+  _tone(o) {
+    if (!this.ctx || this.muted) return;
+    const c = this.ctx;
+    const t0 = c.currentTime + (o.delay || 0);
+    const d = o.d || 0.1;
+    const v = o.v || 0.2;
+    const osc = c.createOscillator();
+    osc.type = o.type || 'square';
+    osc.frequency.setValueAtTime(Math.max(1, o.f), t0);
+    if (o.f2) osc.frequency.exponentialRampToValueAtTime(Math.max(1, o.f2), t0 + d);
+    const g = c.createGain();
+    const atk = Math.min(0.008, d * 0.3);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(v, t0 + atk);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    osc.connect(g);
+    g.connect(o.music ? this.mgain : this.sgain);
+    osc.start(t0);
+    osc.stop(t0 + d + 0.03);
+  },
+
+  /* --- 白噪音（打擊樂 / 噴射聲） --- */
+  _noise(o) {
+    if (!this.ctx || this.muted) return;
+    const c = this.ctx;
+    const t0 = c.currentTime + (o.delay || 0);
+    const d = o.d || 0.1;
+    const len = Math.max(1, Math.floor(c.sampleRate * d));
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const f = c.createBiquadFilter();
+    f.type = o.hp ? 'highpass' : 'lowpass';
+    f.frequency.value = o.hp || 600;
+    const g = c.createGain();
+    g.gain.setValueAtTime(o.v || 0.15, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    src.connect(f);
+    f.connect(g);
+    g.connect(o.music ? this.mgain : this.sgain);
+    src.start(t0);
+    src.stop(t0 + d + 0.02);
+  },
+
+  /* --- 音效（可愛、偏「瑪利歐」感） --- */
+  sfx: {
+    click() {
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 880, f2: 660, d: 0.07, type: 'square', v: 0.15 });
+    },
+    jump() {
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 300, f2: 600, d: 0.12, type: 'square', v: 0.18 });
+    },
+    djump() {
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 500, f2: 900, d: 0.14, type: 'square', v: 0.18 });
+    },
+    coin(n) {
+      if (!this.ctx || this.muted) return;
+      const b = 880 * Math.pow(1.06, Math.min(n || 0, 12));
+      this._tone({ f: b, d: 0.06, type: 'square', v: 0.16 });
+      this._tone({ f: b * 1.335, d: 0.2, type: 'square', v: 0.16, delay: 0.06 }); /* B5→E6 感覺 */
+    },
+    stomp() {
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 400, f2: 120, d: 0.14, type: 'square', v: 0.2 });
+      this._noise({ d: 0.08, v: 0.12 });
+    },
+    hurt() {
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 300, f2: 90, d: 0.25, type: 'sawtooth', v: 0.2 });
+    },
+    heart() {
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 659.25, d: 0.1, type: 'triangle', v: 0.2 });  /* E5 */
+      this._tone({ f: 880, d: 0.18, type: 'triangle', v: 0.2, delay: 0.1 }); /* A5 */
+    },
+    power() {
+      if (!this.ctx || this.muted) return;
+      const seq = [523.25, 659.25, 783.99, 1046.5]; /* C5 E5 G5 C6 */
+      for (let i = 0; i < seq.length; i++) {
+        this._tone({ f: seq[i], d: i === seq.length - 1 ? 0.22 : 0.09, type: 'square', v: 0.14, delay: i * 0.08 });
+      }
+    },
+    shoot() {
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 700, f2: 200, d: 0.12, type: 'square', v: 0.15 });
+      this._noise({ d: 0.06, v: 0.12, hp: 1200 });
+    },
+    dash() {
+      if (!this.ctx || this.muted) return;
+      this._noise({ d: 0.18, v: 0.18, hp: 900 }); /* whoosh */
+    },
+    shieldHit() {
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 1200, d: 0.08, type: 'square', v: 0.15 });
+      this._tone({ f: 900, d: 0.16, type: 'square', v: 0.12, delay: 0.03 });
+    },
+    flag() {
+      if (!this.ctx || this.muted) return;
+      const seq = [523.25, 659.25, 783.99, 1046.5, 1318.5]; /* C5 E5 G5 C6 E6 */
+      for (let i = 0; i < seq.length; i++) {
+        this._tone({ f: seq[i], d: i === seq.length - 1 ? 0.35 : 0.11, type: 'square', v: 0.15, delay: i * 0.1 });
+      }
+    },
+    checkpoint() {
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 660, d: 0.08, type: 'square', v: 0.15 });
+      this._tone({ f: 990, d: 0.15, type: 'square', v: 0.15, delay: 0.09 });
+    },
+    bossHit() {
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 200, f2: 60, d: 0.2, type: 'sawtooth', v: 0.22 });
+      this._noise({ d: 0.12, v: 0.15 });
+    },
+    bossRoar() {
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 120, f2: 70, d: 0.5, type: 'sawtooth', v: 0.25 });
+    },
+    win() {
+      if (!this.ctx || this.muted) return;
+      const seq = [523.25, 587.33, 659.25, 783.99, 880, 1046.5]; /* 6 音上行，播一次 */
+      for (let i = 0; i < seq.length; i++) {
+        this._tone({ f: seq[i], d: i === seq.length - 1 ? 0.45 : 0.12, type: 'square', v: 0.15, delay: i * 0.13 });
+      }
+    },
+    over() {
+      if (!this.ctx || this.muted) return;
+      const seq = [659.25, 523.25, 440, 349.23]; /* E5 C5 A4 F4 緩慢下行 */
+      for (let i = 0; i < seq.length; i++) {
+        this._tone({ f: seq[i], d: 0.3, type: 'triangle', v: 0.2, delay: i * 0.32 });
+      }
+    },
+    select() {
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 660, f2: 990, d: 0.09, type: 'square', v: 0.15 });
+    }
+  }
+};
+
+const A = AudioSys;
+/* 讓 sfx 內的 this 指向 AudioSys：A.sfx.jump()、解構後呼叫都可用 */
+for (const k in A.sfx) {
+  if (Object.prototype.hasOwnProperty.call(A.sfx, k)) A.sfx[k] = A.sfx[k].bind(A);
+}

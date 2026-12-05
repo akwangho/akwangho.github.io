@@ -1,0 +1,377 @@
+'use strict';
+/* 星星猴子大冒險 — entities.js：物理、玩家、敵人、投射物、道具 */
+const PHYS = {
+  grav: 2300, maxFall: 920,
+  acc: 2400, airAcc: 1600, fric: 2600,
+  maxSpeed: 280, boostSpeed: 330,
+  jumpV: 810, springJumpV: 935,
+  stompBounce: 560, stompBounceHold: 720,
+  coyote: 0.1, buffer: 0.13
+};
+const ENEMY_COLOR = {
+  snail: '#ff9f43', bee: '#ffd32a', frog: '#2ed573', spiky: '#747d8c',
+  bat: '#a55eea', ghost: '#dfe4ea', cloud: '#a4b0be', boss: '#8854d0'
+};
+/* ---- AABB 移動 + 碰撞（先水平後垂直） ---- */
+function moveAndCollide(ent, dt, plats) {
+  const res = { ground: false, wall: 0, ceil: false };
+  ent.x += ent.vx * dt;
+  for (const p of plats) {
+    if (p.oneWay || !overlap(ent, p)) continue;
+    if (ent.vx > 0) { ent.x = p.x - ent.w; res.wall = 1; }
+    else if (ent.vx < 0) { ent.x = p.x + p.w; res.wall = -1; }
+    ent.vx = 0;
+  }
+  ent.y += ent.vy * dt;
+  const prevBottom = ent.y + ent.h - ent.vy * dt;
+  for (const p of plats) {
+    if (!overlap(ent, p)) continue;
+    if (p.oneWay) {
+      if (ent.vy > 0 && prevBottom <= p.y + 6) { ent.y = p.y - ent.h; ent.vy = 0; res.ground = true; }
+      continue;
+    }
+    if (ent.vy > 0 && prevBottom <= p.y + 16) { ent.y = p.y - ent.h; ent.vy = 0; res.ground = true; }
+    else if (ent.vy < 0) { ent.y = p.y + p.h; ent.vy = 0; res.ceil = true; }
+  }
+  return res;
+}
+function groundAhead(e, plats) {
+  const px = e.dir > 0 ? e.x + e.w + 5 : e.x - 5;
+  const py = e.y + e.h + 10;
+  for (const p of plats) {
+    if (px > p.x && px < p.x + p.w && py > p.y - 6 && py < p.y + p.h + 12) return true;
+  }
+  return false;
+}
+/* ---- 玩家 ---- */
+function makePlayer(x, y, run) {
+  const u = run.upg;
+  return {
+    x, y, w: 46, h: 64, vx: 0, vy: 0, face: 1,
+    ground: false, wasGround: false, coyote: 0, buffer: 0, jumps: 0,
+    maxJumps: u.includes('djump') ? 2 : 1,
+    jumpV: u.includes('spring') ? PHYS.springJumpV : PHYS.jumpV,
+    maxSpeed: u.includes('boots') ? PHYS.boostSpeed : PHYS.maxSpeed,
+    feather: u.includes('feather'), inv: 0,
+    squash: 0, stretch: 0, runT: 0, airT: 0,
+    dashT: 0, dashCd: 0, dashGhostT: 0, fireCd: 0, trailT: 0
+  };
+}
+function doJump(p, G) {
+  p.vy = -p.jumpV; p.ground = false; p.coyote = 0;
+  p.stretch = 0.14; p.squash = 0;
+  G.burst(p.x + p.w / 2, p.y + p.h, 6, '#ffffff', 'dust');
+}
+function updatePlayer(p, dt, G) {
+  const run = G.run, u = run.upg;
+  p.inv -= dt; p.dashCd -= dt; p.fireCd -= dt;
+  p.squash = Math.max(0, p.squash - dt * 2.2);
+  p.stretch = Math.max(0, p.stretch - dt * 2.2);
+  /* 衝刺中：鎖定方向、無敵、殘影 */
+  if (p.dashT > 0) {
+    p.dashT -= dt; p.vy = 0; p.vx = p.face * 640;
+    p.dashGhostT -= dt;
+    if (p.dashGhostT <= 0) {
+      p.dashGhostT = 0.03;
+      G.parts.push({ kind: 'spark', x: p.x + p.w / 2, y: p.y + p.h / 2, vx: 0, vy: 0, life: 0.25, maxLife: 0.25, size: 26, color: '#9be7ff', rot: 0, vr: 0 });
+    }
+  } else {
+    const want = (Input.right ? 1 : 0) - (Input.left ? 1 : 0);
+    if (want !== 0) {
+      p.face = want; p.runT += dt;
+      p.vx += want * (p.ground ? PHYS.acc : (p.feather ? 2200 : PHYS.airAcc)) * dt;
+    } else { p.runT = 0; }
+    if (want === 0 && p.ground) {
+      const s = Math.sign(p.vx);
+      p.vx -= s * PHYS.fric * dt;
+      if (Math.sign(p.vx) !== s) p.vx = 0;
+    }
+    p.vx = clamp(p.vx, -p.maxSpeed, p.maxSpeed);
+  }
+  /* 跳躍：土狼時間 + 輸入緩衝 + 二段跳 */
+  if (Input.jp) p.buffer = PHYS.buffer; else p.buffer -= dt;
+  if (p.ground) { p.coyote = PHYS.coyote; p.jumps = 0; } else { p.coyote -= dt; }
+  if (p.buffer > 0 && p.dashT <= 0) {
+    if (p.ground || p.coyote > 0) {
+      doJump(p, G); p.jumps = 1; p.buffer = 0;
+      A.sfx.jump();
+    } else if (p.maxJumps > 1 && p.jumps < p.maxJumps) {
+      doJump(p, G); p.jumps++; p.buffer = 0;
+      A.sfx.djump();
+      for (let i = 0; i < 10; i++) {
+        const a = TAU * i / 10;
+        G.parts.push({ kind: 'spark', x: p.x + p.w / 2 + Math.cos(a) * 26, y: p.y + p.h / 2 + Math.sin(a) * 26, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, life: 0.3, maxLife: 0.3, size: 7, color: '#aef3ff', rot: 0, vr: 0 });
+      }
+    }
+  }
+  if (Input.jr && p.vy < -260) p.vy = -260; /* 可變跳躍高度 */
+  /* 火球 */
+  if (u.includes('fire') && Input.fireEdge && p.fireCd <= 0) {
+    p.fireCd = 0.38;
+    G.projs.push({ kind: 'fire', x: p.x + p.w / 2 + p.face * 30, y: p.y + 24, vx: p.face * 560, vy: -30, w: 20, h: 20, life: 1.15, t: 0 });
+    A.sfx.shoot();
+    G.burst(p.x + p.w / 2 + p.face * 34, p.y + 28, 5, '#ff9f43', 'spark');
+  }
+  /* 衝刺 */
+  if (u.includes('dash') && Input.dashEdge && p.dashCd <= 0 && p.dashT <= 0) {
+    p.dashT = 0.18; p.dashCd = 0.9; p.dashGhostT = 0; p.face = (Input.left ? -1 : Input.right ? 1 : p.face);
+    A.sfx.dash();
+    G.burst(p.x + p.w / 2, p.y + p.h / 2, 8, '#cfefff', 'dust');
+  }
+  /* 重力（羽毛帽：下落更慢更好控制） */
+  if (p.dashT <= 0) {
+    let g = PHYS.grav;
+    if (p.feather && p.vy > 0 && Input.jump) g *= 0.7;
+    p.vy = Math.min(p.vy + g * dt, PHYS.maxFall);
+  }
+  const prevVy = p.vy;
+  const r = moveAndCollide(p, dt, G.lvl.plats);
+  p.ground = r.ground;
+  if (p.ground) { p.airT = 0; } else { p.airT += dt; }
+  if (p.ground && prevVy > 500) {
+    p.squash = 0.16;
+    G.burst(p.x + p.w / 2, p.y + p.h, 8, '#ffffff', 'dust');
+    G.shake(2, 0.08);
+  }
+  if (!p.ground && p.wasGround && p.jumps === 0 && p.vy > 0) p.jumps = 1;
+  p.wasGround = p.ground;
+  /* 跑步揚塵 */
+  if (p.ground && Math.abs(p.vx) > 200) {
+    p.trailT -= dt;
+    if (p.trailT <= 0) {
+      p.trailT = 0.09;
+      G.parts.push({ kind: 'dust', x: p.x + p.w / 2 - p.face * 18, y: p.y + p.h - 4, vx: -p.face * rand(20, 60), vy: rand(-50, -15), life: 0.4, maxLife: 0.4, size: rand(5, 9), color: 'rgba(255,255,255,0.8)', rot: 0, vr: 0 });
+    }
+  }
+}
+/* ---- 玩家受傷（含星星護盾） ---- */
+function damagePlayer(G, srcX) {
+  const p = G.player;
+  if (p.inv > 0 || p.dashT > 0 || G.state !== 'play') return false;
+  if (G.run.shield) {
+    G.run.shield = false; p.inv = 1.0;
+    A.sfx.shieldHit(); G.flash('#7ee8fa', 0.3); G.shake(5, 0.2);
+    G.burst(p.x + p.w / 2, p.y + p.h / 2, 16, '#7ee8fa', 'spark');
+    G.float(p.x + p.w / 2, p.y - 16, '護盾擋下！', '#7ee8fa');
+    return false;
+  }
+  G.run.hearts--;
+  p.inv = 1.6; p.vy = -380;
+  p.vx = (p.x + p.w / 2 <= srcX ? -1 : 1) * 300;
+  A.sfx.hurt(); G.hitstop = 0.06; G.shake(9, 0.3); G.flash('#ff5e7a', 0.28);
+  G.burst(p.x + p.w / 2, p.y + p.h / 2, 12, '#ff5e7a', 'pop');
+  G.float(p.x + p.w / 2, p.y - 10, G.run.hearts > 0 ? '哎呀！' : '', '#ff5e7a');
+  if (G.run.hearts <= 0) G.onPlayerDead();
+  return true;
+}
+/* ---- 敵人 ---- */
+function makeEnemy(type, x, y) {
+  const base = { type, x, y, vx: 0, vy: 0, dir: -1, t: rand(0, 9), alive: true, flash: 0, stompable: true, ground: false };
+  switch (type) {
+    case 'snail': return Object.assign(base, { w: 52, h: 38, speed: 34 });
+    case 'spiky': return Object.assign(base, { w: 46, h: 46, stompable: false, speed: 66, spin: 0 });
+    case 'frog': return Object.assign(base, { w: 50, h: 44, hopT: rand(0.6, 1.6), hop: 1 });
+    case 'bee': return Object.assign(base, { w: 46, h: 40, ax: x, ay: y, fly: true });
+    case 'bat': return Object.assign(base, { w: 48, h: 40, ax: x, ay: y, state: 'hang', st: 0, fly: true });
+    case 'ghost': return Object.assign(base, { w: 44, h: 52, fly: true });
+    case 'cloud': return Object.assign(base, { w: 68, h: 42, ax: x, ay: y, dropT: rand(1.2, 2.4), fly: true });
+    case 'boss': return Object.assign(base, { w: 150, h: 170, hp: 6, maxHp: 6, state: 'wait', st: 0, crouch: 0, invT: 0 });
+  }
+}
+function updateEnemy(e, dt, G) {
+  e.t += dt; e.flash = Math.max(0, e.flash - dt * 3);
+  const p = G.player, pcx = p.x + p.w / 2;
+  switch (e.type) {
+    case 'snail': case 'spiky': {
+      e.vx = e.dir * e.speed;
+      e.vy = Math.min(e.vy + PHYS.grav * dt, PHYS.maxFall);
+      const r = moveAndCollide(e, dt, G.lvl.plats);
+      if (r.wall) e.dir = -r.wall;
+      if (r.ground && !groundAhead(e, G.lvl.plats)) e.dir *= -1;
+      if (e.type === 'spiky') e.spin += e.dir * dt * 7;
+      break;
+    }
+    case 'frog': {
+      e.vy = Math.min(e.vy + PHYS.grav * dt, PHYS.maxFall);
+      const r = moveAndCollide(e, dt, G.lvl.plats);
+      e.ground = r.ground;
+      if (r.ground) {
+        e.vx = 0; e.hop = lerp(e.hop, 1, dt * 8);
+        e.hopT -= dt;
+        if (e.hopT <= 0 && dist2(e.x, e.y, p.x, p.y) < 430 * 430) {
+          e.dir = pcx < e.x + e.w / 2 ? -1 : 1;
+          e.vx = e.dir * 150; e.vy = -400; e.hopT = rand(1.1, 1.8);
+          G.burst(e.x + e.w / 2, e.y + e.h, 4, '#d1f5d1', 'dust');
+        }
+      } else e.hop = lerp(e.hop, 0, dt * 10);
+      break;
+    }
+    case 'bee': {
+      const d2 = dist2(e.x + e.w / 2, e.y + e.h / 2, pcx, p.y);
+      if (d2 < 330 * 330) {
+        e.vx = lerp(e.vx, Math.sign(pcx - e.x) * 62, dt * 2.2);
+        e.vy = lerp(e.vy, Math.sign(p.y - 46 - e.y) * 54, dt * 2.2);
+      } else {
+        e.vx = Math.cos(e.t * 1.1 + e.ax) * 42;
+        e.vy = Math.sin(e.t * 2.0) * 26;
+      }
+      e.dir = e.vx >= 0 ? 1 : -1;
+      e.x = clamp(e.x + e.vx * dt, e.ax - 280, e.ax + 280);
+      e.y += e.vy * dt;
+      break;
+    }
+    case 'bat': {
+      if (e.state === 'hang') {
+        e.x = e.ax + Math.sin(e.t * 1.6) * 8; e.y = e.ay;
+        if (dist2(pcx, p.y, e.x + e.w / 2, e.y) < 250 * 250 && p.y > e.y) {
+          e.state = 'swoop'; e.st = 0;
+          e.vx = Math.sign(pcx - e.x) * 190; e.vy = 250;
+          e.dir = e.vx >= 0 ? 1 : -1;
+        }
+      } else if (e.state === 'swoop') {
+        e.st += dt; e.vy += 340 * dt;
+        e.x += e.vx * dt; e.y += e.vy * dt;
+        if (e.st > 1.3) e.state = 'return';
+      } else {
+        e.x = lerp(e.x, e.ax, dt * 2.4); e.y = lerp(e.y, e.ay, dt * 2.4);
+        if (dist2(e.x, e.y, e.ax, e.ay) < 200) e.state = 'hang';
+      }
+      break;
+    }
+    case 'ghost': {
+      const tx = pcx - (e.x + e.w / 2), ty = p.y + p.h / 2 - (e.y + e.h / 2);
+      const d = Math.hypot(tx, ty) || 1;
+      e.x += (tx / d) * 52 * dt;
+      e.y += (ty / d) * 52 * dt + Math.sin(e.t * 3) * 14 * dt;
+      e.dir = tx >= 0 ? 1 : -1;
+      break;
+    }
+    case 'cloud': {
+      e.x = e.ax + Math.sin(e.t * 0.5) * 130;
+      e.y = e.ay + Math.sin(e.t * 0.9) * 12;
+      e.dropT -= dt;
+      if (e.dropT <= 0 && Math.abs(p.x - e.x) < 240) {
+        e.dropT = 2.3;
+        G.projs.push({ kind: 'rain', x: e.x + e.w / 2, y: e.y + e.h, vx: 0, vy: 330, w: 10, h: 22, life: 3, t: 0 });
+      }
+      break;
+    }
+    case 'boss': updateBoss(e, dt, G); break;
+  }
+}
+/* ---- 香蕉大王 ---- */
+function updateBoss(e, dt, G) {
+  const p = G.player, pcx = p.x + p.w / 2, ecx = e.x + e.w / 2;
+  e.invT -= dt; e.st += dt;
+  e.dir = pcx < ecx ? -1 : 1;
+  if (e.state === 'wait') {
+    e.crouch = lerp(e.crouch, 0, dt * 6);
+    if (e.st > 0.9) { e.state = chance(0.55) ? 'jumpPrep' : 'throwPrep'; e.st = 0; }
+  } else if (e.state === 'jumpPrep') {
+    e.crouch = lerp(e.crouch, 1, dt * 9);
+    if (e.st > 0.55) {
+      e.state = 'jump'; e.st = 0;
+      e.vy = -700; e.vx = clamp((pcx - ecx) * 0.9, -400, 400);
+      A.sfx.bossRoar();
+    }
+  } else if (e.state === 'jump') {
+    e.vy += 2100 * dt; e.x += e.vx * dt; e.y += e.vy * dt;
+    if (e.y + e.h >= G.lvl.groundY) {
+      e.y = G.lvl.groundY - e.h; e.vy = 0; e.vx = 0;
+      e.state = 'land'; e.st = 0;
+      G.shake(12, 0.4); G.hitstop = 0.03; A.sfx.stomp();
+      G.burst(ecx, G.lvl.groundY, 16, '#cbb7e8', 'dust');
+      const gy = G.lvl.groundY - 30;
+      G.projs.push({ kind: 'gwave', x: ecx - 60, y: gy, vx: -270, vy: 0, w: 28, h: 40, life: 1.7, t: 0 });
+      G.projs.push({ kind: 'gwave', x: ecx + 60, y: gy, vx: 270, vy: 0, w: 28, h: 40, life: 1.7, t: 0 });
+    }
+  } else if (e.state === 'land') {
+    e.crouch = lerp(e.crouch, 0.45, dt * 10);
+    if (e.st > 0.7) { e.state = 'wait'; e.st = 0; }
+  } else if (e.state === 'throwPrep') {
+    e.crouch = lerp(e.crouch, 0.5, dt * 9);
+    if (e.st > 0.5) {
+      e.state = 'wait'; e.st = 0;
+      for (let i = 0; i < 2; i++) {
+        G.projs.push({ kind: 'nut', x: ecx + e.dir * 40, y: e.y + 40, vx: e.dir * (230 + i * 70), vy: -520 - i * 60, w: 26, h: 26, life: 4, t: 0, rot: 0 });
+      }
+      A.sfx.shoot();
+    }
+  }
+  if (e.state !== 'jump') {
+    e.vy = Math.min(e.vy + 2200 * dt, PHYS.maxFall);
+    e.y += e.vy * dt;
+    if (e.y + e.h > G.lvl.groundY) { e.y = G.lvl.groundY - e.h; e.vy = 0; }
+  }
+  e.x = clamp(e.x, G.lvl.arenaL + 10, G.lvl.arenaR - e.w - 10);
+}
+function damageBoss(G, e) {
+  if (e.invT > 0 || !e.alive) return false;
+  e.hp--; e.invT = 1.0; e.flash = 1;
+  e.state = 'wait'; e.st = 0.4;
+  A.sfx.bossHit(); G.shake(10, 0.35); G.hitstop = 0.05;
+  G.burst(e.x + e.w / 2, e.y + 30, 14, '#ffd23f', 'pop');
+  if (e.hp > 0) G.float(e.x + e.w / 2, e.y - 6, '哇！', '#ffd23f');
+  else { e.alive = false; G.onBossDead(); }
+  return true;
+}
+/* ---- 擊殺敵人 ---- */
+function killEnemy(G, e) {
+  if (!e.alive) return;
+  e.alive = false;
+  G.run.kills++;
+  const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+  G.burst(cx, cy, 12, ENEMY_COLOR[e.type] || '#fff', 'pop');
+  G.run.bananas += 2;
+  G.float(cx, e.y - 8, '+2', '#ffd23f');
+  A.sfx.stomp();
+  if (chance(0.22)) G.items.push(makeItem('heart', cx, cy - 6));
+}
+/* ---- 道具 ---- */
+function makeItem(type, x, y) {
+  return { type, x, y, t: rand(0, 9), taken: false, w: 34, h: 34 };
+}
+/* ---- 投射物（回傳 false 代表要移除） ---- */
+function updateProj(pr, dt, G) {
+  pr.t += dt; pr.life -= dt;
+  const p = G.player;
+  if (pr.kind === 'fire') {
+    pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.vy += 420 * dt;
+    if (chance(0.5)) G.parts.push({ kind: 'spark', x: pr.x + 10, y: pr.y + 10, vx: rand(-30, 30), vy: rand(-30, 30), life: 0.25, maxLife: 0.25, size: 6, color: chance(0.5) ? '#ff9f43' : '#ffd32a', rot: 0, vr: 0 });
+    for (const e of G.enemies) {
+      if (!e.alive || !overlap(pr, e)) continue;
+      if (e.type === 'boss') damageBoss(G, e); else killEnemy(G, e);
+      pr.life = 0; G.burst(pr.x, pr.y, 8, '#ff9f43', 'pop');
+      break;
+    }
+    for (const pl of G.lvl.plats) {
+      if (pr.x > pl.x && pr.x < pl.x + pl.w && pr.y > pl.y && pr.y < pl.y + pl.h) {
+        pr.life = 0; G.burst(pr.x, pr.y, 6, '#ffd32a', 'spark'); break;
+      }
+    }
+  } else if (pr.kind === 'nut') {
+    pr.vy += 1500 * dt; pr.x += pr.vx * dt; pr.y += pr.vy * dt;
+    pr.rot += dt * 9;
+    for (const pl of G.lvl.plats) {
+      if (pr.vy > 0 && pr.x + pr.w > pl.x && pr.x < pl.x + pl.w && pr.y + pr.h > pl.y && pr.y < pl.y + pl.h) {
+        pr.life = 0; G.burst(pr.x + 13, pr.y + 13, 8, '#a3714f', 'pop'); break;
+      }
+    }
+    if (pr.life > 0 && overlap(pr, p) && damagePlayer(G, pr.x)) pr.life = 0;
+  } else if (pr.kind === 'rain') {
+    pr.y += pr.vy * dt;
+    for (const pl of G.lvl.plats) {
+      if (pr.x > pl.x && pr.x < pl.x + pl.w && pr.y > pl.y && pr.y < pl.y + 12) {
+        pr.life = 0;
+        G.parts.push({ kind: 'spark', x: pr.x, y: pr.y, vx: rand(-40, 40), vy: -60, life: 0.25, maxLife: 0.25, size: 5, color: '#74b9ff', rot: 0, vr: 0 });
+        break;
+      }
+    }
+    if (pr.life > 0 && overlap(pr, p) && damagePlayer(G, pr.x)) pr.life = 0;
+  } else if (pr.kind === 'gwave') {
+    pr.x += pr.vx * dt;
+    if (chance(0.6)) G.parts.push({ kind: 'spark', x: pr.x + 14, y: pr.y + rand(0, 30), vx: 0, vy: rand(-80, -30), life: 0.3, maxLife: 0.3, size: 7, color: '#cbb7e8', rot: 0, vr: 0 });
+    if (!pr.hit && overlap(pr, p)) { pr.hit = true; damagePlayer(G, pr.x); }
+  }
+  return pr.life > 0;
+}
