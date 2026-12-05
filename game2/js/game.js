@@ -128,6 +128,7 @@ const Game = {
   beginStage(i) {
     this.run.stage = i;
     this.lvl = generateLevel(i, this.seed);
+    for (const pl of this.lvl.plats) pl.biome = this.lvl.biome;
     this.bg = buildBackground(this.lvl.biome);
     this.enemies = this.lvl.enemies;
     this.items = this.lvl.items;
@@ -204,7 +205,9 @@ const Game = {
     this.parts = this.parts.filter(p => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; return p.life > 0; });
     if (this.irisDir !== 0) { this.updIris(dt); return; }
     if (Input.jp || Input.click.edge || Input.fireEdge || Input.dashEdge) {
-      A.ensure(); A.sfx.click();
+      A.ensure();
+      if (!A._themeName) A.playTheme('jungle'); /* 標題音樂，與第一關無縫接續 */
+      A.sfx.click();
       this.irisTo(() => this.startRun());
     }
     this.updIris(dt);
@@ -282,7 +285,9 @@ const Game = {
     if (this.hitstop > 0) { this.hitstop -= dt; this.updIris(dt); return; }
     if (Input.pauseEdge && this.irisDir === 0) { this.state = 'pause'; A.stopMusic(); return; }
     const p = this.player;
+    this.updPlats(dt);
     updatePlayer(p, dt, this);
+    if (p.ground) this.airStomps = 0;
     this.updCam(dt);
     for (const e of this.enemies) if (e.alive) updateEnemy(e, dt, this);
     this.touchEnemies();
@@ -321,6 +326,12 @@ const Game = {
       }
       if (stomping && e.stompable) {
         killEnemy(this, e);
+        this.airStomps = (this.airStomps || 0) + 1;
+        if (this.airStomps >= 2) {
+          const bonus = this.airStomps;
+          this.run.bananas += bonus;
+          this.float(e.x + e.w / 2, e.y - 34, `連擊 x${this.airStomps}！+${bonus}`, '#ff9f43');
+        }
         p.vy = Input.jump ? -PHYS.stompBounceHold : -PHYS.stompBounce;
         p.ground = false; p.squash = 0.1;
         this.hitstop = Math.max(this.hitstop, 0.045);
@@ -402,6 +413,10 @@ const Game = {
       else if (pt.kind === 'firefly') {
         pt.vx = clamp(pt.vx + rand(-50, 50) * dt, -32, 32);
         pt.vy = clamp(pt.vy + rand(-50, 50) * dt, -32, 32);
+      } else if (pt.kind === 'butterfly') {
+        pt.vx = clamp(pt.vx + rand(-60, 60) * dt, -110, -40);
+        pt.vy = clamp(pt.vy + rand(-70, 70) * dt, -40, 40);
+        pt.y += Math.sin(pt.life * 7) * 12 * dt;
       } else if (pt.kind === 'dust') pt.vy += 70 * dt;
       else if (pt.kind === 'shock') { pt.vx = 0; pt.vy = 0; }
       return pt.life > 0;
@@ -412,6 +427,8 @@ const Game = {
     const b = this.lvl.biome, cx = this.cam.x, cy = this.cam.y;
     if (b === 'jungle' && chance(0.05)) {
       this.parts.push({ kind: 'leaf', x: cx + rand(0, W), y: cy - 16, vx: rand(-30, -10), vy: rand(40, 80), life: 5, maxLife: 5, size: rand(6, 10), color: pick(['#8ed081', '#63c56f', '#b5e3a8']), rot: rand(0, TAU), vr: rand(-3, 3) });
+    } else if (b === 'jungle' && chance(0.035)) {
+      this.parts.push({ kind: 'butterfly', x: cx + W + 10, y: cy + rand(80, H - 140), vx: rand(-95, -60), vy: rand(-14, 14), life: rand(4, 6), maxLife: 6, size: rand(5, 8), color: pick(['#ff9ff3', '#feca57', '#7ed6df']), rot: 0, vr: 0 });
     } else if (b === 'cave' && chance(0.09)) {
       this.parts.push({ kind: 'firefly', x: cx + rand(0, W), y: cy + rand(60, H - 60), vx: rand(-30, 30), vy: rand(-30, 30), life: rand(2.5, 4), maxLife: 4, size: rand(3, 5), color: '#7ee8fa', rot: 0, vr: 0 });
     } else if (b === 'sky' && chance(0.06)) {
@@ -431,6 +448,16 @@ const Game = {
       this.cam.sx = rand(-this.cam.shakeMag, this.cam.shakeMag);
       this.cam.sy = rand(-this.cam.shakeMag, this.cam.shakeMag);
       if (this.cam.shakeT <= 0) { this.cam.shakeMag = 0; this.cam.sx = 0; this.cam.sy = 0; }
+    }
+  },
+  updPlats(dt) {
+    for (const pl of this.lvl.plats) {
+      if (pl.mv) {
+        const nx = pl.baseX + Math.sin(this.t * pl.mv.speed + pl.mv.phase) * pl.mv.amp;
+        pl.mvDelta = nx - pl.x;
+        pl.x = nx;
+      }
+      if (pl.padT > 0) pl.padT -= dt;
     }
   },
 /* ---------- 繪製 ---------- */
@@ -471,6 +498,17 @@ const Game = {
       c.save(); c.fillStyle = th.sun; c.globalAlpha = 0.9;
       c.beginPath(); c.arc(W - 130 - this.cam.x * 0.03, 100 - this.cam.y * 0.05, 44, 0, TAU); c.fill();
       c.restore();
+      if (this.lvl.biome === 'jungle' || this.lvl.biome === 'sky') {
+        c.save();
+        c.translate(W - 130 - this.cam.x * 0.03, 100 - this.cam.y * 0.05);
+        c.rotate(this.t * 0.06);
+        c.fillStyle = 'rgba(255,246,196,0.14)';
+        for (let i = 0; i < 9; i++) {
+          c.rotate(TAU / 9);
+          c.beginPath(); c.moveTo(0, 0); c.lineTo(620, -40); c.lineTo(620, 40); c.closePath(); c.fill();
+        }
+        c.restore();
+      }
     }
     for (const L of this.bg.layers) {
       const per = L.cv._period || W;
@@ -483,7 +521,7 @@ const Game = {
     for (const d of this.lvl.decos) drawDeco(c, d, th, this.t);
     for (const p of this.lvl.plats) {
       if (p.x + p.w < this.cam.x - 60 || p.x > this.cam.x + W + 60) continue;
-      drawPlatform(c, p, th);
+      drawPlatform(c, p, th, this.t);
     }
     for (const cp of this.lvl.checkpoints) drawFlag(c, { x: cp.x, y: cp.y }, this.t, cp.on ? 1 : 0.12);
     if (this.lvl.goal) drawFlag(c, { x: this.lvl.goal.x, y: this.lvl.goal.y }, this.t, 1);
@@ -500,6 +538,13 @@ const Game = {
       if (!e.alive || e.x + e.w < this.cam.x - 90 || e.x > this.cam.x + W + 90) continue;
       if (e.invT > 0 && Math.floor(this.t * 16) % 2 === 0) continue;
       drawEnemy(c, e, this.t);
+      if (e.type === 'boss' && e.hp <= 3) {
+        c.save();
+        c.globalAlpha = 0.25 + Math.sin(this.t * 8) * 0.12;
+        c.strokeStyle = '#ff5e6c'; c.lineWidth = 5;
+        c.beginPath(); c.arc(e.x + e.w / 2, e.y + e.h / 2, e.w * 0.62, 0, TAU); c.stroke();
+        c.restore();
+      }
     }
     for (const pr of this.projs) this.drawProj(c, pr);
     this.drawPlayer(c);
@@ -586,6 +631,12 @@ const Game = {
     text(c, '× ' + this.run.bananas, 56, 82, 24, '#ffffff', 'left');
     starIcon(c, 196, 76, 11, '#ffd23f');
     text(c, '× ' + this.run.stars, 216, 82, 24, '#ffffff', 'left');
+    if (this.airStomps >= 2) {
+      const s2 = 1 + Math.sin(this.t * 10) * 0.06;
+      c.save(); c.translate(W / 2, 96); c.scale(s2, s2);
+      text(c, `連擊 x${this.airStomps}！`, 0, 0, 30, '#ff9f43');
+      c.restore();
+    }
     text(c, this.lvl.name, W / 2, 36, 24, '#ffffff');
     if (this.boss && this.boss.alive) {
       const bw = 320, bx = W / 2 - bw / 2, by = 58;
@@ -694,6 +745,17 @@ const Game = {
     text(c, '香蕉大王被你的勇氣感動了，', W / 2, 226, 26, '#ffffff');
     text(c, '把香蕉分享給叢林的每一個人！', W / 2, 264, 26, '#ffffff');
     text(c, `🍌 ${this.run.bananas}　⭐ ${this.run.stars}　💪 ${this.run.kills}`, W / 2, 330, 30, '#7ee8fa');
+    if (this.spriteReady) {
+      const mx2 = 170, my2 = 442 - Math.abs(Math.sin(this.t * 5)) * 26;
+      c.save(); c.globalAlpha = 0.22 * a; c.fillStyle = '#000';
+      c.beginPath(); c.ellipse(mx2, 452, 38, 8, 0, 0, TAU); c.fill(); c.restore();
+      const dh2 = 128, dw2 = dh2 * (this.sprite.width / this.sprite.height);
+      c.save(); c.globalAlpha = a;
+      c.translate(mx2, my2);
+      c.rotate(Math.sin(this.t * 5) * 0.09);
+      c.drawImage(this.sprite, -dw2 / 2, -dh2, dw2, dh2);
+      c.restore();
+    }
     this.drawBtn(c, '再玩一次（空白鍵）', W / 2 - 125, 390, 250, 52);
     this.drawBtn(c, '回到標題', W / 2 - 125, 456, 250, 52);
     c.restore();

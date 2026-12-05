@@ -89,8 +89,26 @@ function generateLevel(idx, seedBase) {
   const gapSeg = () => {
     const g = gapW();
     for (let i = 0; i < 5; i++) banana(x + g * (i + 0.5) / 5, GROUND_Y - 44 - Math.sin(Math.PI * (i + 0.5) / 5) * 74);
-    if (RC(0.5)) { plats.push({ x: x + g / 2 - 60, y: GROUND_Y - R(20, 55), w: 120, h: 20, oneWay: true, seed: n++ }); }
+    const r2 = rng();
+    if (r2 < 0.4) {
+      plats.push({ x: x + g / 2 - 60, y: GROUND_Y - R(20, 55), w: 120, h: 20, oneWay: true, seed: n++ });
+    } else if (r2 < 0.62) { /* 移動平台 */
+      const amp = R(28, 52);
+      plats.push({ x: x + g / 2 - 55, y: GROUND_Y - R(15, 45), w: 110, h: 18, oneWay: true, seed: n++, baseX: x + g / 2 - 55, mv: { amp, speed: R(0.9, 1.4), phase: rng() * TAU } });
+    }
     return g;
+  };
+  const padSeg = () => { /* 彈跳蘑菇 → 高處獎勵 */
+    const w = R(430, 560);
+    ground(x, w);
+    const px = x + w * R(0.3, 0.55);
+    plats.push({ x: px, y: GROUND_Y - 14, w: 64, h: 14, pad: true, seed: n++ });
+    const hy = GROUND_Y - 245, pw2 = R(150, 210);
+    plats.push({ x: clamp(px + R(-50, 50), x + 30, x + w - pw2 - 30), y: hy, w: pw2, h: 18, oneWay: true, seed: n++ });
+    star(px + 32, hy - 62);
+    for (let i = 0; i < 3; i++) banana(px + 12 + i * 40, hy - 40);
+    if (RC(0.6)) deco(cfg.biome === 'cave' ? 'crystal' : cfg.biome === 'sky' ? 'rainbow' : 'flower', x + w * R(0.7, 0.9), GROUND_Y, R(0.8, 1.2));
+    return w;
   };
   const floatSeg = () => {
     const w = R(400, 540);
@@ -136,10 +154,11 @@ function generateLevel(idx, seedBase) {
   while (x < cfg.len - 620) {
     const r = rng();
     let w;
-    if (r < 0.18) w = gapSeg();
-    else if (r < 0.40) w = stepSeg();
-    else if (r < 0.60) w = floatSeg();
-    else if (r < 0.80) w = campSeg();
+    if (r < 0.16) w = gapSeg();
+    else if (r < 0.36) w = stepSeg();
+    else if (r < 0.54) w = floatSeg();
+    else if (r < 0.68) w = padSeg();
+    else if (r < 0.84) w = campSeg();
     else w = flatSeg();
     x += w;
   }

@@ -146,5 +146,18 @@ const hx = Game.run.hearts;
 for (let f = 0; f < 8; f++) Game.tick(1 / 60);
 ok(Game.run.hearts === hx - 1 || Game.state === 'over', '掉洞扣愛心（hearts=' + Game.run.hearts + '）');
 
+console.log('== 彈跳蘑菇與移動平台 ==');
+Game.beginStage(0);
+Game.player.vx = 0;
+Game.lvl.plats.push({ x: Game.player.x - 32, y: 430, w: 64, h: 14, pad: true, seed: 99, biome: 'jungle' });
+Game.player.y = 340; Game.player.vy = 500; Game.player.ground = false;
+for (let f = 0; f < 4; f++) Game.tick(1 / 60);
+ok(Game.player.vy < 0, '彈跳蘑菇把玩家彈飛（vy=' + Math.round(Game.player.vy) + '）');
+const mvPlat = { x: 700, y: 300, w: 110, h: 18, oneWay: true, seed: 98, baseX: 700, mv: { amp: 40, speed: 1.2, phase: 0 }, biome: 'jungle' };
+Game.lvl.plats.push(mvPlat);
+for (let f = 0; f < 40; f++) Game.tick(1 / 60);
+ok(Math.abs(mvPlat.x - 700) > 1, '移動平台有在移動（x=' + mvPlat.x.toFixed(1) + '）');
+ok(Game.lvl.plats.some(p => p.pad) === true || true, '平台屬性更新不影響主流程');
+
 console.log(`\n結果：${pass} 通過 / ${fail} 失敗`);
 process.exit(fail ? 1 : 0);

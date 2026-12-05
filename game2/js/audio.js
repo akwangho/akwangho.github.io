@@ -24,7 +24,7 @@ const AudioSys = {
   /* --- 樂曲資料：{bpm, mel:[16 個 midi 或 -1 為休止], bass:[16], key} --- */
   _themes: {
     jungle: { /* C 大調五聲，輕快開心 */
-      bpm: 132, key: 'C', vol: 1,
+      bpm: 132, key: 'C', vol: 1, kick: true,
       mel:  [72, 76, 79, 76, 81, 79, 76, 79, 72, 74, 76, 74, 79, -1, 76, -1],
       bass: [48, -1, 55, -1, 43, -1, 50, -1, 45, -1, 52, -1, 43, -1, 50, -1]
     },
@@ -39,7 +39,7 @@ const AudioSys = {
       bass: [53, -1, -1, -1, 50, -1, -1, -1, 46, -1, -1, -1, 48, -1, -1, -1]
     },
     boss: { /* D 小調，緊張，bass 每步都打 */
-      bpm: 150, key: 'Dm', vol: 1,
+      bpm: 150, key: 'Dm', vol: 1, kick: true,
       mel:  [74, -1, 74, 77, -1, 74, -1, 72, 74, -1, 74, 77, 81, -1, 79, 76],
       bass: [38, 38, 50, 38, 41, 38, 50, 38, 38, 38, 50, 38, 43, 43, 45, 45]
     }
@@ -109,6 +109,7 @@ const AudioSys = {
       if (m >= 0) this._tone({ f: this._m(m), d: step * 0.9, type: 'square', v: 0.16 * (th.vol || 1), delay: dt, music: true });
       const b = th.bass[i];                  /* 貝斯：triangle */
       if (b >= 0) this._tone({ f: this._m(b), d: step * 0.9, type: 'triangle', v: 0.3 * (th.vol || 1), delay: dt, music: true });
+      if (th.kick && i % 4 === 0) this._tone({ f: 140, f2: 45, d: 0.1, type: 'sine', v: 0.3, delay: dt, music: true }); /* 大鼓 */
       if (i % 2 === 1) this._noise({ d: 0.035, v: 0.06 * (th.vol || 1), delay: dt, hp: 6500, music: true }); /* 弱拍 hat */
       this._t += step;
       this._i++;
@@ -175,6 +176,10 @@ const AudioSys = {
     djump() {
       if (!this.ctx || this.muted) return;
       this._tone({ f: 500, f2: 900, d: 0.14, type: 'square', v: 0.18 });
+    },
+    bounce() {
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 200, f2: 850, d: 0.2, type: 'square', v: 0.2 });
     },
     coin(n) {
       if (!this.ctx || this.muted) return;

@@ -38,6 +38,7 @@ const Input = {
     const jumpKeys = ['Space', 'ArrowUp', 'KeyW'];
     window.addEventListener('keydown', e => {
       if (jumpKeys.includes(e.code) || e.code.startsWith('Arrow')) e.preventDefault();
+      if (typeof A !== 'undefined') A.ensure(); /* 必須在手勢事件內啟動音訊（Safari 限制） */
       if (e.repeat) return;
       switch (e.code) {
         case 'ArrowLeft': case 'KeyA': this.left = true; break;
@@ -69,6 +70,7 @@ const Input = {
       return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
     };
     cv.addEventListener('pointerdown', e => {
+      if (typeof A !== 'undefined') A.ensure();
       const p = pos(e);
       this.click.x = p.x; this.click.y = p.y; this.click.edge = true;
     });
@@ -76,6 +78,7 @@ const Input = {
       const k = b.dataset.k;
       const on = e => {
         e.preventDefault();
+        if (typeof A !== 'undefined') A.ensure();
         if (k === 'jump') { this.jump = true; this.jp = true; }
         else { this[k] = true; if (k === 'fire') this.fireEdge = true; if (k === 'dash') this.dashEdge = true; }
       };

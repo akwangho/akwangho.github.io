@@ -367,13 +367,60 @@ function buildBackground(biome) {
 /* ----------------------------------------
    平台：圓角土塊 / 洞窟磚 / 蓬鬆雲朵
    ---------------------------------------- */
-function drawPlatform(ctx, p, th) {
+function drawPlatform(ctx, p, th, t) {
   const OUT = 'rgba(45,32,60,0.85)';
   const TAU = Math.PI * 2;
+  const tArg = t || 0;
   const sd = p.seed || 0;
   const h32 = (n) => { n = (n * 9301 + 49297) % 233280; return n / 233280; };
   const x = p.x, y = p.y, w = p.w, h = p.h;
   const rad = p.ground ? 8 : Math.max(4, Math.min(14, h * 0.35, w * 0.2));
+
+  /* 移動平台的虛線軌道 */
+  if (p.mv && p.baseX != null) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([7, 9]);
+    ctx.beginPath();
+    ctx.moveTo(p.baseX - p.mv.amp + 6, y + h / 2);
+    ctx.lineTo(p.baseX + p.mv.amp + w - 6, y + h / 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* 彈跳蘑菇 */
+  if (p.pad) {
+    ctx.fillStyle = th.plat;
+    rr(ctx, x, y, w, h, 7); ctx.fill();
+    ctx.strokeStyle = th.platEdge; ctx.lineWidth = 3;
+    rr(ctx, x, y, w, h, 7); ctx.stroke();
+    const sq = clamp((p.padT || 0) / 0.25, 0, 1);
+    const cx = x + w / 2, base = y + 4;
+    ctx.fillStyle = '#ffe9c9';
+    rr(ctx, cx - 13, base - 14, 26, 16, 6); ctx.fill();
+    ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+    rr(ctx, cx - 13, base - 14, 26, 16, 6); ctx.stroke();
+    const capW = w * 0.62, capH = 22 - sq * 9;
+    ctx.fillStyle = '#ff5e6c';
+    ctx.beginPath();
+    ctx.moveTo(cx - capW / 2, base - 12);
+    ctx.quadraticCurveTo(cx - capW / 2, base - 12 - capH * 1.6, cx, base - 12 - capH * 1.6);
+    ctx.quadraticCurveTo(cx + capW / 2, base - 12 - capH * 1.6, cx + capW / 2, base - 12);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = OUT; ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.arc(cx + i * 12, base - 12 - capH * (i === 0 ? 1.15 : 0.72), 3.4, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 0.45 + Math.sin(tArg * 4) * 0.25;
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(cx, base + 7, 26, 5, 0, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = 1;
+    return;
+  }
 
   /* sky：整塊蓬鬆雲朵 */
   if (p.biome === 'sky') {
@@ -448,9 +495,10 @@ function drawPlatform(ctx, p, th) {
     for (let i = 0; i < blades; i++) {
       const bx = x + 8 + h32(sd * 11 + i * 17 + 4) * (w - 16);
       const bh = 5 + h32(sd * 11 + i * 17 + 5) * 5;
+      const swy = Math.sin(tArg * 2.2 + bx * 0.06 + sd) * 2.4;
       ctx.beginPath();
       ctx.moveTo(bx - 2.5, y + 1);
-      ctx.quadraticCurveTo(bx, y - bh * 2, bx + 2.5, y + 1);
+      ctx.quadraticCurveTo(bx + swy, y - bh * 2, bx + swy * 0.6 + 2.5, y + 1);
       ctx.closePath();
       ctx.fill();
     }
@@ -1505,6 +1553,16 @@ function drawParticle(ctx, p) {
     ctx.moveTo(x, y);
     ctx.lineTo(x - (vx / vl) * size * 2.2, y - (vy / vl) * size * 2.2);
     ctx.stroke();
+  } else if (p.kind === 'butterfly') {
+    const flap = Math.abs(Math.sin(life * 22));
+    ctx.globalAlpha = a;
+    ctx.translate(x, y);
+    ctx.rotate(Math.sin(life * 3 + x * 0.01) * 0.3);
+    ctx.fillStyle = p.color || '#ff9ff3';
+    ctx.beginPath(); ctx.ellipse(-size * 0.55, 0, size * 0.62, size * (0.3 + flap * 0.55), -0.5, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(size * 0.55, 0, size * 0.62, size * (0.3 + flap * 0.55), 0.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(60,45,70,0.9)';
+    ctx.beginPath(); ctx.ellipse(0, 0, size * 0.16, size * 0.5, 0, 0, TAU); ctx.fill();
   } else {
     /* shock：擴散圓環 */
     const prog = 1 - a;

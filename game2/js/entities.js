@@ -14,7 +14,7 @@ const ENEMY_COLOR = {
 };
 /* ---- AABB 移動 + 碰撞（先水平後垂直） ---- */
 function moveAndCollide(ent, dt, plats) {
-  const res = { ground: false, wall: 0, ceil: false };
+  const res = { ground: false, wall: 0, ceil: false, plat: null };
   ent.x += ent.vx * dt;
   for (const p of plats) {
     if (p.oneWay || !overlap(ent, p)) continue;
@@ -27,12 +27,13 @@ function moveAndCollide(ent, dt, plats) {
   for (const p of plats) {
     if (!overlap(ent, p)) continue;
     if (p.oneWay) {
-      if (ent.vy > 0 && prevBottom <= p.y + 6) { ent.y = p.y - ent.h; ent.vy = 0; res.ground = true; }
+      if (ent.vy > 0 && prevBottom <= p.y + 6) { ent.y = p.y - ent.h; ent.vy = 0; res.ground = true; res.plat = p; }
       continue;
     }
-    if (ent.vy > 0 && prevBottom <= p.y + 16) { ent.y = p.y - ent.h; ent.vy = 0; res.ground = true; }
+    if (ent.vy > 0 && prevBottom <= p.y + 16) { ent.y = p.y - ent.h; ent.vy = 0; res.ground = true; res.plat = p; }
     else if (ent.vy < 0) { ent.y = p.y + p.h; ent.vy = 0; res.ceil = true; }
   }
+  ent.standPlat = res.plat;
   return res;
 }
 function groundAhead(e, plats) {
@@ -132,6 +133,16 @@ function updatePlayer(p, dt, G) {
     p.squash = 0.16;
     G.burst(p.x + p.w / 2, p.y + p.h, 8, '#ffffff', 'dust');
     G.shake(2, 0.08);
+  }
+  /* 彈跳蘑菇：重重落下時彈飛 */
+  if (r.ground && r.plat && r.plat.pad && prevVy > 400) {
+    p.vy = -1180; p.ground = false; p.wasGround = false;
+    p.stretch = 0.22; p.jumps = 1;
+    r.plat.padT = 0.25;
+    A.sfx.bounce();
+    G.burst(p.x + p.w / 2, p.y + p.h, 12, '#ff6b81', 'pop');
+  } else if (r.ground && r.plat && r.plat.mv) {
+    p.x += (r.plat.mvDelta || 0); /* 被移動平台載送 */
   }
   if (!p.ground && p.wasGround && p.jumps === 0 && p.vy > 0) p.jumps = 1;
   p.wasGround = p.ground;
@@ -262,16 +273,17 @@ function updateEnemy(e, dt, G) {
 /* ---- 香蕉大王 ---- */
 function updateBoss(e, dt, G) {
   const p = G.player, pcx = p.x + p.w / 2, ecx = e.x + e.w / 2;
+  const rage = e.hp <= 3; /* 二階段：血量過半後加速 */
   e.invT -= dt; e.st += dt;
   e.dir = pcx < ecx ? -1 : 1;
   if (e.state === 'wait') {
     e.crouch = lerp(e.crouch, 0, dt * 6);
-    if (e.st > 0.9) { e.state = chance(0.55) ? 'jumpPrep' : 'throwPrep'; e.st = 0; }
+    if (e.st > (rage ? 0.55 : 0.9)) { e.state = chance(0.55) ? 'jumpPrep' : 'throwPrep'; e.st = 0; }
   } else if (e.state === 'jumpPrep') {
     e.crouch = lerp(e.crouch, 1, dt * 9);
-    if (e.st > 0.55) {
+    if (e.st > (rage ? 0.38 : 0.55)) {
       e.state = 'jump'; e.st = 0;
-      e.vy = -700; e.vx = clamp((pcx - ecx) * 0.9, -400, 400);
+      e.vy = -700; e.vx = clamp((pcx - ecx) * (rage ? 1.15 : 0.9), -460, 460);
       A.sfx.bossRoar();
     }
   } else if (e.state === 'jump') {
@@ -282,18 +294,20 @@ function updateBoss(e, dt, G) {
       G.shake(12, 0.4); G.hitstop = 0.03; A.sfx.stomp();
       G.burst(ecx, G.lvl.groundY, 16, '#cbb7e8', 'dust');
       const gy = G.lvl.groundY - 30;
-      G.projs.push({ kind: 'gwave', x: ecx - 60, y: gy, vx: -270, vy: 0, w: 28, h: 40, life: 1.7, t: 0 });
-      G.projs.push({ kind: 'gwave', x: ecx + 60, y: gy, vx: 270, vy: 0, w: 28, h: 40, life: 1.7, t: 0 });
+      const wv = rage ? 330 : 270;
+      G.projs.push({ kind: 'gwave', x: ecx - 60, y: gy, vx: -wv, vy: 0, w: 28, h: 40, life: 1.7, t: 0 });
+      G.projs.push({ kind: 'gwave', x: ecx + 60, y: gy, vx: wv, vy: 0, w: 28, h: 40, life: 1.7, t: 0 });
     }
   } else if (e.state === 'land') {
     e.crouch = lerp(e.crouch, 0.45, dt * 10);
-    if (e.st > 0.7) { e.state = 'wait'; e.st = 0; }
+    if (e.st > (rage ? 0.5 : 0.7)) { e.state = 'wait'; e.st = 0; }
   } else if (e.state === 'throwPrep') {
     e.crouch = lerp(e.crouch, 0.5, dt * 9);
-    if (e.st > 0.5) {
+    if (e.st > (rage ? 0.35 : 0.5)) {
       e.state = 'wait'; e.st = 0;
-      for (let i = 0; i < 2; i++) {
-        G.projs.push({ kind: 'nut', x: ecx + e.dir * 40, y: e.y + 40, vx: e.dir * (230 + i * 70), vy: -520 - i * 60, w: 26, h: 26, life: 4, t: 0, rot: 0 });
+      const n = rage ? 3 : 2, base = rage ? 280 : 230;
+      for (let i = 0; i < n; i++) {
+        G.projs.push({ kind: 'nut', x: ecx + e.dir * 40, y: e.y + 40, vx: e.dir * (base + i * 70), vy: -520 - i * 60, w: 26, h: 26, life: 4, t: 0, rot: 0 });
       }
       A.sfx.shoot();
     }
