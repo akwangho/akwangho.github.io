@@ -28,6 +28,7 @@ const Game = {
   /* ---------- 啟動 ---------- */
   init() {
     Input.init(CV);
+    this.bg = buildBackground('jungle'); /* 標題畫面背景 */
     this.loadSprite();
     if (!window.__SMOKE__) requestAnimationFrame(ts => this.frame(ts));
   },

@@ -71,6 +71,10 @@ for (let i = 0; i < 4; i++) {
   ok(i === 3 ? lv.items.length > 8 : lv.items.length > 20, `stage ${i} 道具數 ${lv.items.length}`);
 }
 
+console.log('== 標題畫面 ==');
+for (let f = 0; f < 30; f++) Game.tick(1 / 60);
+ok(Game.state === 'title', '標題畫面繪製 30 幀正常');
+
 console.log('== 開始遊戲並模擬 60 秒遊玩 ==');
 Game.startRun();
 ok(Game.state === 'play', 'startRun → play');
