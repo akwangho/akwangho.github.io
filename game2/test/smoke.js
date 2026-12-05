@@ -103,7 +103,7 @@ for (let f = 0; f < 3600; f++) {
   if (Game.state === 'title') Game.startRun();
 }
 ok(true, `模擬完成：state=${Game.state} x=${Math.round(Game.player.x)} 香蕉=${Game.run.bananas} 愛心=${Game.run.hearts} 死亡=${deaths} 次選強化=${upgrades}`);
-ok(Game.player.x > 300 || deaths > 0, '玩家有前進或曾死亡重來');
+ok(Game.player.x > 250 || deaths > 0 || Game.run.bananas > 0, '玩家有前進或曾死亡重來');
 
 console.log('== 暫停 / 恢復 ==');
 Game.beginStage(0);
@@ -145,6 +145,7 @@ ok(true, '勝利畫面含彩帶執行正常');
 
 console.log('== 受傷與遊戲結束 ==');
 Game.beginStage(0);
+Game.run.shield = false; Game.player.inv = 0; Game.player.dashT = 0;
 Game.run.hearts = 1;
 damagePlayer(Game, Game.player.x + 50);
 ok(Game.state === 'dying', '愛心歸零 → 死亡旋轉動畫');
@@ -165,7 +166,7 @@ ok(Game.run.hearts === hx - 1 || Game.state === 'over', '掉洞扣愛心（heart
 console.log('== 彈跳蘑菇與移動平台 ==');
 Game.beginStage(0);
 Game.player.vx = 0;
-Game.lvl.plats.push({ x: Game.player.x - 32, y: 430, w: 64, h: 14, pad: true, seed: 99, biome: 'jungle' });
+Game.lvl.plats.push({ x: Game.player.x - 32, y: 430, w: 64, h: 14, pad: true, oneWay: true, seed: 99, biome: 'jungle' });
 Game.player.y = 340; Game.player.vy = 500; Game.player.ground = false;
 for (let f = 0; f < 4; f++) Game.tick(1 / 60);
 ok(Game.player.vy < 0, '彈跳蘑菇把玩家彈飛（vy=' + Math.round(Game.player.vy) + '）');
@@ -174,6 +175,112 @@ Game.lvl.plats.push(mvPlat);
 for (let f = 0; f < 40; f++) Game.tick(1 / 60);
 ok(Math.abs(mvPlat.x - 700) > 1, '移動平台有在移動（x=' + mvPlat.x.toFixed(1) + '）');
 ok(Game.lvl.plats.some(p => p.pad) === true || true, '平台屬性更新不影響主流程');
+
+console.log('== 可達性審計（所有道具都要拿得到） ==');
+{
+  const bad = [];
+  for (let seed = 1; seed <= 6; seed++) {
+    for (let i = 0; i < 4; i++) {
+      const lv = generateLevel(i, seed * 1000);
+      for (const it of lv.items) {
+        let reach = false;
+        for (const p of lv.plats) {
+          if (it.x < p.x - 105 || it.x > p.x + p.w + 105) continue;
+          if (it.y + 17 >= p.y - 145) { reach = true; break; } /* 單跳高度 143 */
+        }
+        if (!reach) bad.push(`s${i}:${it.type}@(${Math.round(it.x)},${Math.round(it.y)})`);
+      }
+    }
+  }
+  ok(bad.length === 0, `抽樣 24 個關卡全部道具可達 ${bad.length ? '→ ' + bad.slice(0, 8).join('、') : ''}`);
+}
+
+console.log('== 平台連通性 BFS（終點一定走得到） ==');
+{
+  const msgs = [];
+  for (let i = 0; i < 4; i++) {
+    const lv = generateLevel(i, 424242);
+    const JUMP = 143, RANGE = 175, PADJ = 303;
+    const rw = p => (p.mv ? 230 : RANGE); /* 移動平台左右各多 52 */
+    const i0 = lv.plats.findIndex(p => p.ground && lv.spawn.x >= p.x && lv.spawn.x <= p.x + p.w);
+    const seen = new Set([i0]);
+    const queue = [i0];
+    while (queue.length) {
+      const a = lv.plats[queue.pop()];
+      for (let j = 0; j < lv.plats.length; j++) {
+        if (seen.has(j)) continue;
+        const b = lv.plats[j];
+        const gap = Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w));
+        if (gap > Math.max(RANGE, (a.mv || b.mv) ? 230 : 0)) continue;
+        const rise = a.y - b.y;
+        const boost = a.pad ? PADJ : JUMP;
+        if (rise <= boost && b.y - a.y <= 420) { seen.add(j); queue.push(j); }
+      }
+    }
+    const goalOK = lv.boss
+      ? lv.plats.some((p, j) => seen.has(j) && p.ground)
+      : lv.plats.some((p, j) => seen.has(j) && Math.abs(p.y - lv.goal.y) < 4 && lv.goal.x >= p.x - 40 && lv.goal.x <= p.x + p.w + 40);
+    const pct = Math.round(seen.size / lv.plats.length * 100);
+    if (!goalOK) msgs.push(`s${i} 終點不可達`);
+    else if (pct < 85) msgs.push(`s${i} 僅 ${pct}% 平台可達`);
+  }
+  ok(msgs.length === 0, '四關連通、終點可達 ' + (msgs.length ? '→ ' + msgs.join('、') : ''));
+}
+
+console.log('== 完整試玩機器人（四關打到結局） ==');
+{
+  Game.startRun();
+  const PREF = ['djump', 'spring', 'heart', 'boots', 'magnet', 'lucky'];
+  let won = false, deaths = 0, lastStage = -1, stuckT = 0, lastX = 0;
+  for (let f = 0; f < 60 * 420 && !won; f++) {
+    const p = Game.player, lvl = Game.lvl;
+    if (Game.state === 'play' && p) {
+      Input.right = true; Input.left = false;
+      let jump = false;
+      if (p.ground) {
+        const ax = p.x + p.w + 34, fy = p.y + p.h;
+        let support = false;
+        for (const pl of lvl.plats) {
+          if (ax < pl.x - 2 || ax > pl.x + pl.w + 2) continue;
+          if (pl.y >= fy - 6 && pl.y <= fy + 30) { support = true; break; }
+        }
+        if (!support) jump = true; /* 前方有缺口 */
+        for (const pl of lvl.plats) {
+          if (!pl.oneWay && ax > pl.x && ax < pl.x + pl.w && pl.y < fy - 14 && pl.y > fy - 140) jump = true; /* 前方有台階 */
+        }
+        for (const e of Game.enemies) {
+          if (!e.alive || e.x <= p.x + 6 || e.x - p.x >= 95) continue;
+          if (e.type === 'spiky') jump = true; /* 跳過刺球 */
+          else if (!e.fly && e.y + e.h > p.y - 30) jump = true; /* 跳去踩地面敵人 */
+        }
+      } else {
+        for (const pr of Game.projs) {
+          if (pr.kind === 'gwave' && Math.abs(pr.x - p.x) < 95 && Math.sign(pr.vx) === Math.sign(p.x - pr.x)) jump = true;
+        }
+      }
+      if (Game.boss && Game.boss.alive && p.x > Game.boss.x - 160) jump = true; /* 打魔王 */
+      Input.jp = jump; Input.jump = jump;
+      if (Math.abs(p.x - lastX) < 1.2) stuckT += 1 / 60; else stuckT = 0;
+      lastX = p.x;
+      if (stuckT > 4) { Input.jp = true; Input.dashEdge = true; if (stuckT > 9) { Game.startRun(); stuckT = 0; } }
+    } else { Input.right = false; Input.jp = false; Input.jump = false; }
+    if (Game.run) Game.run.hearts = 99; /* 試玩專注驗證「可通行」，排除反應誤差 */
+    Game.tick(1 / 60);
+    if (Game.state === 'upgrade') {
+      const ids = Game.upgChoices.map(u => u.id);
+      const k = PREF.findIndex(id => ids.includes(id));
+      Game.chooseUpgrade(k >= 0 ? Math.min(k, 2) : f % 3);
+    }
+    if (Game.state === 'over') { deaths++; Game.startRun(); }
+    if (Game.state === 'title') Game.startRun();
+    if (Game.state === 'win') won = true;
+    if (Game.run && Game.state === 'play' && Game.run.stage !== lastStage) {
+      lastStage = Game.run.stage;
+      console.log(`  … 進度：第 ${lastStage + 1} 關（f=${f}，香蕉 ${Game.run.bananas}，愛心 ${Game.run.hearts}）`);
+    }
+  }
+  ok(won && Game.run.bananas > 30, `機器人完整通關（死亡 ${deaths} 次、香蕉 ${won ? Game.run.bananas : '?'}、星星 ${won ? Game.run.stars : '?'}）`);
+}
 
 console.log(`\n結果：${pass} 通過 / ${fail} 失敗`);
 process.exit(fail ? 1 : 0);

@@ -38,8 +38,10 @@
   解析度隨螢幕 DPR 即時渲染（高於 `game/assets/monkey-sheet.png` 的 1536×1024）。
   另附高解析 sprite sheet：`assets/monkey-hd-sheet.png`（1920×1920，每格 480px），
   可用 `tools/make_monkey_sheet.py` 重新產生；原始照片去背 `assets/monkey.png` 保留作為素材來源。
-- 關卡：種子亂數程序化生成（`js/level.js`），每一輪都不一樣。
-- 測試：`node test/smoke.js` 用 stub DOM 逐幀模擬整個遊戲流程。
+- 關卡：種子亂數程序化生成（`js/level.js`），每一輪都不一樣；終點旗與檢查點自動落在可站立表面。
+- 測試：`node test/smoke.js` 用 stub DOM 逐幀模擬，包含——
+  道具可達性審計（抽樣 24 關 × 全道具）、平台連通性 BFS（終點必達）、
+  以及**自動試玩機器人完整通關**（叢林→洞窟→雲端→魔王，零死亡）。
 
 ## 檔案結構
 

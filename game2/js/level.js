@@ -45,15 +45,15 @@ function generateLevel(idx, seedBase) {
     ground(0, 1500);
     plats.push({ x: 50, y: 330, w: 150, h: 20, oneWay: true, seed: n++ });
     plats.push({ x: 1300, y: 330, w: 150, h: 20, oneWay: true, seed: n++ });
-    plats.push({ x: 470, y: 255, w: 170, h: 20, oneWay: true, seed: n++ });
-    plats.push({ x: 860, y: 255, w: 170, h: 20, oneWay: true, seed: n++ });
+    plats.push({ x: 350, y: 255, w: 170, h: 20, oneWay: true, seed: n++ });
+    plats.push({ x: 980, y: 255, w: 170, h: 20, oneWay: true, seed: n++ });
     lvl.arenaL = 0; lvl.arenaR = 1500; lvl.groundY = GROUND_Y;
     lvl.spawn = { x: 110, y: 300 };
     lvl.enemies.push(makeEnemy('boss', 1000, GROUND_Y - 170));
     for (let i = 0; i < 6; i++) banana(200 + i * 44, GROUND_Y - 44);
     for (let i = 0; i < 6; i++) banana(1150 + i * 44, GROUND_Y - 44);
     heart(125, 284); heart(1375, 284);
-    star(555, 209); star(945, 209);
+    star(435, 209); star(1065, 209);
     for (let tx = 160; tx < 1400; tx += 260) deco('torch', tx, GROUND_Y, R(0.9, 1.2));
     deco('rock', 700, GROUND_Y, 1.1);
     lvl.hints = [{ x: 340, y: 310, txt: '跳到香蕉大王的頭上！' }, { x: 780, y: 200, txt: '小心椰子與震波！' }];
@@ -78,7 +78,7 @@ function generateLevel(idx, seedBase) {
     const tw = R(150, 230);
     plats.push({ x: cx, y, w: tw, h: 600 - y, seed: n++ });
     for (let i = 0; i < 3; i++) banana(cx + tw / 2 - 44 + i * 44, y - 46);
-    if (RC(0.45)) star(cx + tw / 2, y - 104);
+    if (RC(0.45)) star(cx + tw / 2, y - 88);
     if (RC(0.5)) enemy(pick(set), cx + tw / 2 - 20, y - 60);
     cx += tw + R(70, 110);
     const gw = R(250, 340);
@@ -88,7 +88,7 @@ function generateLevel(idx, seedBase) {
   };
   const gapSeg = () => {
     const g = gapW();
-    for (let i = 0; i < 5; i++) banana(x + g * (i + 0.5) / 5, GROUND_Y - 44 - Math.sin(Math.PI * (i + 0.5) / 5) * 74);
+    for (let i = 0; i < 5; i++) banana(x + g * (i + 0.5) / 5, GROUND_Y - 42 - Math.sin(Math.PI * (i + 0.5) / 5) * 60);
     const r2 = rng();
     if (r2 < 0.4) {
       plats.push({ x: x + g / 2 - 60, y: GROUND_Y - R(20, 55), w: 120, h: 20, oneWay: true, seed: n++ });
@@ -98,15 +98,16 @@ function generateLevel(idx, seedBase) {
     }
     return g;
   };
-  const padSeg = () => { /* 彈跳蘑菇 → 高處獎勵 */
+  const padSeg = () => { /* 彈跳蘑菇 → 高處獎勵（獎勵錨定在高台上，確保可達） */
     const w = R(430, 560);
     ground(x, w);
     const px = x + w * R(0.3, 0.55);
-    plats.push({ x: px, y: GROUND_Y - 14, w: 64, h: 14, pad: true, seed: n++ });
+    plats.push({ x: px, y: GROUND_Y - 14, w: 64, h: 14, pad: true, oneWay: true, seed: n++ });
     const hy = GROUND_Y - 245, pw2 = R(150, 210);
-    plats.push({ x: clamp(px + R(-50, 50), x + 30, x + w - pw2 - 30), y: hy, w: pw2, h: 18, oneWay: true, seed: n++ });
-    star(px + 32, hy - 62);
-    for (let i = 0; i < 3; i++) banana(px + 12 + i * 40, hy - 40);
+    const bx2 = clamp(px + R(-50, 50), x + 30, x + w - pw2 - 30);
+    plats.push({ x: bx2, y: hy, w: pw2, h: 18, oneWay: true, seed: n++ });
+    star(bx2 + pw2 / 2, hy - 44);
+    for (let i = 0; i < 3; i++) banana(bx2 + pw2 / 2 - 44 + i * 44, hy - 40);
     if (RC(0.6)) deco(cfg.biome === 'cave' ? 'crystal' : cfg.biome === 'sky' ? 'rainbow' : 'flower', x + w * R(0.7, 0.9), GROUND_Y, R(0.8, 1.2));
     return w;
   };
@@ -114,13 +115,13 @@ function generateLevel(idx, seedBase) {
     const w = R(400, 540);
     ground(x, w);
     let fx = x + R(70, 130);
-    let fy = R(300, 375);
+    let fy = R(330, 375); /* 首座平台離地 ≤ 130px，單跳即可踩上 */
     const cnt = RI(2, 3);
     for (let i = 0; i < cnt; i++) {
       const pw = R(115, 155);
       plats.push({ x: fx, y: fy, w: pw, h: 20, oneWay: true, seed: n++ });
       for (let j = 0; j < 3; j++) banana(fx + pw / 2 - 40 + j * 40, fy - 42);
-      if (RC(0.4)) star(fx + pw / 2, fy - 96);
+      if (RC(0.4)) star(fx + pw / 2, fy - 78);
       fx += pw + R(135, 185);
       fy = clamp(fy - RI(0, 38), 260, 380);
     }
@@ -187,15 +188,44 @@ function generateLevel(idx, seedBase) {
   const stars = lvl.items.filter(i => i.type === 'star');
   for (const sx of [cfg.len * 0.33, cfg.len * 0.68]) {
     if (stars.length >= 2) break;
-    star(sx, GROUND_Y - 150);
+    star(sx, GROUND_Y - 136);
   }
-  /* 補血與檢查點 */
+  /* 補血與檢查點（檢查點放在實際可站立的表面上） */
   heart(cfg.len * 0.25, GROUND_Y - 130);
   if (RC(0.75)) heart(cfg.len * 0.55, GROUND_Y - 130);
   const cpx = cfg.len * 0.5;
-  let cpGround = groundAt(lvl, cpx) || groundAt(lvl, cpx + 120) || groundAt(lvl, cpx - 120);
-  if (cpGround) lvl.checkpoints.push({ x: clamp(cpx, cpGround.x + 40, cpGround.x + cpGround.w - 40), y: GROUND_Y, on: false });
-  if (lvl.checkpoints.length === 0) lvl.checkpoints.push({ x: cfg.len * 0.5, y: GROUND_Y, on: false });
+  let cpPlaced = false;
+  for (let gx = cpx; gx <= cpx + 320 && !cpPlaced; gx += 10) {
+    for (const p of lvl.plats) {
+      if (gx < p.x + 45 || gx > p.x + p.w - 45) continue;
+      if (p.y > GROUND_Y + 1) continue;
+      lvl.checkpoints.push({ x: gx, y: p.y, on: false });
+      cpPlaced = true;
+      break;
+    }
+  }
+  if (!cpPlaced) lvl.checkpoints.push({ x: cpx, y: GROUND_Y, on: false });
+  /* 終點旗：放在終點附近實際可站立的表面（避免被階梯柱體埋住） */
+  let goalPlaced = false;
+  for (let gx = cfg.len - 140; gx <= cfg.len - 40 && !goalPlaced; gx += 10) {
+    for (const p of lvl.plats) {
+      if (gx < p.x + 45 || gx > p.x + p.w - 45) continue;
+      if (p.y > GROUND_Y + 1) continue;
+      lvl.goal = { x: gx, y: p.y };
+      goalPlaced = true;
+      break;
+    }
+  }
+  for (let gx = cfg.len - 150; gx >= cfg.len - 640 && !goalPlaced; gx -= 10) {
+    for (const p of lvl.plats) {
+      if (gx < p.x + 45 || gx > p.x + p.w - 45) continue;
+      if (p.y > GROUND_Y + 1) continue;
+      lvl.goal = { x: gx, y: p.y };
+      goalPlaced = true;
+      break;
+    }
+  }
+  if (!goalPlaced) lvl.goal = { x: cfg.len - 140, y: GROUND_Y };
   if (idx === 0) {
     lvl.hints = [
       { x: 150, y: 320, txt: '← → 移動' },

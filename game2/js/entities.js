@@ -154,6 +154,14 @@ function updatePlayer(p, dt, G) {
       G.parts.push({ kind: 'dust', x: p.x + p.w / 2 - p.face * 18, y: p.y + p.h - 4, vx: -p.face * rand(20, 60), vy: rand(-50, -15), life: 0.4, maxLife: 0.4, size: rand(5, 9), color: 'rgba(255,255,255,0.8)', rot: 0, vr: 0 });
     }
   }
+  /* 煞車揚塵 */
+  if (p.ground && Math.abs(p.vx) > 130 && ((Input.left && p.vx > 60) || (Input.right && p.vx < -60))) {
+    p.trailT -= dt;
+    if (p.trailT <= 0) {
+      p.trailT = 0.03;
+      G.parts.push({ kind: 'dust', x: p.x + p.w / 2 + p.face * 14, y: p.y + p.h - 3, vx: p.face * rand(40, 120), vy: rand(-95, -30), life: 0.35, maxLife: 0.35, size: rand(4, 8), color: 'rgba(255,255,255,0.85)', rot: 0, vr: 0 });
+    }
+  }
 }
 /* ---- 玩家受傷（含星星護盾） ---- */
 function damagePlayer(G, srcX) {

@@ -140,6 +140,7 @@ const Game = {
     this.respawn = { x: this.lvl.spawn.x, y: this.lvl.spawn.y };
     this.cam.x = 0; this.cam.y = 0; this.cam.shakeT = 0; this.cam.shakeMag = 0;
     this.hitstop = 0; this.flashA = 0; this.comboN = 0; this.projs = [];
+    this.iris = 0; this.irisDir = 0; this.irisCb = null; this.airStomps = 0;
     this.boss = this.lvl.boss ? this.enemies.find(e => e.type === 'boss') : null;
     this.bossWin = false;
     if (this.run.upg.includes('shield')) this.run.shield = true;
@@ -166,6 +167,7 @@ const Game = {
     if (!u) return;
     this.applyUpgrade(u.id);
     A.sfx.select();
+    this.clearT = 0; /* 防止殘留的 clearT 立刻再次觸發 openUpgrade */
     this.irisTo(() => this.beginStage(this.run.stage + 1));
     this.state = 'clear';
   },
@@ -208,6 +210,7 @@ const Game = {
   },
   winRun() {
     this.state = 'win'; this.winT = 0;
+    A.playTheme('sky'); /* 勝利畫面的柔和音樂 */
     const d = Save.data;
     d.wins++; d.bestBananas = Math.max(d.bestBananas, this.run.bananas);
     d.bestStars = Math.max(d.bestStars, this.run.stars);
@@ -222,6 +225,9 @@ const Game = {
         life: 4, maxLife: 4, size: rand(10, 16), color: '#ffd23f', rot: rand(0, TAU), vr: rand(-2, 2)
       });
     }
+    if (chance(0.02)) {
+      this.parts.push({ kind: 'butterfly', x: W + 10, y: rand(90, 380), vx: rand(-75, -45), vy: rand(-12, 12), life: rand(5, 8), maxLife: 8, size: rand(5, 8), color: pick(['#ff9ff3', '#feca57', '#7ed6df']), rot: 0, vr: 0 });
+    }
     this.parts = this.parts.filter(p => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; return p.life > 0; });
     if (this.irisDir !== 0) { this.updIris(dt); return; }
     if (Input.jp || Input.click.edge || Input.fireEdge || Input.dashEdge) {
@@ -234,6 +240,7 @@ const Game = {
   },
   updPause(dt) {
     this.updIris(dt);
+    if (this.state !== 'pause') return; /* 轉場回呼已切換狀態 */
     if (this.irisDir !== 0) return;
     if (Input.pauseEdge) { this.state = 'play'; A.playTheme(this.lvl.biome); return; }
     if (!Input.click.edge) return;
@@ -247,6 +254,7 @@ const Game = {
     this.updFx(dt);
     if (chance(0.12)) this.confetti(3);
     this.updIris(dt);
+    if (this.state !== 'clear') return; /* 轉場回呼已切換狀態（避免落到下一個觸發） */
     if (this.irisDir !== 0) return;
     if (this.bossWin) {
       if (this.clearT > 2.4) this.irisTo(() => this.winRun());
@@ -274,6 +282,7 @@ const Game = {
     this.overT += dt;
     this.updFx(dt);
     this.updIris(dt);
+    if (this.state !== 'over') return; /* 轉場回呼已切換狀態 */
     if (this.irisDir !== 0 || this.overT < 0.6) return;
     if (Input.jp || (Input.click.edge && this.btnHit(Input.click, W / 2 - 110, 330, 220, 52))) {
       A.sfx.click();
@@ -288,6 +297,7 @@ const Game = {
     this.updFx(dt);
     if (chance(0.25)) this.confetti(4);
     this.updIris(dt);
+    if (this.state !== 'win') return; /* 轉場回呼已切換狀態 */
     if (this.irisDir !== 0 || this.winT < 1) return;
     if (Input.jp || (Input.click.edge && this.btnHit(Input.click, W / 2 - 110, 390, 220, 52))) {
       A.sfx.click();
@@ -413,6 +423,12 @@ const Game = {
         cp.on = true;
         this.respawn = { x: cp.x, y: cp.y - 80 };
         A.sfx.checkpoint();
+        if (this.run.hearts < this.run.maxHearts) {
+          this.run.hearts++;
+          A.sfx.heart();
+          this.float(cp.x + 6, cp.y - 168, '愛心 +1', '#ff7eb0');
+          this.burst(cp.x, cp.y - 90, 8, '#ff7eb0', 'spark');
+        }
         this.float(cp.x, cp.y - 130, '檢查點！', '#7ee8fa');
         this.burst(cp.x, cp.y - 60, 10, '#7ee8fa', 'spark');
       }
@@ -498,6 +514,17 @@ const Game = {
       c.fillRect(0, 0, W, H); c.restore();
     }
     drawVignette(c, 0.16);
+    /* 低血量警示：紅色脈動邊緣 */
+    if (this.state === 'play' && this.run && this.run.hearts === 1) {
+      c.save();
+      c.globalAlpha = 0.16 + Math.sin(this.t * 5) * 0.09;
+      const g3 = c.createRadialGradient(W / 2, H / 2, H * 0.34, W / 2, H / 2, H * 0.75);
+      g3.addColorStop(0, 'rgba(255,40,70,0)');
+      g3.addColorStop(1, 'rgba(255,40,70,1)');
+      c.fillStyle = g3;
+      c.fillRect(0, 0, W, H);
+      c.restore();
+    }
     if (this.iris > 0) {
       c.save();
       c.fillStyle = '#0b0d14';
@@ -637,6 +664,7 @@ const Game = {
       if (this.state === 'dying') pose = 'dead';
       else if (p.inv > 1.25) pose = 'hurt';
       else if (!p.ground) { pose = p.vy < -40 ? 'jump' : 'fall'; }
+      else if (Math.abs(p.vx) > 130 && ((Input.left && p.vx > 60) || (Input.right && p.vx < -60))) { pose = 'skid'; }
       else if (Math.abs(p.vx) > 30) {
         pose = Math.abs(p.vx) > p.maxSpeed * 0.72 ? 'run' : 'walk';
         phase = (p.runT * 2.4) % 1;
@@ -675,6 +703,15 @@ const Game = {
       c.restore();
     }
     text(c, this.lvl.name, W / 2, 36, 24, '#ffffff');
+    if (!this.lvl.boss && this.lvl.goal) { /* 關卡進度條 */
+      const bw = 300, bx = W / 2 - bw / 2, by = 50;
+      c.fillStyle = 'rgba(10,12,24,0.35)';
+      rr(c, bx, by, bw, 8, 4); c.fill();
+      const frac = clamp(this.player.x / this.lvl.goal.x, 0, 1);
+      c.fillStyle = '#ffd23f';
+      rr(c, bx, by, Math.max(8, bw * frac), 8, 4); c.fill();
+      starIcon(c, bx + bw * frac, by + 4, 8, '#ffd23f');
+    }
     if (this.boss && this.boss.alive) {
       const bw = 320, bx = W / 2 - bw / 2, by = 58;
       c.fillStyle = 'rgba(10,8,20,0.5)'; rr(c, bx, by, bw, 14, 7); c.fill();
@@ -833,6 +870,8 @@ const Game = {
         c.translate(pt.x, pt.y); c.rotate(pt.rot);
         drawItem(c, { type: 'banana', x: 0, y: 0, t: 0 }, 0);
         c.restore();
+      } else if (pt.kind === 'butterfly') {
+        drawParticle(c, pt);
       }
     }
   }
