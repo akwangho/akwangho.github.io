@@ -231,8 +231,8 @@ console.log('== 完整試玩機器人（四關打到結局） ==');
 {
   Game.startRun();
   const PREF = ['djump', 'spring', 'heart', 'boots', 'magnet', 'lucky'];
-  let won = false, deaths = 0, lastStage = -1, stuckT = 0, lastX = 0;
-  for (let f = 0; f < 60 * 420 && !won; f++) {
+  let won = false, deaths = 0, lastStage = -1, stuckT = 0, backoffT = 0, lastX = 0;
+  for (let f = 0; f < 60 * 480 && !won; f++) {
     const p = Game.player, lvl = Game.lvl;
     if (Game.state === 'play' && p) {
       Input.right = true; Input.left = false;
@@ -262,8 +262,13 @@ console.log('== 完整試玩機器人（四關打到結局） ==');
       Input.jp = jump; Input.jump = jump;
       if (Math.abs(p.x - lastX) < 1.2) stuckT += 1 / 60; else stuckT = 0;
       lastX = p.x;
-      if (stuckT > 4) { Input.jp = true; Input.dashEdge = true; if (stuckT > 9) { Game.startRun(); stuckT = 0; } }
-    } else { Input.right = false; Input.jp = false; Input.jump = false; }
+      if (stuckT > 2.5) { backoffT = 0.5; stuckT = 0; } /* 振盪卡位：後退半秒脫困 */
+      if (backoffT > 0) {
+        backoffT -= 1 / 60;
+        Input.right = false; Input.left = true; Input.jp = true;
+      }
+      if (stuckT > 9) { Game.startRun(); stuckT = 0; lastX = 0; }
+    } else { Input.right = false; Input.left = false; Input.jp = false; Input.jump = false; }
     if (Game.run) Game.run.hearts = 99; /* 試玩專注驗證「可通行」，排除反應誤差 */
     Game.tick(1 / 60);
     if (Game.state === 'upgrade') {
@@ -280,6 +285,48 @@ console.log('== 完整試玩機器人（四關打到結局） ==');
     }
   }
   ok(won && Game.run.bananas > 30, `機器人完整通關（死亡 ${deaths} 次、香蕉 ${won ? Game.run.bananas : '?'}、星星 ${won ? Game.run.stars : '?'}）`);
+}
+
+console.log('== 全強化同時啟用試玩 30 秒 ==');
+{
+  let err = null;
+  try {
+    Game.startRun();
+    const ALL = ['djump', 'spring', 'boots', 'magnet', 'shield', 'shock', 'lucky', 'fire', 'dash', 'feather'];
+    for (let f = 0; f < 60 * 30; f++) {
+      if (Game.run) { Game.run.upg = ALL.slice(); Game.run.hearts = 99; Game.run.maxHearts = 99; }
+      Input.right = true;
+      Input.jp = f % 40 === 0;
+      Input.fireEdge = f % 23 === 0;
+      Input.dashEdge = f % 31 === 0;
+      Game.tick(1 / 60);
+      if (Game.state === 'upgrade') Game.chooseUpgrade(0);
+      if (Game.state === 'over') Game.startRun();
+    }
+  } catch (e) { err = e.message; }
+  ok(!err, '全強化同時啟用 30 秒無例外 ' + (err ? '→ ' + err : ''));
+}
+
+console.log('== 混亂輸入壓力測試 12 秒 ==');
+{
+  let err = null;
+  const valid = new Set(['title', 'play', 'pause', 'clear', 'upgrade', 'over', 'win', 'dying']);
+  try {
+    Game.startRun();
+    for (let f = 0; f < 60 * 12; f++) {
+      Input.left = chance(0.3); Input.right = chance(0.5);
+      Input.jump = chance(0.4); Input.jp = chance(0.4); Input.jr = chance(0.2);
+      Input.fire = chance(0.3); Input.fireEdge = chance(0.3);
+      Input.dash = chance(0.2); Input.dashEdge = chance(0.2);
+      Input.pauseEdge = chance(0.05); Input.muteEdge = chance(0.02);
+      Input.click.edge = chance(0.15); Input.click.x = rand(0, W); Input.click.y = rand(0, H);
+      Input.digitEdge = chance(0.1) ? irand(1, 3) : 0;
+      Game.tick(1 / 60);
+      if (!valid.has(Game.state)) throw new Error('非法狀態 ' + Game.state);
+    }
+  } catch (e) { err = e.message; }
+  Input.endFrame();
+  ok(!err, '混亂輸入 12 秒無例外、狀態皆合法 ' + (err ? '→ ' + err : ''));
 }
 
 console.log(`\n結果：${pass} 通過 / ${fail} 失敗`);

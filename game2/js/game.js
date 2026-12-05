@@ -178,6 +178,7 @@ const Game = {
     this.float(this.player.x + 23, this.player.y - 30, '過關！', '#ffd23f');
   },
   onBossDead() {
+    if (this.state !== 'play') return; /* 與玩家死亡同幀時不搶狀態 */
     this.bossWin = true; this.state = 'clear'; this.clearT = 0;
     A.stopMusic(); A.sfx.win();
     this.confetti(120); this.shake(8, 0.5);
@@ -347,7 +348,9 @@ const Game = {
       const stomping = p.vy > 120 && (p.y + p.h) - e.y < e.h * 0.62;
       if (e.type === 'boss') {
         if (stomping) {
-          if (damageBoss(this, e)) {
+          const hit = damageBoss(this, e);
+          /* 即使魔王在無敵時間內，踩頭也要彈起，避免卡在身上被判定受傷 */
+          if (hit || e.invT > 0) {
             p.vy = Input.jump ? -PHYS.stompBounceHold : -PHYS.stompBounce;
             p.ground = false;
           }
@@ -559,7 +562,8 @@ const Game = {
     }
     for (const L of this.bg.layers) {
       const per = L.cv._period || W;
-      const ox = -((this.cam.x * L.fx) % per);
+      const drift = L.fx <= 0.2 ? this.t * 5 : 0; /* 遠景雲層自體慢漂 */
+      const ox = -(((this.cam.x * L.fx) + drift) % per);
       const oy = -this.cam.y * L.fx * 0.35;
       for (let x = ox - per; x < W; x += per) c.drawImage(L.cv, Math.round(x), Math.round(oy));
     }
@@ -753,6 +757,14 @@ const Game = {
     this.drawBtn(c, '▶ 繼續遊戲', W / 2 - 110, 300, 220, 52);
     this.drawBtn(c, '↻ 重新開始', W / 2 - 110, 366, 220, 52);
     this.drawBtn(c, '🏠 回到標題', W / 2 - 110, 432, 220, 52);
+    const owned = this.run.upg;
+    if (owned.length) {
+      text(c, '目前強化', W / 2, 262, 17, 'rgba(255,255,255,0.75)');
+      owned.forEach((id, i) => {
+        const u = UPGRADES.find(q => q.id === id);
+        if (u) text(c, u.icon, W / 2 + (i - (owned.length - 1) / 2) * 42, 292, 23, '#ffffff');
+      });
+    }
     text(c, '按 P 或點擊按鈕繼續', W / 2, 516, 18, 'rgba(255,255,255,0.7)');
     c.restore();
   },
@@ -791,6 +803,15 @@ const Game = {
       this.wrapText(c, u.desc, x + w / 2, y + 198, 176, 26);
       text(c, String(i + 1), x + w / 2, y + h - 16, 20, '#b8b0cc');
       c.restore();
+    }
+    const owned2 = this.run.upg;
+    if (owned2.length) {
+      let s = '';
+      for (const id of owned2) {
+        const u = UPGRADES.find(q => q.id === id);
+        if (u) s += u.icon;
+      }
+      text(c, '已擁有 ' + s, W / 2, H - 22, 20, 'rgba(255,255,255,0.85)');
     }
     c.restore();
   },
