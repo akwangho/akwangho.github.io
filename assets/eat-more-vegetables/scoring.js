@@ -67,29 +67,8 @@
     const first = active.indexOf(true);
     const last = active.lastIndexOf(true);
     if (first < 0 || peak < .008) throw new Error('沒有聽到清楚的聲音，請靠近麥克風，用自然音量再說一次。');
-    let start = Math.max(0, (first - 4) * HOP);
-    let end = Math.min(samples.length, (last + 7) * HOP + 400);
-
-    // A quiet click, breath or room-tone bump can sit above the broad gate and
-    // make the clip look much longer than the sentence.  A second pass at a
-    // louder gate finds the actual speech core; keep a short pad around it.
-    const coreThreshold = Math.max(threshold, peak * .12);
-    let coreFirst = -1, coreLast = -1;
-    let run = 0;
-    for (let i = first; i <= last; i++) {
-      if (rms[i] > coreThreshold) { if (++run >= 3) { coreFirst = i - 2; break; } }
-      else run = 0;
-    }
-    run = 0;
-    for (let i = last; i >= first; i--) {
-      if (rms[i] > coreThreshold) { if (++run >= 3) { coreLast = i + 2; break; } }
-      else run = 0;
-    }
-    if (coreFirst >= 0 && coreLast > coreFirst) {
-      const coreStart = Math.max(0, (coreFirst - 4) * HOP);
-      const coreEnd = Math.min(samples.length, (coreLast + 7) * HOP + 400);
-      if (coreEnd - coreStart >= SAMPLE_RATE * .35) { start = coreStart; end = coreEnd; }
-    }
+    const start = Math.max(0, (first - 4) * HOP);
+    const end = Math.min(samples.length, (last + 7) * HOP + 400);
     const trimmed = samples.slice(start, end);
     if (trimmed.length < SAMPLE_RATE * .3) throw new Error('這次聲音太短了，請把完整句子說完。');
     if (!isReference && trimmed.length > SAMPLE_RATE * MAX_SECONDS) {
