@@ -34,6 +34,7 @@
     backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   }
   .tbtn:active { background: rgba(255,255,255,.38); }
+  .tbtn-small { width: 48px; height: 48px; font-size: 20px; margin-bottom: 8px; }
   @media (pointer: coarse) { #touch { display: flex; } }
 </style>
 </head>
@@ -41,18 +42,22 @@
 <div id="wrap"><canvas id="game" width="960" height="540"></canvas></div>
 <div id="touch">
   <div class="pad">
-    <button class="tbtn" data-k="left">◀</button>
-    <button class="tbtn" data-k="right">▶</button>
+    <button class="tbtn" data-k="left" aria-label="向左移動">◀</button>
+    <button class="tbtn" data-k="right" aria-label="向右移動">▶</button>
+    <button class="tbtn" data-k="down" aria-label="往下看或向下爬">▼</button>
   </div>
+  <button class="tbtn tbtn-small" data-k="pause" aria-label="暫停或繼續">Ⅱ</button>
   <div class="pad">
-    <button class="tbtn" data-k="dash">💨</button>
-    <button class="tbtn" data-k="fire">🔥</button>
-    <button class="tbtn" data-k="jump">⬆</button>
+    <button class="tbtn" data-k="dash" aria-label="衝刺（需要強化）">💨</button>
+    <button class="tbtn" data-k="fire" aria-label="火球（需要強化）">🔥</button>
+    <button class="tbtn" data-k="jump" aria-label="跳躍或向上爬">⬆</button>
   </div>
 </div>
 <script src="js/core.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/art.js"></script>
+<script src="js/navigation.js"></script>
+<script src="js/monkey_frames.js"></script>
 <script src="js/monkey.js"></script>
 <script src="js/entities.js"></script>
 <script src="js/level.js"></script>

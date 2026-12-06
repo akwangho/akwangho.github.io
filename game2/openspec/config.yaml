@@ -1,0 +1,10 @@
+schema: spec-driven
+
+context: |
+  Language: zh-Hant
+  All artifacts must be written in zh-Hant.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Project: game2 是不需建置的單頁 Canvas 平台遊戲，以 index.html 依序載入原生 JavaScript。
+  Main specs describe observable behavior of the current implementation; proposed behavior belongs in openspec/changes.
+  Seeded generation covers layout and spawn positions; runtime AI, particles, audio noise, and upgrade drafts may use Math.random.
+  Use npm run spec:validate for strict validation after editing specifications.

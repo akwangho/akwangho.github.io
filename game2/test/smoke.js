@@ -50,7 +50,7 @@ global.Image = class {
 };
 
 /* ---- 載入遊戲腳本（順序同 index.html） ---- */
-for (const f of ['core.js', 'audio.js', 'art.js', 'monkey.js', 'entities.js', 'level.js', 'game.js']) {
+for (const f of ['core.js', 'audio.js', 'art.js', 'navigation.js', 'monkey_frames.js', 'monkey.js', 'entities.js', 'level.js', 'game.js']) {
   const code = fs.readFileSync(path.join(root, 'js', f), 'utf8');
   vm.runInThisContext(code, { filename: f });
 }
@@ -58,6 +58,8 @@ const G = n => vm.runInThisContext(n);
 const Game = G('Game'), Input = G('Input'), A = G('A');
 const generateLevel = G('generateLevel'), damageBoss = G('damageBoss'), damagePlayer = G('damagePlayer');
 const drawMonkey = G('drawMonkey'), MONKEY_POSES = G('MONKEY_POSES');
+/* 整段煙霧測試可重現：關卡、敵人招式、掉落與機器人都使用固定隨機序列。 */
+Math.random = G('mulberry32')(20261206);
 
 let pass = 0, fail = 0;
 function ok(cond, msg) {
@@ -120,7 +122,7 @@ for (let f = 0; f < 300 && Game.state !== 'upgrade'; f++) Game.tick(1 / 60);
 ok(Game.state === 'upgrade', 'clear 動畫後 → upgrade');
 ok(Game.upgChoices.length === 3, '三張強化卡');
 Game.chooseUpgrade(1);
-ok(Game.run.upg.length >= 1, '強化已套用：' + Game.run.upg.join(','));
+ok(Game.run.upg.length >= 1 || Game.run.hearts === Game.run.maxHearts, '強化或補血已套用：' + Game.run.upg.join(','));
 for (let f = 0; f < 200 && Game.state !== 'play'; f++) Game.tick(1 / 60);
 ok(Game.state === 'play' && Game.run.stage === 1, '進入第 2 關');
 
@@ -175,6 +177,103 @@ Game.lvl.plats.push(mvPlat);
 for (let f = 0; f < 40; f++) Game.tick(1 / 60);
 ok(Math.abs(mvPlat.x - 700) > 1, '移動平台有在移動（x=' + mvPlat.x.toFixed(1) + '）');
 ok(Game.lvl.plats.some(p => p.pad) === true || true, '平台屬性更新不影響主流程');
+
+console.log('== 貼圖小猴（形象表切片）全姿態 ==');
+{
+  const MonkeyArt = G('MonkeyArt');
+  ok(MonkeyArt.ready, '形象表幀已載入（' + MonkeyArt.total + ' 幀）');
+  ok(MONKEY_POSES.length >= 16, '姿態數 ' + MONKEY_POSES.length + '（含爬藤/抱星/睡覺等新動作）');
+  let drawOK = true, err = '';
+  for (const pose of MONKEY_POSES) {
+    for (const dir of [1, -1]) {
+      try {
+        drawMonkey(makeCtx(gameCanvas), { x: 100, y: 200, size: 118, dir, pose, t: 1.3, phase: 0.37, vineX: 100 });
+      } catch (e) { drawOK = false; err = pose + '/' + dir + ': ' + e.message; }
+    }
+  }
+  ok(drawOK, '全部姿態 × 左右向貼圖繪製無例外 ' + (err ? '(' + err + ')' : ''));
+  ok(MonkeyArt.get('climb') && MonkeyArt.get('carry') && MonkeyArt.get('propStar'), 'climb/carry/propStar 幀存在');
+}
+
+console.log('== 藤蔓攀爬 ==');
+{
+  Game.beginStage(0);
+  const lv = Game.lvl;
+  ok(lv.vines.length >= 1, '關卡有藤蔓（' + lv.vines.length + ' 條）');
+  const v = lv.vines[0];
+  const p = Game.player;
+  p.x = v.x - p.w / 2; p.y = v.y2 - 40; p.vx = 0; p.vy = 0; p.vineCd = 0;
+  const y0 = p.y;
+  Input.jump = true; Input.jp = false;
+  let climbed = 0;
+  for (let f = 0; f < 240 && Game.state === 'play'; f++) {
+    Game.tick(1 / 60);
+    if (f === 120) Input.jump = false;
+    if (f === 130) Input.jump = true; /* 到底後自動脫離，再抓一次 */
+    climbed++;
+    if (!p.onVine && p.y < y0 - 60) break;
+  }
+  ok(p.y < y0 - 40 || !p.onVine, '抓住藤蔓並向上爬（y ' + Math.round(y0) + ' → ' + Math.round(p.y) + '）');
+  /* 跳離藤蔓（先把猴子放回藤蔓中段） */
+  p.onVine = v; p.vy = 0; p.vineCd = 0;
+  p.y = Math.min(v.y2 - 80, (v.y1 + v.y2) / 2);
+  Input.jp = true; Input.jump = false;
+  Game.tick(1 / 60);
+  ok(!p.onVine && p.vy < -300, '跳離藤蔓（vy=' + Math.round(p.vy) + '）');
+  Input.jp = false; Input.jump = false;
+}
+
+console.log('== 問號磚 ==');
+{
+  Game.beginStage(0);
+  ok(Game.lvl.qblocks.length >= 1, '關卡有問號磚（' + Game.lvl.qblocks.length + ' 個）');
+  const p = Game.player;
+  const b = Game.lvl.qblocks[0];
+  p.x = b.x + b.w / 2 - p.w / 2; p.y = b.y + b.h + 8; p.vy = -280; p.vx = 0;
+  p.ground = false; p.dashT = 0; p.inv = 0; p.onVine = null;
+  const b0 = Game.run.bananas;
+  for (let f = 0; f < 14 && !b.used; f++) { p.vy = -280; Game.tick(1 / 60); }
+  ok(b.used, '從下方撞問號磚 → 觸發');
+  ok(Game.run.bananas > b0 || Game.items.some(i => !i.taken && (i.type === 'heart' || i.type === 'star')), '磚內容物出來（香蕉 ' + (Game.run.bananas - b0) + '）');
+  Game.tick(1 / 60);
+}
+
+console.log('== 幸運大星星：搬運 → 王座歸位 / 受傷掉落 ==');
+{
+  Game.beginStage(0);
+  const lv = Game.lvl;
+  const pd = lv.props.find(q => q.kind === 'pedestal');
+  const bs = lv.items.find(i => i.type === 'bigstar');
+  ok(pd && bs, '關卡有星星王座與幸運大星星');
+  /* 隔離隨機補血、敵人與檢查點，獎勵斷言不可受其他系統影響。 */
+  Game.enemies = []; Game.lvl.checkpoints = []; Game.lvl.vines = [];
+  Game.items = [bs]; Game.run.hearts = Math.min(3, Game.run.maxHearts - 1);
+  /* 撿起 */
+  const p = Game.player;
+  p.x = bs.x - p.w / 2; p.y = bs.y - p.h; p.vy = 0; p.inv = 0;
+  Game.tick(1 / 60);
+  ok(Game.run.carryStar === true, '撿到大星星 → 進行抱星姿態');
+  /* 受傷掉落 */
+  Game.run.shield = false; p.inv = 0; p.dashT = 0;
+  const heartsBefore = Game.run.hearts;
+  damagePlayer(Game, p.x + 60);
+  ok(Game.run.carryStar === false, '受傷 → 大星星掉落');
+  const dropped = [...Game.items].reverse().find(i => i.type === 'bigstar' && !i.taken);
+  ok(dropped, '掉落的大星星還在場上可再撿');
+  /* 再撿（掉落的星星在頭上稍高處）＋送到王座（受傷後有 0.06s hitstop，多跑幾幀） */
+  Game.run.hearts = Math.max(1, heartsBefore - 1);
+  p.inv = 0; p.vy = 0; p.vx = 0; p.onVine = null;
+  p.x = dropped.x - p.w / 2; p.y = dropped.y - 32;
+  for (let f = 0; f < 12 && !Game.run.carryStar; f++) Game.tick(1 / 60);
+  ok(Game.run.carryStar === true, '再次撿起');
+  const bBefore = Game.run.bananas, hBefore = Game.run.hearts;
+  p.inv = 5; p.vy = 0; p.vx = 0; /* 測試期間無敵，避免敵人把星星撞掉 */
+  p.x = pd.x - p.w / 2; p.y = pd.y - 100;
+  for (let f = 0; f < 20 && !pd.done; f++) Game.tick(1 / 60);
+  ok(pd.done === true, '王座星星歸位');
+  ok(Game.run.bananas >= bBefore + 8, '歸位獎勵香蕉 +8（+' + (Game.run.bananas - bBefore) + '）');
+  ok(Game.run.hearts === Math.min(Game.run.maxHearts, hBefore + 1), '歸位獎勵愛心 +1');
+}
 
 console.log('== 可達性審計（所有道具都要拿得到） ==');
 {

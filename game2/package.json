@@ -1,0 +1,27 @@
+{
+  "name": "game2",
+  "version": "1.0.0",
+  "description": "給國小五年級小朋友的 2D 橫向捲軸肉鴿（Roguelike）平台遊戲。 直接用瀏覽器開啟 `index.html` 即可遊玩（不需安裝任何東西）。",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "npm run test:unit && npm run test:smoke",
+    "test:unit": "node --test test/*.test.js",
+    "test:smoke": "node test/smoke.js",
+    "test:e2e": "node test/e2e.js",
+    "test:coverage": "c8 --check-coverage --lines 85 --functions 80 --branches 70 --statements 85 --reporter=text --reporter=html --include=js/core.js --include=js/navigation.js --include=js/entities.js --include=js/level.js --include=js/game.js --include=js/monkey.js node --test test/*.test.js",
+    "test:all": "npm run test:coverage && npm run test:smoke && npm run test:e2e && npm run spec:validate",
+    "spec:validate": "openspec validate --specs --strict --no-interactive"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@fission-ai/openspec": "^2.3.0",
+    "@playwright/test": "^1.65.2",
+    "c8": "^12.0.0"
+  }
+}

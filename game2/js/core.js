@@ -23,7 +23,16 @@ function mulberry32(seed) {
 const Save = {
   key: 'monkey_star_best_v1',
   data: { bestBananas: 0, bestStars: 0, wins: 0, muted: false },
-  load() { try { const d = JSON.parse(localStorage.getItem(this.key)); if (d) Object.assign(this.data, d); } catch (e) { } },
+  load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(this.key));
+      if (!d || typeof d !== 'object' || Array.isArray(d)) return;
+      for (const k of ['bestBananas', 'bestStars', 'wins']) {
+        if (Number.isFinite(d[k]) && d[k] >= 0) this.data[k] = Math.floor(d[k]);
+      }
+      if (typeof d.muted === 'boolean') this.data.muted = d.muted;
+    } catch (e) { /* 隱私模式或壞資料時使用預設值 */ }
+  },
   save() { try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) { } }
 };
 Save.load();
@@ -32,6 +41,7 @@ const Input = {
   left: false, right: false, down: false, jump: false, fire: false, dash: false,
   jp: false, jr: false,            // 跳躍按下/放開（單幀邊緣）
   fireEdge: false, dashEdge: false, digitEdge: 0,
+  leftEdge: false, rightEdge: false,
   pauseEdge: false, muteEdge: false,
   click: { x: 0, y: 0, edge: false },
   init(cv) {
@@ -41,8 +51,8 @@ const Input = {
       if (typeof A !== 'undefined') A.ensure(); /* 必須在手勢事件內啟動音訊（Safari 限制） */
       if (e.repeat) return;
       switch (e.code) {
-        case 'ArrowLeft': case 'KeyA': this.left = true; break;
-        case 'ArrowRight': case 'KeyD': this.right = true; break;
+        case 'ArrowLeft': case 'KeyA': this.left = true; this.leftEdge = true; break;
+        case 'ArrowRight': case 'KeyD': this.right = true; this.rightEdge = true; break;
         case 'ArrowDown': case 'KeyS': this.down = true; break;
         case 'Space': case 'ArrowUp': case 'KeyW': this.jump = true; this.jp = true; break;
         case 'KeyX': case 'KeyJ': this.fire = true; this.fireEdge = true; break;
@@ -65,6 +75,7 @@ const Input = {
         case 'KeyC': case 'KeyK': case 'ShiftLeft': this.dash = false; break;
       }
     });
+    window.addEventListener('blur', () => this.reset());
     const pos = e => {
       const r = cv.getBoundingClientRect();
       return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
@@ -78,9 +89,19 @@ const Input = {
       const k = b.dataset.k;
       const on = e => {
         e.preventDefault();
+        if (b.setPointerCapture && e.pointerId !== undefined) {
+          try { b.setPointerCapture(e.pointerId); } catch (_) { /* 舊瀏覽器無需捕捉 */ }
+        }
         if (typeof A !== 'undefined') A.ensure();
         if (k === 'jump') { this.jump = true; this.jp = true; }
-        else { this[k] = true; if (k === 'fire') this.fireEdge = true; if (k === 'dash') this.dashEdge = true; }
+        else if (k === 'pause') { this.pauseEdge = true; }
+        else {
+          this[k] = true;
+          if (k === 'fire') this.fireEdge = true;
+          if (k === 'dash') this.dashEdge = true;
+          if (k === 'left') this.leftEdge = true;
+          if (k === 'right') this.rightEdge = true;
+        }
       };
       const off = e => { e.preventDefault(); this[k] = false; if (k === 'jump') this.jr = true; };
       b.addEventListener('pointerdown', on);
@@ -89,8 +110,15 @@ const Input = {
       b.addEventListener('pointerleave', off);
     });
   },
+  reset() {
+    this.left = this.right = this.down = this.jump = this.fire = this.dash = false;
+    this.jp = this.jr = this.fireEdge = this.dashEdge = false;
+    this.leftEdge = this.rightEdge = this.pauseEdge = this.muteEdge = false;
+    this.click.edge = false; this.digitEdge = 0;
+  },
   endFrame() {
     this.jp = false; this.jr = false; this.fireEdge = false; this.dashEdge = false;
+    this.leftEdge = this.rightEdge = false;
     this.pauseEdge = false; this.muteEdge = false; this.click.edge = false; this.digitEdge = 0;
   }
 };

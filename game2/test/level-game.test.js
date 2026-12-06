@@ -1,0 +1,196 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { createGame, noFx } = require('./helpers');
+
+function fixture(stage = 0) {
+  const h = createGame(), Game = h.reset(stage);
+  noFx(Game);
+  return h;
+}
+function advance(h, seconds, stop) {
+  const frames = Math.ceil(seconds * 60);
+  for (let i = 0; i < frames; i++) {
+    h.Game.tick(1 / 60);
+    if (stop?.()) return i;
+  }
+  return frames;
+}
+
+test('四關配置與魔王競技場完整', () => {
+  const h = createGame(), g = h.g;
+  for (let stage = 0; stage < 4; stage++) {
+    const lvl = g(`generateLevel(${stage},12345)`);
+    assert.equal(lvl.idx, stage); assert.equal(lvl.biome, ['jungle','cave','sky','boss'][stage]);
+    assert.ok(lvl.plats.length >= 5); assert.ok(lvl.items.length >= 10);
+    if (stage === 3) {
+      assert.equal(lvl.goal, null); assert.equal(lvl.boss, true);
+      assert.equal(lvl.enemies.filter(e => e.type === 'boss').length, 1);
+      assert.equal(lvl.arenaL, 0); assert.equal(lvl.arenaR, 1500);
+    } else {
+      assert.ok(lvl.goal.x > lvl.len - 400); assert.ok(lvl.enemies.length >= 4);
+      assert.ok(lvl.vines.length >= 1); assert.ok(lvl.qblocks.length >= 1);
+      assert.equal(lvl.items.filter(i => i.type === 'bigstar').length, 1);
+      assert.equal(lvl.props.filter(p => p.kind === 'pedestal').length, 1);
+    }
+  }
+});
+
+test('相同 seed 的平台、敵人種類與道具位置完全一致', () => {
+  const h = createGame(), g = h.g;
+  for (let stage = 0; stage < 3; stage++) {
+    g(`a=generateLevel(${stage},777);b=generateLevel(${stage},777)`);
+    assert.deepEqual(g('a.plats.map(p=>[p.x,p.y,p.w,p.h,!!p.oneWay])'), g('b.plats.map(p=>[p.x,p.y,p.w,p.h,!!p.oneWay])'));
+    assert.deepEqual(g('a.enemies.map(e=>[e.type,e.x,e.y])'), g('b.enemies.map(e=>[e.type,e.x,e.y])'));
+    assert.deepEqual(g('a.items.map(i=>[i.type,i.x,i.y])'), g('b.items.map(i=>[i.type,i.x,i.y])'));
+  }
+});
+
+test('多 seed 的終點、檢查點與大星星都有可站立表面', () => {
+  const h = createGame(), g = h.g;
+  for (let seed = 1; seed <= 20; seed++) {
+    for (let stage = 0; stage < 3; stage++) {
+      g(`lv=generateLevel(${stage},${seed * 991})`);
+      for (const point of g('[lv.goal,...lv.checkpoints]')) {
+        assert.ok(g(`lv.plats.some(p=>${point.x}>=p.x&&${point.x}<=p.x+p.w&&Math.abs(p.y-${point.y})<1)`), `seed ${seed} stage ${stage}`);
+      }
+      const star = g('lv.items.find(i=>i.type==="bigstar")');
+      assert.ok(g(`lv.plats.some(p=>${star.x}>=p.x-100&&${star.x}<=p.x+p.w+100&&${star.y}<p.y)`));
+      assert.ok(g('lv.items.filter(i=>i.type==="star").length') >= 2);
+    }
+  }
+});
+
+test('平台連通性：多 seed 終點皆可達', () => {
+  const h = createGame(), g = h.g;
+  for (let seed = 1; seed <= 12; seed++) {
+    for (let stage = 0; stage < 3; stage++) {
+      g(`lv=generateLevel(${stage},${seed * 31337});
+        seen=new Set();queue=[];
+        start=lv.plats.findIndex(p=>p.ground&&lv.spawn.x>=p.x&&lv.spawn.x<=p.x+p.w);
+        if(start>=0){seen.add(start);queue.push(start)}
+        while(queue.length){ai=queue.pop();ap=lv.plats[ai];for(let bi=0;bi<lv.plats.length;bi++){
+          if(seen.has(bi))continue;bp=lv.plats[bi];
+          gap=Math.max(bp.x-(ap.x+ap.w),ap.x-(bp.x+bp.w),0);
+          range=(ap.mv||bp.mv)?230:175;boost=ap.pad?303:143;
+          if(gap<=range&&ap.y-bp.y<=boost&&bp.y-ap.y<=420){seen.add(bi);queue.push(bi)}
+        }}
+        reachable=lv.plats.some((p,i)=>seen.has(i)&&Math.abs(p.y-lv.goal.y)<2&&lv.goal.x>=p.x&&lv.goal.x<=p.x+p.w)`);
+      assert.equal(g('reachable'), true, `seed ${seed} stage ${stage}`);
+    }
+  }
+});
+
+test('標題開始、暫停恢復與 frame dt 上限', () => {
+  const h = createGame();
+  assert.equal(h.Game.state, 'title');
+  h.Input.jp = true; advance(h, 0.02);
+  assert.equal(h.Game.irisDir, 1);
+  advance(h, 1, () => h.Game.state === 'play');
+  assert.equal(h.Game.state, 'play');
+  h.Input.pauseEdge = true; h.Game.tick(1/60);
+  assert.equal(h.Game.state, 'pause');
+  const x = h.Game.player.x; advance(h, 0.2);
+  assert.equal(h.Game.player.x, x);
+  h.Input.pauseEdge = true; h.Game.tick(1/60);
+  assert.equal(h.Game.state, 'play');
+  const timeBefore = h.Game.t;
+  h.Game._last = 100; h.Game.frame(1100);
+  assert.ok(h.Game.t - timeBefore <= 0.050001);
+});
+
+test('過關選強化進下一關，heal 不進入 upg 清單', () => {
+  const h = fixture();
+  h.Game.stageClear(); assert.equal(h.Game.state, 'clear');
+  advance(h, 2.2, () => h.Game.state === 'upgrade');
+  assert.equal(h.Game.state, 'upgrade'); assert.equal(h.Game.upgChoices.length, 3);
+  h.Game.upgChoices = [{id:'heal',name:'補血',icon:'',desc:''},{id:'djump'},{id:'fire'}];
+  h.Game.run.hearts = 2;
+  h.Game.chooseUpgrade(0);
+  assert.equal(h.Game.run.hearts, h.Game.run.maxHearts);
+  assert.equal(h.Game.run.upg.includes('heal'), false);
+  advance(h, 1, () => h.Game.run.stage === 1 && h.Game.state === 'play');
+  assert.equal(h.Game.run.stage, 1);
+});
+
+test('全部強化套用與卡片去重／補血保底', () => {
+  const h = fixture();
+  for (const id of h.g('UPGRADES.map(u=>u.id)')) h.Game.applyUpgrade(id);
+  assert.equal(new Set(h.Game.run.upg).size, h.Game.run.upg.length);
+  const max = h.Game.run.maxHearts; h.Game.applyUpgrade('heart');
+  assert.equal(h.Game.run.maxHearts, max + 1);
+  h.Game.openUpgrade();
+  assert.equal(h.Game.upgChoices.length, 3);
+  assert.ok(h.Game.upgChoices.every(u => u.id === 'heal' || u.id === 'heart'));
+});
+
+test('香蕉、幸運加倍、磁鐵、愛心與星星收集', () => {
+  const h = fixture(), g = h.g;
+  g('Game.lvl.props=[];Game.player.x=200;Game.player.y=396');
+  g('Game.items=[makeItem("banana",223,428),makeItem("star",223,428)]');
+  g('Game.updItems(1/60)');
+  assert.equal(g('Game.run.bananas'), 1); assert.equal(g('Game.run.stars'), 1);
+  g('Game.run.upg=["lucky"];Game.items=[makeItem("banana",223,428)];Game.updItems(1/60)');
+  assert.equal(g('Game.run.bananas'), 3);
+  g('Game.run.upg=["magnet"];Game.items=[makeItem("banana",330,428)];bx=Game.items[0].x;Game.updItems(1/60)');
+  assert.ok(g('Game.items[0].x') < g('bx'));
+  g('Game.run.hearts=2;Game.items=[makeItem("heart",223,428)];Game.updItems(1/60)');
+  assert.equal(g('Game.run.hearts'), 3);
+  g('Game.run.hearts=Game.run.maxHearts;b0=Game.run.bananas;Game.items=[makeItem("heart",223,428)];Game.updItems(1/60)');
+  assert.equal(g('Game.run.bananas'), g('b0') + 5);
+});
+
+test('抱星王座成功歸位且只領一次獎勵', () => {
+  const h = fixture(), g = h.g;
+  g('pd={kind:"pedestal",x:800,y:460,done:false};Game.lvl.props=[pd];Game.items=[makeItem("bigstar",223,400)];Game.player.x=200;Game.player.y=396');
+  g('Game.updItems(1/60)'); assert.equal(g('Game.run.carryStar'), true);
+  g('pd.x=223;Game.run.hearts=2;Game.player.x=200;Game.player.y=360;Game.updItems(1/60)');
+  assert.equal(g('pd.done'), true); assert.equal(g('Game.run.carryStar'), false);
+  assert.equal(g('Game.run.hearts'), 3);
+  const bananas = g('Game.run.bananas'); g('Game.updItems(1/60)');
+  assert.equal(g('Game.run.bananas'), bananas);
+});
+
+test('檢查點補血、重生落地與終點過關', () => {
+  const h = fixture(), g = h.g;
+  g('cp={x:400,y:460,on:false};Game.lvl.checkpoints=[cp];Game.lvl.goal={x:900,y:460};Game.run.hearts=2;Game.player.x=410;Game.player.y=396');
+  g('Game.updGoal()');
+  assert.equal(g('cp.on'), true); assert.equal(g('Game.run.hearts'), 3);
+  assert.equal(g('Game.respawn.y'), 460);
+  g('Game.player.y=900;hearts=Game.run.hearts;Game.updPlay(1/60)');
+  assert.equal(g('Game.run.hearts'), g('hearts') - 1);
+  assert.equal(g('Game.player.y+Game.player.h'), 460);
+  g('Game.player.x=900;Game.player.y=396;Game.updGoal()');
+  assert.equal(g('Game.state'), 'clear');
+});
+
+test('愛心歸零經 dying 到 over，可重新開始', () => {
+  const h = fixture();
+  h.Game.run.hearts = 1; h.Game.startDying();
+  assert.equal(h.Game.state, 'dying');
+  advance(h, 1.4, () => h.Game.state === 'over');
+  assert.equal(h.Game.state, 'over');
+  advance(h, 0.7); h.Input.jp = true; advance(h, 0.02);
+  advance(h, 1, () => h.Game.state === 'play');
+  assert.equal(h.Game.state, 'play');
+});
+
+test('魔王勝利更新最佳紀錄並到 win', () => {
+  const h = fixture(3), g = h.g;
+  g('bananas0=Game.run.bananas;Game.onBossDead()');
+  assert.equal(g('Game.state'), 'clear');
+  advance(h, 3.2, () => h.Game.state === 'win');
+  assert.equal(h.Game.state, 'win');
+  assert.equal(h.g('Save.data.wins'), 1);
+});
+
+test('強化選擇左右鍵、數字鍵與按鈕邊界', () => {
+  const h = fixture();
+  h.Game.openUpgrade(); h.Game.upgSel = 1;
+  h.Input.leftEdge = true; h.Game.updUpgrade(1/60); assert.equal(h.Game.upgSel, 0);
+  h.Input.endFrame(); h.Input.rightEdge = true; h.Game.updUpgrade(1/60); assert.equal(h.Game.upgSel, 1);
+  assert.equal(h.Game.btnHit({x:10,y:10},0,0,20,20), true);
+  assert.equal(h.Game.btnHit({x:20,y:20},0,0,20,20), false);
+  h.Input.endFrame(); h.Input.digitEdge = 2; h.Game.updUpgrade(1/60);
+  assert.equal(h.Game.state, 'clear');
+});

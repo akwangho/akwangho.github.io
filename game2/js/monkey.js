@@ -1,10 +1,132 @@
 'use strict';
 /* ============================================================
-   monkey.js — 向量小猴 v2（更貼近原娃照：花生大臉、豆豆眼、縫線笑、
-   格紋耳/腳底、藍格斜背帶+小包、愛心刺繡、細長四肢、大腳掌、低垂捲尾）
-   - 即時繪製，解析度隨 DPR 無上限；錨點=腳底中心；dir=1 朝右
-   - 姿態：idle/walk/run/jump/fall/skid/hurt/dead/win（肢體邏輯：
-     走跑時手腳交叉擺動、身體起伏；跳躍收腿後擺；落地壓縮；煞車後傾）
+   monkey.js — 貼圖小猴（官方形象表切割幀）+ 向量小猴備援
+   - 幀表：js/monkey_frames.js（tools/slice_monkey_sheet.py 自動產生，
+     錨點=腳底中心，原圖去背已徹底去除白邊/影子/雜點）
+   - 姿態：idle/walk/run/jump/fall/skid/hurt/dead/win/climb/carry/
+     carryWalk/shoot/sit/sleep/hang（缺的動作由近似幀＋程式變形合成）
+   - drawMonkey(ctx, o) 介面與舊版完全相容：x/y/size/dir/pose/phase/
+     t/squash/stretch/rot/blink（另支援 vineX：climb 時對位藤蔓）
+   ============================================================ */
+const MonkeyArt = {
+  ready: false, loaded: 0, total: 0, cv: {}, tintCache: {},
+  load() {
+    if (this.total) return;
+    this.total = MONKEY_FRAME_META.length;
+    for (const m of MONKEY_FRAME_META) {
+      if (typeof window !== 'undefined' && window.__SMOKE__) {
+        /* 測試環境：直接以畫布佔位（尺寸用真實幀表值） */
+        const c = document.createElement('canvas');
+        c.width = m.w; c.height = m.h;
+        this.cv[m.key] = c; this.loaded++;
+        continue;
+      }
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        c.getContext('2d').drawImage(img, 0, 0);
+        this.cv[m.key] = c;
+        this.loaded++;
+        this.ready = this.loaded >= this.total;
+      };
+      img.onerror = () => { this.loaded++; this.ready = this.loaded >= this.total; };
+      img.src = m.file;
+    }
+    this.ready = typeof window !== 'undefined' && !!window.__SMOKE__;
+  },
+  get(key) { return this.cv[key] || null; },
+  meta(key) { for (const m of MONKEY_FRAME_META) if (m.key === key) return m; return null; },
+  /* 受傷/死亡泛紅版本（快取） */
+  tinted(key, color) {
+    const id = key + '|' + color;
+    if (this.tintCache[id]) return this.tintCache[id];
+    const src = this.cv[key];
+    if (!src) return null;
+    const c = document.createElement('canvas');
+    c.width = src.width; c.height = src.height;
+    const g = c.getContext('2d');
+    g.drawImage(src, 0, 0);
+    g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = color;
+    g.fillRect(0, 0, c.width, c.height);
+    this.tintCache[id] = c;
+    return c;
+  }
+};
+const MONKEY_REF_H = 324;            /* idle1 幀高＝遊戲中 size 的基準 */
+const POSE_FRAMES = {
+  idle: ['idle1', 'idle2'], walk: ['side', 'run'], run: ['run'],
+  jump: ['jump'], fall: ['shock'], skid: ['crouch'], hurt: ['shock'],
+  dead: ['lie'], win: ['cheer'], climb: ['climb'], carry: ['carry'],
+  carryWalk: ['carryWalk'], shoot: ['wave'], sit: ['sit'], sleep: ['sleep'], hang: ['hang']
+};
+const MONKEY_POSES = Object.keys(POSE_FRAMES);
+/* 每幀微調：傾斜／抬起（sheet px），讓單幀也有生命感 */
+const POSE_DYN = {
+  idle: t => ({ bob: Math.sin(t * 2.1) * 7, rot: Math.sin(t * 2.1) * 0.015 }),
+  walk: (t, ph) => ({ bob: -Math.abs(Math.cos(Math.PI * 2 * ph)) * 8, rot: -Math.sin(Math.PI * 2 * ph) * 0.05 }),
+  run: (t, ph) => ({ bob: -Math.abs(Math.cos(Math.PI * 2 * ph)) * 13, rot: Math.sin(Math.PI * 2 * ph) * 0.09, lean: 0.10 }),
+  jump: () => ({ rot: -0.06, lean: -0.04 }),
+  fall: (t) => ({ rot: Math.sin(t * 9) * 0.05, bob: Math.sin(t * 7) * 5 }),
+  skid: () => ({ rot: -0.16, lean: -0.14 }),
+  hurt: (t) => ({ rot: Math.sin(t * 22) * 0.09, bob: Math.sin(t * 18) * 6 }),
+  dead: (t) => ({ bob: Math.sin(t * 3) * 4 }),
+  win: (t) => ({ bob: Math.abs(Math.sin(t * 6.2)) * -14, rot: Math.sin(t * 6.2) * 0.05 }),
+  climb: (t) => ({ bob: Math.sin(t * 4.5) * 6, rot: Math.sin(t * 4.5) * 0.04 }),
+  carry: (t) => ({ bob: Math.sin(t * 2.1) * 6 }),
+  carryWalk: (t, ph) => ({ bob: -Math.abs(Math.cos(Math.PI * 2 * ph)) * 8, rot: Math.sin(Math.PI * 2 * ph) * 0.04 }),
+  shoot: () => ({ rot: 0.1, lean: 0.12 }),
+  sit: (t) => ({ bob: Math.sin(t * 1.8) * 4 }),
+  sleep: (t) => ({ bob: Math.sin(t * 1.1) * 5, rot: Math.sin(t * 1.1) * 0.02 }),
+  hang: (t) => ({ bob: Math.sin(t * 2.4) * 8, rot: Math.sin(t * 2.4) * 0.05 })
+};
+/* ---- 主繪製：貼圖優先，未載入完成時退回向量小猴 ---- */
+function drawMonkey(ctx, o) {
+  if (MonkeyArt.ready) drawMonkeySprite(ctx, o);
+  else drawMonkeyVector(ctx, o);
+}
+function drawMonkeySprite(ctx, o) {
+  const pose = o.pose || 'idle';
+  let keys = POSE_FRAMES[pose] || POSE_FRAMES.idle;
+  let key = keys[0];
+  if (keys.length > 1) {
+    const ph = (o.t || 0) * 1.4;
+    key = keys[Math.floor(ph) % keys.length];
+  }
+  const m = MonkeyArt.meta(key), img = MonkeyArt.get(key);
+  if (!m || !img) { drawMonkeyVector(ctx, o); return; }
+  const hurt = pose === 'hurt' || pose === 'dead';
+  const use = hurt ? (MonkeyArt.tinted(key, 'rgba(255,70,90,0.42)') || img) : img;
+  const s = (o.size || 118) / MONKEY_REF_H;
+  const dyn = (POSE_DYN[pose] || (() => ({})))((o.t || 0), o.phase || 0);
+  const bob = dyn.bob || 0, rot = (dyn.rot || 0) + (o.rot || 0) + (dyn.lean || 0) * (o.dir || 1);
+  const sq = o.squash || 0, st = o.stretch || 0;
+  ctx.save();
+  /* climb：把幀內建藤蔓對位到關卡藤蔓（vineX），其餘以腳底中心錨點 */
+  let x = o.x;
+  if (pose === 'climb' && o.vineX !== undefined && m.vine) {
+    const vineC = (m.vine[0] + m.vine[1]) / 2;
+    x = o.vineX - (o.dir || 1) * s * (vineC - m.ax);
+  }
+  ctx.translate(x, o.y + bob * s);
+  ctx.scale((o.dir || 1) * s, s);
+  if (rot) ctx.rotate(rot);
+  if (sq || st) ctx.scale(1 + sq * 1.1 - st * 0.45, 1 - sq * 1.6 + st * 1.25);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(use, -m.ax, -m.ay);
+  ctx.restore();
+  /* 睡覺時補上 Zzz（ sleep 幀原本的 Zz 已在去背時移除） */
+  if (pose === 'sleep' && o.zzz !== false) {
+    ctx.save();
+    ctx.globalAlpha = 0.55 + Math.sin((o.t || 0) * 2.4) * 0.25;
+    text(ctx, '💤', o.x + (o.dir || 1) * 34 * s + 14, o.y - 118 * s, 22, '#bfe3ff');
+    ctx.restore();
+  }
+}
+/* ============================================================
+   向量小猴 v2（備援：圖檔載入失敗/未完成時使用；介面相同）
    ============================================================ */
 const MonkeyPal = {
   out: '#4a4f5a', body: '#aeb1b6', bodyDark: '#8f939b',
@@ -118,8 +240,8 @@ function monkeyPose(o) {
   }
   return P;
 }
-/* ---- 主繪製函式 ---- */
-function drawMonkey(ctx, o) {
+/* ---- 向量主繪製函式 ---- */
+function drawMonkeyVector(ctx, o) {
   const s = (o.size || 120) / 124;
   const P = monkeyPose(o);
   monkeyPatterns(ctx);
@@ -184,7 +306,7 @@ function drawMonkey(ctx, o) {
   ctx.beginPath(); ctx.ellipse(0, -33.5 + bob, 12.6, 15.2, 0, 0, TAU); ctx.fill();
   ctx.strokeStyle = MonkeyPal.creamShade; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.strokeStyle = MonkeyPal.heart; ctx.lineWidth = 1.7;
-  ctx.beginPath(); ctx.arc(-1.7 * 1, -39.6 + bob, 2.1, Math.PI, 0); ctx.stroke();
+  ctx.beginPath(); ctx.arc(-1.7, -39.6 + bob, 2.1, Math.PI, 0); ctx.stroke();
   ctx.beginPath(); ctx.arc(1.7, -39.6 + bob, 2.1, Math.PI, 0); ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(-3.8, -39 + bob); ctx.lineTo(0, -32.8 + bob); ctx.lineTo(3.8, -39 + bob);
@@ -315,4 +437,3 @@ function drawMonkey(ctx, o) {
   }
   ctx.restore();
 }
-const MONKEY_POSES = ['idle', 'walk', 'run', 'jump', 'fall', 'skid', 'hurt', 'dead', 'win'];

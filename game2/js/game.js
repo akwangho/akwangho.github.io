@@ -17,13 +17,12 @@ const Game = {
   state: 'title', /* title|play|pause|clear|upgrade|over|win */
   run: null, lvl: null, player: null, boss: null, bossWin: false,
   enemies: [], items: [], projs: [], parts: [], texts: [],
-  bg: null, cam: { x: 0, y: 0, shakeT: 0, shakeMag: 0, sx: 0, sy: 0 },
+  bg: null, cam: { x: 0, y: 0, shakeT: 0, shakeDur: 0, shakeMag: 0, shakePhase: 0, sx: 0, sy: 0, lookAhead: 0, look: 0, floorY: GROUND_Y },
   t: 0, hitstop: 0, flashCol: '#ffffff', flashA: 0,
   iris: 0, irisDir: 0, irisCb: null,
   banner: '', bannerT: 0, upgChoices: [], upgSel: 0,
   titleT: 0, clearT: 0, overT: 0, winT: 0, comboT: 0, comboN: 0,
   seed: (Math.random() * 1e9) | 0, _last: 0,
-  sprite: null, spriteHurt: null, spriteReady: false,
   muteBtn: { x: 926, y: 30 },
   /* ---------- 啟動 ---------- */
   init() {
@@ -31,26 +30,8 @@ const Game = {
     this.bg = buildBackground('jungle'); /* 標題畫面背景 */
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     if (dpr > 1) { CV.width = W * dpr; CV.height = H * dpr; CTX.scale(dpr, dpr); }
-    this.loadSprite();
+    MonkeyArt.load(); /* 載入官方形象表切割幀（載入完成前用向量小猴備援） */
     if (!window.__SMOKE__) requestAnimationFrame(ts => this.frame(ts));
-  },
-  loadSprite() {
-    const img = new Image();
-    img.onload = () => {
-      this.sprite = img; this.spriteReady = true;
-      this.spriteHurt = this.makeTint(img, 'rgba(255,70,90,0.5)');
-    };
-    img.src = 'assets/monkey.png';
-  },
-  makeTint(img, color) {
-    const c = document.createElement('canvas');
-    c.width = img.width; c.height = img.height;
-    const g = c.getContext('2d');
-    g.drawImage(img, 0, 0);
-    g.globalCompositeOperation = 'source-atop';
-    g.fillStyle = color;
-    g.fillRect(0, 0, c.width, c.height);
-    return c;
   },
   frame(ts) {
     if (!this._last) this._last = ts;
@@ -107,6 +88,7 @@ const Game = {
   shake(mag, dur) {
     this.cam.shakeMag = Math.max(this.cam.shakeMag, mag);
     this.cam.shakeT = Math.max(this.cam.shakeT, dur);
+    this.cam.shakeDur = Math.max(this.cam.shakeDur, dur);
   },
   flash(col, a) { this.flashCol = col; this.flashA = Math.max(this.flashA, a); },
   irisTo(cb) { if (this.irisDir === 1) return; this.irisDir = 1; this.irisCb = cb; },
@@ -124,12 +106,13 @@ const Game = {
   },
   /* ---------- 執行週期 ---------- */
   startRun() {
-    this.run = { stage: 0, upg: [], hearts: 5, maxHearts: 5, bananas: 0, stars: 0, kills: 0, shield: false };
+    this.run = { stage: 0, upg: [], hearts: 5, maxHearts: 5, bananas: 0, stars: 0, kills: 0, shield: false, carryStar: false };
     this.seed = (Math.random() * 1e9) | 0;
     this.beginStage(0);
   },
   beginStage(i) {
     this.run.stage = i;
+    this.run.carryStar = false; /* 換關時大星星不帶走 */
     this.lvl = generateLevel(i, this.seed);
     for (const pl of this.lvl.plats) pl.biome = this.lvl.biome;
     this.bg = buildBackground(this.lvl.biome);
@@ -137,8 +120,12 @@ const Game = {
     this.items = this.lvl.items;
     this.projs = []; this.parts = []; this.texts = [];
     this.player = makePlayer(this.lvl.spawn.x, this.lvl.spawn.y, this.run);
-    this.respawn = { x: this.lvl.spawn.x, y: this.lvl.spawn.y };
-    this.cam.x = 0; this.cam.y = 0; this.cam.shakeT = 0; this.cam.shakeMag = 0;
+    const spawnSurface = nearestSurfaceX(this.lvl.plats, this.lvl.spawn.x, 24)
+      || { x: this.lvl.spawn.x, y: this.lvl.groundY || GROUND_Y };
+    this.respawn = { x: spawnSurface.x, y: spawnSurface.y };
+    this.cam.x = 0; this.cam.y = 0; this.cam.shakeT = 0; this.cam.shakeDur = 0; this.cam.shakeMag = 0;
+    this.cam.shakePhase = 0; this.cam.lookAhead = 0; this.cam.look = 0; this.cam.floorY = this.lvl.groundY || GROUND_Y;
+    this.cam.sx = 0; this.cam.sy = 0; this.edgeAlert = null; this.camElevated = false;
     this.hitstop = 0; this.flashA = 0; this.comboN = 0; this.projs = [];
     this.iris = 0; this.irisDir = 0; this.irisCb = null; this.airStomps = 0;
     this.boss = this.lvl.boss ? this.enemies.find(e => e.type === 'boss') : null;
@@ -266,8 +253,8 @@ const Game = {
   updUpgrade(dt) {
     this.updIris(dt);
     if (this.irisDir !== 0) return;
-    if (Input.left && this.upgSel > 0) { this.upgSel--; A.sfx.click(); }
-    if (Input.right && this.upgSel < 2) { this.upgSel++; A.sfx.click(); }
+    if (Input.leftEdge && this.upgSel > 0) { this.upgSel--; A.sfx.click(); }
+    if (Input.rightEdge && this.upgSel < Math.min(2, this.upgChoices.length - 1)) { this.upgSel++; A.sfx.click(); }
     if (Input.digitEdge) { this.chooseUpgrade(Input.digitEdge - 1); return; }
     if (Input.jp) { this.chooseUpgrade(this.upgSel); return; }
     if (Input.click.edge) {
@@ -334,8 +321,13 @@ const Game = {
       A.sfx.hurt(); this.flash('#ff5e7a', 0.3); this.shake(8, 0.3);
       if (this.run.hearts <= 0) { this.startDying(); return; }
       this.float(p.x + 23, p.y, '小心缺口！', '#7ee8fa');
-      p.x = this.respawn.x; p.y = this.respawn.y - 60;
-      p.vx = 0; p.vy = 0; p.inv = 2; p.dashT = 0;
+      p.x = this.respawn.x; p.y = this.respawn.y - p.h;
+      p.vx = 0; p.vy = 0; p.inv = 2; p.dashT = 0; p.onVine = null;
+      this.cam.floorY = this.respawn.y; this.cam.lookAhead = 0;
+      if (this.run.carryStar) {
+        this.run.carryStar = false;
+        this.items.push(makeItem('bigstar', p.x + p.w / 2, p.y - 10));
+      }
       this.burst(p.x + 23, p.y + 32, 10, '#7ee8fa', 'spark');
     }
   },
@@ -414,6 +406,30 @@ const Game = {
         A.sfx.power(); this.flash('#ffd23f', 0.22);
         this.float(it.x, it.y - 16, '星星！', '#ffd23f');
         this.burst(it.x, it.y, 16, '#ffd23f', 'pop');
+      } else if (it.type === 'bigstar') {
+        /* 幸運大星星：抱起來（官方「抱星」姿態），搬到王座換獎勵 */
+        this.run.carryStar = true;
+        A.sfx.power(); this.flash('#ffd23f', 0.18);
+        this.float(it.x, it.y - 22, '抱到幸運大星星！', '#ffd23f');
+        this.burst(it.x, it.y, 14, '#ffd23f', 'pop');
+      }
+    }
+    /* 星星王座：抱著大星星靠近就歸位 */
+    if (this.run.carryStar) {
+      for (const pd of this.lvl.props) {
+        if (pd.kind !== 'pedestal' || pd.done) continue;
+        if (Math.abs(pcx - pd.x) < 62 && Math.abs(pcy - (pd.y - 70)) < 110) {
+          pd.done = true;
+          this.run.carryStar = false;
+          this.run.bananas += 8;
+          if (this.run.hearts < this.run.maxHearts) this.run.hearts++;
+          A.sfx.deliver();
+          this.flash('#ffd23f', 0.25);
+          this.shake(3, 0.2);
+          this.confetti(24);
+          this.float(pd.x, pd.y - 150, '星星歸位！香蕉 +8 愛心 +1', '#ffd23f');
+          this.burst(pd.x, pd.y - 90, 18, '#ffd23f', 'pop');
+        }
       }
     }
     this.comboT -= dt;
@@ -424,7 +440,7 @@ const Game = {
     for (const cp of this.lvl.checkpoints) {
       if (!cp.on && this.player.x > cp.x) {
         cp.on = true;
-        this.respawn = { x: cp.x, y: cp.y - 80 };
+        this.respawn = { x: cp.x, y: cp.y };
         A.sfx.checkpoint();
         if (this.run.hearts < this.run.maxHearts) {
           this.run.hearts++;
@@ -478,15 +494,24 @@ const Game = {
   },
   updCam(dt) {
     const p = this.player;
-    const tx = clamp(p.x + p.w / 2 + p.face * 70 - W / 2, 0, this.lvl.len - W);
-    const ty = clamp(p.y - 380, -230, 24);
-    this.cam.x = lerp(this.cam.x, tx, 1 - Math.exp(-dt * 8));
-    this.cam.y = lerp(this.cam.y, ty, 1 - Math.exp(-dt * 4));
+    if (p.ground) this.cam.floorY = p.y + p.h;
+    /* 速度前瞻獨立平滑；按相反方向不會讓目標瞬移 2 個身位。 */
+    const aheadTarget = clamp(p.vx * 0.24, -NAV.maxLookAhead, NAV.maxLookAhead);
+    this.cam.lookAhead = lerp(this.cam.lookAhead, aheadTarget, 1 - Math.exp(-dt * 2.6));
+    /* 往下看也採獨立平滑，不在 keydown 當幀把垂直目標跳動 86px。 */
+    this.cam.look = lerp(this.cam.look, Input.down ? 1 : 0, 1 - Math.exp(-dt * 5.2));
+    const target = getCameraTarget(p, this.lvl, this.cam.look, this.cam.floorY, this.cam.lookAhead);
+    this.edgeAlert = target.edge;
+    this.camElevated = target.elevated;
+    this.cam.x = lerp(this.cam.x, target.x, 1 - Math.exp(-dt * 4.4));
+    this.cam.y = lerp(this.cam.y, target.y, 1 - Math.exp(-dt * 3.4));
     if (this.cam.shakeT > 0) {
-      this.cam.shakeT -= dt;
-      this.cam.sx = rand(-this.cam.shakeMag, this.cam.shakeMag);
-      this.cam.sy = rand(-this.cam.shakeMag, this.cam.shakeMag);
-      if (this.cam.shakeT <= 0) { this.cam.shakeMag = 0; this.cam.sx = 0; this.cam.sy = 0; }
+      this.cam.shakeT = Math.max(0, this.cam.shakeT - dt);
+      this.cam.shakePhase += dt * 39;
+      const fade = this.cam.shakeDur > 0 ? clamp(this.cam.shakeT / this.cam.shakeDur, 0, 1) : 0;
+      this.cam.sx = Math.sin(this.cam.shakePhase * 1.7) * this.cam.shakeMag * fade;
+      this.cam.sy = Math.cos(this.cam.shakePhase * 2.1) * this.cam.shakeMag * 0.55 * fade;
+      if (this.cam.shakeT <= 0) { this.cam.shakeMag = 0; this.cam.shakeDur = 0; this.cam.sx = 0; this.cam.sy = 0; }
     }
   },
   updPlats(dt) {
@@ -498,6 +523,7 @@ const Game = {
       }
       if (pl.padT > 0) pl.padT -= dt;
     }
+    for (const qb of this.lvl.qblocks) if (qb.t > 0) qb.t -= dt;
   },
 /* ---------- 繪製 ---------- */
   draw() {
@@ -539,6 +565,40 @@ const Game = {
     }
     text(c, A.muted ? '🔇' : '🔊', this.muteBtn.x, this.muteBtn.y, 22, '#ffffff');
   },
+  drawEdgeCue(c) {
+    const a = this.edgeAlert;
+    if (!a || this.state !== 'play') return;
+    const pulse = 0.82 + Math.sin(this.t * 7) * 0.18;
+    c.save();
+    c.globalAlpha = pulse;
+    if (!a.danger) {
+      /* 有安全地面時只提示可下降，不使用危險紅色。 */
+      text(c, '↓', a.x - a.dir * 18, a.y - 22, 30, '#7ee8fa');
+      c.restore();
+      return;
+    }
+    const color = '#ffcf4a';
+    c.strokeStyle = color; c.fillStyle = color; c.lineWidth = 4;
+    c.beginPath(); c.moveTo(a.x, a.y - 5); c.lineTo(a.x - a.dir * 16, a.y - 22); c.stroke();
+    c.beginPath();
+    c.moveTo(a.x - a.dir * 16, a.y - 70);
+    c.lineTo(a.x - a.dir * 34, a.y - 38);
+    c.lineTo(a.x + a.dir * 2, a.y - 38);
+    c.closePath(); c.fill();
+    text(c, '!', a.x - a.dir * 16, a.y - 43, 25, '#503615');
+    if (a.distance < 150) {
+      text(c, '前方缺口・跳！', a.x - a.dir * 78, a.y - 88, 20, '#fff3b0');
+      if (a.landing) {
+        const endX = a.dir > 0 ? a.landing.x + 22 : a.landing.x + a.landing.w - 22;
+        c.strokeStyle = 'rgba(255,243,176,0.72)'; c.lineWidth = 3;
+        c.setLineDash([5, 8]); c.beginPath();
+        c.moveTo(a.x, a.y - 10);
+        c.quadraticCurveTo((a.x + endX) / 2, Math.min(a.y, a.landing.y) - 105, endX, a.landing.y - 8);
+        c.stroke(); c.setLineDash([]);
+      }
+    }
+    c.restore();
+  },
   drawWorld(c) {
     const th = this.lvl.theme;
     const g = c.createLinearGradient(0, 0, 0, H);
@@ -570,10 +630,13 @@ const Game = {
     c.save();
     c.translate(-Math.round(this.cam.x + this.cam.sx), -Math.round(this.cam.y + this.cam.sy));
     for (const d of this.lvl.decos) drawDeco(c, d, th, this.t);
+    for (const v of this.lvl.vines || []) drawVine(c, v, this.t);
+    for (const pd of this.lvl.props || []) if (pd.kind === 'pedestal') drawPedestal(c, pd, this.t);
     for (const p of this.lvl.plats) {
       if (p.x + p.w < this.cam.x - 60 || p.x > this.cam.x + W + 60) continue;
       drawPlatform(c, p, th, this.t);
     }
+    this.drawEdgeCue(c);
     for (const cp of this.lvl.checkpoints) drawFlag(c, { x: cp.x, y: cp.y }, this.t, cp.on ? 1 : 0.12);
     if (this.lvl.goal) drawFlag(c, { x: this.lvl.goal.x, y: this.lvl.goal.y }, this.t, 1);
     for (const h of this.lvl.hints) {
@@ -584,6 +647,10 @@ const Game = {
     for (const it of this.items) {
       if (it.taken || it.x < this.cam.x - 40 || it.x > this.cam.x + W + 40) continue;
       drawItem(c, it, this.t);
+    }
+    for (const qb of this.lvl.qblocks || []) {
+      if (qb.x + qb.w < this.cam.x - 60 || qb.x > this.cam.x + W + 60) continue;
+      drawQBlock(c, qb, this.t);
     }
     for (const e of this.enemies) {
       if (!e.alive || e.x + e.w < this.cam.x - 90 || e.x > this.cam.x + W + 90) continue;
@@ -666,16 +733,28 @@ const Game = {
     if (!blink) {
       let pose = 'idle', phase = 0;
       if (this.state === 'dying') pose = 'dead';
+      else if (this.state === 'clear' || this.state === 'upgrade') pose = 'win';
+      else if (p.onVine) pose = 'climb';
       else if (p.inv > 1.25) pose = 'hurt';
       else if (!p.ground) { pose = p.vy < -40 ? 'jump' : 'fall'; }
       else if (Math.abs(p.vx) > 130 && ((Input.left && p.vx > 60) || (Input.right && p.vx < -60))) { pose = 'skid'; }
       else if (Math.abs(p.vx) > 30) {
         pose = Math.abs(p.vx) > p.maxSpeed * 0.72 ? 'run' : 'walk';
         phase = (p.runT * 2.4) % 1;
+      } else if (p.idleT > 9) pose = 'sleep';
+      else if (p.idleT > 4) pose = 'sit';
+      /* 抱星星：站著抱 / 走路抱（跳躍與下落也用抱姿） */
+      if (this.run.carryStar && pose !== 'hurt' && pose !== 'dead' && !p.onVine) {
+        if (p.ground && Math.abs(p.vx) > 30) pose = 'carryWalk';
+        else if (p.ground) pose = 'carry';
+        else pose = 'carry';
       }
+      /* 剛發射火球：舉手投擲姿 */
+      if (p.fireCd > 0.24 && (pose === 'idle' || pose === 'walk' || pose === 'run')) pose = 'shoot';
       drawMonkey(c, {
         x: cx, y: bottom, size: 118, dir: p.face,
         pose, phase, t: this.t,
+        vineX: pose === 'climb' && p.onVine ? p.onVine.x : undefined,
         squash: p.squash * 2, stretch: p.stretch * 1.6,
         rot: this.state === 'dying' ? (p.deadRot || 0)
           : (p.ground && Math.abs(p.vx) <= 30 ? 0 : clamp(p.vx / 1600, -0.14, 0.14)),
@@ -692,14 +771,42 @@ const Game = {
   },
 /* ---------- HUD 與畫面 ---------- */
   drawHUD(c) {
+    /* 小猴心情頭貼（形象表頭像幀）：滿血大笑、受傷驚訝 */
+    if (MonkeyArt.ready) {
+      const frac = this.run.hearts / this.run.maxHearts;
+      const hk = this.run.hearts >= this.run.maxHearts ? 'headCheer' : frac >= 0.5 ? 'headSmile' : 'headShock';
+      const hm = MonkeyArt.meta(hk), hi = MonkeyArt.get(hk);
+      if (hm && hi) {
+        const hs = 40 / hm.h;
+        c.save();
+        c.globalAlpha = 0.95;
+        c.drawImage(hi, 16, 16, hm.w * hs, hm.h * hs);
+        c.restore();
+      }
+    }
     for (let i = 0; i < this.run.maxHearts; i++) {
-      heartIcon(c, 36 + i * 32, 36, 12, i < this.run.hearts ? '#ff5e7a' : 'rgba(255,255,255,0.28)');
+      heartIcon(c, 74 + i * 32, 36, 12, i < this.run.hearts ? '#ff5e7a' : 'rgba(255,255,255,0.28)');
     }
     if (this.run.shield) starIcon(c, 44 + this.run.maxHearts * 32, 36, 11, '#7ee8fa');
     bananaIcon(c, 36, 76, 11);
     text(c, '× ' + this.run.bananas, 56, 82, 24, '#ffffff', 'left');
     starIcon(c, 196, 76, 11, '#ffd23f');
     text(c, '× ' + this.run.stars, 216, 82, 24, '#ffffff', 'left');
+    if (this.run.carryStar) { /* 抱星任務提示 */
+      const pu = 1 + Math.sin(this.t * 5) * 0.08;
+      c.save();
+      c.translate(52, 120);
+      c.scale(pu, pu);
+      drawItem(c, { type: 'star', x: 0, y: 0, t: this.t }, this.t);
+      c.restore();
+      text(c, '把大星星搬到星星王座！', 72, 126, 20, '#ffd23f', 'left');
+    }
+    if (this.camElevated && !Input.down && this.state === 'play') {
+      c.save();
+      c.fillStyle = 'rgba(10,18,30,0.55)'; rr(c, W / 2 - 92, H - 45, 184, 30, 15); c.fill();
+      text(c, '按住 ↓ 查看下方地面', W / 2, H - 23, 17, '#d9f6ff');
+      c.restore();
+    }
     if (this.airStomps >= 2) {
       const s2 = 1 + Math.sin(this.t * 10) * 0.06;
       c.save(); c.translate(W / 2, 96); c.scale(s2, s2);
@@ -754,6 +861,9 @@ const Game = {
     c.save();
     c.fillStyle = 'rgba(8,10,20,0.62)'; c.fillRect(0, 0, W, H);
     text(c, '⏸ 暫停', W / 2, 190, 48, '#ffd23f');
+    if (MonkeyArt.ready) { /* 掛在磚塊上休息的小猴 */
+      drawMonkey(c, { x: W - 130, y: 236, size: 108, dir: -1, pose: 'hang', t: this.t });
+    }
     this.drawBtn(c, '▶ 繼續遊戲', W / 2 - 110, 300, 220, 52);
     this.drawBtn(c, '↻ 重新開始', W / 2 - 110, 366, 220, 52);
     this.drawBtn(c, '🏠 回到標題', W / 2 - 110, 432, 220, 52);

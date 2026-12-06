@@ -773,6 +773,23 @@ function drawDeco(ctx, d, th, t) {
     ctx.beginPath();
     ctx.ellipse(-6 * s, -14 * s, 6 * s, 3.4 * s, -0.6, 0, TAU);
     ctx.fill();
+  } else if (d.kind === 'pipe') {
+    /* 綠水管：優先用形象表的水管貼圖 */
+    const img = (typeof MonkeyArt !== 'undefined' && MonkeyArt.ready) ? MonkeyArt.get('pipe') : null;
+    if (img) {
+      const h2 = 86 * s, w2 = img.width * (h2 / img.height);
+      ctx.drawImage(img, -w2 / 2, -h2, w2, h2);
+    } else {
+      ctx.fillStyle = '#3fae4e';
+      ctx.fillRect(-24 * s, -80 * s, 48 * s, 80 * s);
+      ctx.fillStyle = '#57c95f';
+      rr(ctx, -32 * s, -96 * s, 64 * s, 22 * s, 5 * s); ctx.fill();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+      ctx.strokeRect(-24 * s, -80 * s, 48 * s, 80 * s);
+      rr(ctx, -32 * s, -96 * s, 64 * s, 22 * s, 5 * s); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillRect(-16 * s, -74 * s, 7 * s, 56 * s);
+    }
   }
   ctx.restore();
 }
@@ -1416,6 +1433,36 @@ function drawItem(ctx, it, t) {
     ctx.beginPath();
     ctx.ellipse(-sz * 0.36, -sz * 0.36, sz * 0.24, sz * 0.16, -0.6, 0, TAU);
     ctx.fill();
+  } else if (it.type === 'bigstar') {
+    /* 幸運大星星：優先用形象表的星星貼圖，光暈＋脈動 */
+    const pu = 1 + Math.sin(tt * 2.6) * 0.09;
+    const R = 26 * pu;
+    const glow = ctx.createRadialGradient(x, y, 2, x, y, R * 2.6);
+    glow.addColorStop(0, 'rgba(255,224,102,0.55)');
+    glow.addColorStop(1, 'rgba(255,224,102,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - R * 2.6, y - R * 2.6, R * 5.2, R * 5.2);
+    ctx.translate(x, y);
+    ctx.rotate(Math.sin(tt * 1.4) * 0.16);
+    const img = (typeof MonkeyArt !== 'undefined' && MonkeyArt.ready) ? MonkeyArt.get('propStar') : null;
+    if (img) {
+      const sc = (R * 2.6) / img.height;
+      ctx.drawImage(img, -img.width * sc / 2, -img.height * sc / 2, img.width * sc, img.height * sc);
+    } else {
+      ctx.fillStyle = '#ffd93d';
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        const rad = i % 2 ? R * 0.47 : R;
+        const px = Math.cos(a) * rad, py = Math.sin(a) * rad;
+        if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = OUT;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
   } else {
     /* star：先畫 radial 光暈，再畫五角星 */
     const pu = 1 + Math.sin(tt * 3) * 0.1;
@@ -1739,5 +1786,142 @@ function drawVignette(ctx, alpha) {
   ctx.save();
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, cw, ch);
+  ctx.restore();
+}
+
+/* ----------------------------------------
+   藤蔓（可攀爬）：與 climb 幀內建藤蔓同風格的綠色藤條＋葉片
+   ---------------------------------------- */
+function drawVine(ctx, v, t) {
+  const TAU2 = Math.PI * 2;
+  const x = v.x, top = v.y1 - 14, bot = v.y2 + 14;
+  const sway = Math.sin(t * 1.1 + x * 0.01) * 5;
+  ctx.save();
+  ctx.lineCap = 'round';
+  /* 主藤（微彎） */
+  ctx.strokeStyle = '#2f8f3e';
+  ctx.lineWidth = 13;
+  ctx.beginPath();
+  ctx.moveTo(x, top);
+  ctx.quadraticCurveTo(x + sway, (top + bot) / 2, x + sway * 0.4, bot);
+  ctx.stroke();
+  ctx.strokeStyle = '#4cc25c';
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.moveTo(x, top);
+  ctx.quadraticCurveTo(x + sway, (top + bot) / 2, x + sway * 0.4, bot);
+  ctx.stroke();
+  /* 節點葉片 */
+  const n = Math.max(2, Math.round((bot - top) / 64));
+  for (let i = 0; i <= n; i++) {
+    const k = i / n;
+    const ly = top + (bot - top) * k;
+    const lx = x + sway * (1 - Math.abs(0.5 - k) * 2) * (1 - k * 0.6);
+    for (const side of [-1, 1]) {
+      const fl = Math.sin(t * 2 + i * 1.7 + (side > 0 ? 0 : 2.1)) * 0.16;
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(side * (1.15 + fl));
+      ctx.fillStyle = i % 2 ? '#57c95f' : '#3fae4e';
+      ctx.beginPath();
+      ctx.ellipse(13, 0, 13, 5.6, 0, 0, TAU2);
+      ctx.fill();
+      ctx.strokeStyle = '#1f7f45';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  /* 頂端嫩芽 */
+  ctx.fillStyle = '#8ed081';
+  ctx.beginPath();
+  ctx.ellipse(x, top - 6, 7, 9, 0, 0, TAU2);
+  ctx.fill();
+  ctx.strokeStyle = '#1f7f45';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* ----------------------------------------
+   問號磚：用過變暗、被撞時向上彈跳
+   ---------------------------------------- */
+function drawQBlock(ctx, qb, t) {
+  const x = qb.x, y = qb.y, w = qb.w, h = qb.h;
+  const bump = qb.t > 0 ? Math.sin((1 - qb.t / 0.32) * Math.PI) * 10 : 0;
+  ctx.save();
+  ctx.translate(x, y - bump);
+  ctx.fillStyle = qb.used ? '#b0883a' : '#f5b73f';
+  rr(ctx, 0, 0, w, h, 9);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(90,55,15,0.95)';
+  ctx.lineWidth = 4;
+  rr(ctx, 0, 0, w, h, 9);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  rr(ctx, 5, 5, w - 10, 12, 6);
+  ctx.fill();
+  /* 四角鉚釘 */
+  ctx.fillStyle = 'rgba(90,55,15,0.8)';
+  for (const [px, py] of [[9, 9], [w - 9, 9], [9, h - 9], [w - 9, h - 9]]) {
+    ctx.beginPath(); ctx.arc(px, py, 3.4, 0, Math.PI * 2); ctx.fill();
+  }
+  if (!qb.used) {
+    const pu = 1 + Math.sin(t * 3.4) * 0.06;
+    ctx.save();
+    ctx.translate(w / 2, h / 2 + 2);
+    ctx.scale(pu, pu);
+    ctx.fillStyle = '#fff8ea';
+    ctx.font = 'bold 34px "PingFang TC","Microsoft JhengHei",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('?', 0, 0);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+/* ----------------------------------------
+   星星王座：石座＋星星凹槽；done 後星星發光歸位
+   ---------------------------------------- */
+function drawPedestal(ctx, pd, t) {
+  const x = pd.x, y = pd.y;
+  ctx.save();
+  ctx.translate(x, y);
+  /* 石座 */
+  ctx.fillStyle = '#9aa3b8';
+  rr(ctx, -30, -46, 60, 46, 8);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(45,32,60,0.85)';
+  ctx.lineWidth = 4;
+  rr(ctx, -30, -46, 60, 46, 8);
+  ctx.stroke();
+  ctx.fillStyle = '#b8c1d4';
+  rr(ctx, -38, -58, 76, 16, 7);
+  ctx.fill();
+  ctx.stroke();
+  /* 凹槽裡的星星（歸位後旋轉發光） */
+  const glow = ctx.createRadialGradient(0, -78, 2, 0, -78, pd.done ? 46 : 26);
+  glow.addColorStop(0, pd.done ? 'rgba(255,224,102,0.75)' : 'rgba(255,224,102,0.22)');
+  glow.addColorStop(1, 'rgba(255,224,102,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(-50, -128, 100, 100);
+  ctx.save();
+  ctx.translate(0, -78 + Math.sin(t * 2.2) * 3);
+  ctx.rotate(pd.done ? t * 0.8 : 0.12);
+  ctx.fillStyle = pd.done ? '#ffd93d' : 'rgba(255,217,61,0.35)';
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rad = i % 2 ? 9 : 19;
+    const px = Math.cos(a) * rad, py = Math.sin(a) * rad;
+    if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(45,32,60,0.85)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
   ctx.restore();
 }

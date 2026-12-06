@@ -1,0 +1,158 @@
+'use strict';
+/* 真實 Chromium 驗收：直接開啟 file://，不使用 stub，也不啟動額外伺服器。 */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('@playwright/test');
+
+(async () => {
+  const root = path.join(__dirname, '..');
+  const artifacts = path.join(__dirname, 'artifacts');
+  fs.mkdirSync(artifacts, { recursive: true });
+  /* file:// 圖片會 taint canvas；僅測試瀏覽器允許讀像素，以自動檢查白邊。 */
+  const browser = await chromium.launch({ headless: true, args: ['--allow-file-access-from-files'] });
+  const context = await browser.newContext({ viewport: { width: 1100, height: 700 }, deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(`pageerror: ${error.message}`));
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(`console: ${msg.text()}`); });
+
+  try {
+    await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
+    await page.waitForFunction(() => typeof Game !== 'undefined' && Game.state === 'title');
+    await page.waitForFunction(() => MonkeyArt.ready && MONKEY_FRAME_META.every(m => !!MonkeyArt.get(m.key)), { timeout: 15000 });
+    const assets = await page.evaluate(() => ({
+      frames: MONKEY_FRAME_META.length,
+      loaded: MonkeyArt.loaded,
+      size: [document.querySelector('canvas').width, document.querySelector('canvas').height],
+      broken: MONKEY_FRAME_META.filter(m => !MonkeyArt.get(m.key)).map(m => m.key)
+    }));
+    assert.equal(assets.frames, 30); assert.equal(assets.loaded, 30); assert.deepEqual(assets.broken, []);
+    const matte = await page.evaluate(() => {
+      let exteriorWhite = 0;
+      for (const meta of MONKEY_FRAME_META) {
+        const img = MonkeyArt.get(meta.key), cv = document.createElement('canvas');
+        cv.width = meta.w; cv.height = meta.h;
+        const cx = cv.getContext('2d', { willReadFrequently: true });
+        cx.drawImage(img, 0, 0);
+        const px = cx.getImageData(0, 0, cv.width, cv.height).data;
+        const at = (x, y, c) => px[(y * cv.width + x) * 4 + c];
+        for (let y = 1; y < cv.height - 1; y++) for (let x = 1; x < cv.width - 1; x++) {
+          const a = at(x, y, 3);
+          if (a === 0 || a >= 250) continue;
+          const r = at(x, y, 0), g = at(x, y, 1), b = at(x, y, 2);
+          if (Math.min(r, g, b) <= 225 || Math.max(r, g, b) - Math.min(r, g, b) >= 28) continue;
+          if (at(x - 1, y, 3) === 0 || at(x + 1, y, 3) === 0 || at(x, y - 1, 3) === 0 || at(x, y + 1, 3) === 0) exteriorWhite++;
+        }
+      }
+      return { exteriorWhite };
+    });
+    assert.equal(matte.exteriorWhite, 0, 'sprite exterior must not retain semi-transparent white halo');
+    await page.screenshot({ path: path.join(artifacts, 'title.png') });
+
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => Game.state === 'play', { timeout: 5000 });
+    await page.evaluate(() => { Game.seed = 424242; Game.beginStage(0); Game.enemies = []; });
+    const x0 = await page.evaluate(() => Game.player.x);
+    await page.keyboard.down('ArrowRight'); await page.waitForTimeout(450);
+    await page.keyboard.down('Space'); await page.waitForTimeout(180);
+    await page.keyboard.up('Space'); await page.keyboard.up('ArrowRight');
+    const movement = await page.evaluate(() => ({ x: Game.player.x, air: !Game.player.ground || Game.player.airT > 0 }));
+    assert.ok(movement.x > x0 + 25, `keyboard movement ${x0} -> ${movement.x}`);
+    assert.ok(movement.air, 'Space should jump');
+
+    await page.keyboard.press('KeyP'); await page.waitForFunction(() => Game.state === 'pause');
+    await page.keyboard.press('KeyP'); await page.waitForFunction(() => Game.state === 'play');
+
+    const camera = await page.evaluate(() => {
+      const p = Game.player;
+      p.vx = 0; p.face = 1;
+      const a = getCameraTarget(p, Game.lvl, false, Game.cam.floorY, 0).x;
+      p.face = -1;
+      const b = getCameraTarget(p, Game.lvl, false, Game.cam.floorY, 0).x;
+      return { a, b };
+    });
+    assert.equal(camera.a, camera.b, 'facing must not jump horizontal camera target');
+
+    /* 高台實景：前方真的是無底缺口，地面與跳躍提示都必須進入畫面。 */
+    await page.evaluate(() => {
+      Game.beginStage(0); Game.enemies = []; Game.items = []; Game.lvl.hints = [];
+      Game.lvl.checkpoints = []; Game.lvl.vines = []; Game.lvl.qblocks = []; Game.lvl.props = [];
+      Game.lvl.plats = [
+        { x: 0, y: 460, w: 300, h: 140, ground: true, seed: 1, biome: 'jungle' },
+        { x: 300, y: 190, w: 340, h: 410, seed: 2, biome: 'jungle' },
+        { x: 790, y: 280, w: 180, h: 20, oneWay: true, seed: 3, biome: 'jungle' },
+        { x: 970, y: 460, w: 1030, h: 140, ground: true, seed: 4, biome: 'jungle' }
+      ];
+      const p = Game.player;
+      Object.assign(p, { x: 530, y: 126, vx: 0, vy: 0, face: 1, ground: true, standPlat: Game.lvl.plats[1] });
+      Game.cam.x = 0; Game.cam.y = 0; Game.cam.floorY = 190; Game.cam.lookAhead = 0;
+      Game.respawn = { x: 400, y: 190 };
+    });
+    await page.waitForTimeout(1600);
+    const high = await page.evaluate(() => ({
+      groundScreen: (Game.lvl.groundY || GROUND_Y) - Game.cam.y,
+      playerScreen: Game.player.y + Game.player.h - Game.cam.y,
+      elevated: Game.camElevated,
+      danger: !!Game.edgeAlert?.danger,
+      targetY: getCameraTarget(Game.player, Game.lvl, false, Game.cam.floorY, Game.cam.lookAhead).y
+    }));
+    assert.equal(high.elevated, true); assert.equal(high.danger, true);
+    assert.ok(high.groundScreen >= 420 && high.groundScreen <= 500, JSON.stringify(high));
+    assert.ok(high.playerScreen > 80 && high.playerScreen < 320, JSON.stringify(high));
+    await page.screenshot({ path: path.join(artifacts, 'high-platform.png') });
+
+    await page.keyboard.down('ArrowDown'); await page.waitForTimeout(700);
+    const lookDownY = await page.evaluate(() => Game.cam.y);
+    assert.ok(lookDownY > high.targetY + 20, 'Down should reveal lower area');
+    await page.keyboard.up('ArrowDown');
+
+    await page.evaluate(() => {
+      Game.beginStage(3); Game.run.hearts = 99;
+      while (Game.boss.alive) { Game.boss.invT = 0; damageBoss(Game, Game.boss); }
+    });
+    await page.waitForFunction(() => Game.state === 'win', { timeout: 7000 });
+    await page.screenshot({ path: path.join(artifacts, 'win.png') });
+    assert.deepEqual(errors, [], errors.join('\n'));
+
+    /* 觸控按鈕使用獨立 coarse-pointer context，驗證 pointer capture 流程。 */
+    const touchContext = await browser.newContext({ viewport: { width: 960, height: 540 }, hasTouch: true, isMobile: true });
+    const touchPage = await touchContext.newPage();
+    touchPage.on('pageerror', error => errors.push(`touch pageerror: ${error.message}`));
+    await touchPage.goto(pathToFileURL(path.join(root, 'index.html')).href);
+    await touchPage.waitForFunction(() => typeof Game !== 'undefined' && MonkeyArt.ready);
+    const visible = await touchPage.locator('.tbtn[data-k="right"]').isVisible();
+    assert.equal(visible, true, 'touch controls should be visible');
+    await touchPage.locator('.tbtn[data-k="jump"]').dispatchEvent('pointerdown', { pointerId: 5 });
+    await touchPage.locator('.tbtn[data-k="jump"]').dispatchEvent('pointerup', { pointerId: 5 });
+    await touchPage.waitForFunction(() => Game.state === 'play', { timeout: 5000 });
+    await touchPage.locator('.tbtn[data-k="right"]').dispatchEvent('pointerdown', { pointerId: 7 });
+    assert.equal(await touchPage.evaluate(() => Input.right), true);
+    await touchPage.locator('.tbtn[data-k="right"]').dispatchEvent('pointerup', { pointerId: 7 });
+    assert.equal(await touchPage.evaluate(() => Input.right), false);
+    await touchPage.locator('.tbtn[data-k="pause"]').dispatchEvent('pointerdown', { pointerId: 8 });
+    await touchPage.locator('.tbtn[data-k="pause"]').dispatchEvent('pointerup', { pointerId: 8 });
+    await touchPage.waitForFunction(() => Game.state === 'pause');
+    await touchPage.locator('.tbtn[data-k="pause"]').dispatchEvent('pointerdown', { pointerId: 9 });
+    await touchPage.locator('.tbtn[data-k="pause"]').dispatchEvent('pointerup', { pointerId: 9 });
+    await touchPage.waitForFunction(() => Game.state === 'play');
+    await touchContext.close();
+    assert.deepEqual(errors, [], errors.join('\n'));
+
+    /* 手動視覺場景也納入自動冒煙，避免展示頁與主程式腳本順序漂移。 */
+    for (const scenario of ['title', 'climb', 'carry', 'qblock', 'run', 'sleep', 'pause', 'win']) {
+      await page.goto(pathToFileURL(path.join(root, 'test/visual.html')).href + `?scenario=${scenario}`);
+      await page.waitForFunction(() => typeof Game !== 'undefined' && MonkeyArt.ready);
+      const expected = scenario === 'win' ? 'win' : scenario === 'title' ? 'title' : scenario === 'pause' ? 'pause' : 'play';
+      await page.waitForFunction(s => Game.state === s, expected, { timeout: 7000 });
+    }
+    assert.deepEqual(errors, [], errors.join('\n'));
+
+    console.log(`✓ Chromium ${browser.version()}：30 幀載入、外輪廓白邊=${matte.exteriorWhite}、鍵盤、觸控暫停、跳躍、魔王勝利`);
+    console.log(`✓ 高台構圖：玩家 y=${high.playerScreen.toFixed(1)}、地面 y=${high.groundScreen.toFixed(1)}、缺口警示=${high.danger}`);
+    console.log(`✓ 截圖：${artifacts}`);
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exit(1); });

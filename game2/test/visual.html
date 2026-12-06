@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<base href="../">
+<title>game2 visual test</title>
+<style>
+  body { margin: 0; background: #000; }
+  canvas#game { width: 960px; height: 540px; display: block; }
+</style>
+</head>
+<body>
+<canvas id="game" width="960" height="540"></canvas>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/navigation.js"></script>
+<script src="js/monkey_frames.js"></script>
+<script src="js/monkey.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/level.js"></script>
+<script src="js/game.js"></script>
+<script>
+/* 視覺驗證場景：?scenario=title|climb|carry|qblock|run|sleep|win|pause */
+(function () {
+  const q = new URLSearchParams(location.search);
+  const sc = q.get('scenario') || 'title';
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  /* 定格：hitstop 讓 updPlay 暫停但 draw 照跑；相機先對準 */
+  function freeze(px, py) {
+    const p = Game.player;
+    Game.cam.x = Math.max(0, Math.min(px - W / 2, Game.lvl.len - W));
+    Game.cam.y = Math.max(-230, Math.min(py - 380, 24));
+    Game.hitstop = 9999;
+  }
+  async function setup() {
+    while (!MonkeyArt.ready) await wait(50);
+    if (sc === 'title') return;
+    Game.startRun();
+    Game.run.hearts = Game.run.maxHearts;
+    const p = Game.player;
+    if (sc === 'climb') {
+      Game.beginStage(0);
+      const v = Game.lvl.vines[0];
+      p.x = v.x - p.w / 2; p.y = (v.y1 + v.y2) / 2; p.onVine = v; p.vy = 0; p.vineCd = 0; p.inv = 0;
+      freeze(v.x, p.y);
+    } else if (sc === 'carry') {
+      Game.beginStage(0);
+      const pd = Game.lvl.props.find(x => x.kind === 'pedestal');
+      Game.run.carryStar = true;
+      p.x = pd.x - 130; p.y = pd.y - 64; p.vx = 120; p.face = 1; p.inv = 0;
+      freeze(pd.x - 60, pd.y);
+    } else if (sc === 'qblock') {
+      Game.beginStage(0);
+      const qb = Game.lvl.qblocks[0];
+      p.x = qb.x + qb.w / 2 - p.w / 2; p.y = qb.y + qb.h + 6; p.vy = -360; p.inv = 0;
+      freeze(qb.x, qb.y);
+    } else if (sc === 'run') {
+      Game.beginStage(0);
+      p.x = 300; p.y = GROUND_Y - 64; p.vx = 280; Input.right = true; p.inv = 0; p.runT = 0.2;
+      freeze(340, GROUND_Y);
+    } else if (sc === 'sleep') {
+      Game.beginStage(0);
+      p.x = 300; p.y = GROUND_Y - 64; p.vx = 0; p.idleT = 12; p.inv = 0;
+      freeze(340, GROUND_Y);
+    } else if (sc === 'win') {
+      Game.beginStage(3);
+      Game.run.hearts = Game.run.maxHearts;
+      /* 直接打倒魔王走向勝利畫面 */
+      setTimeout(() => {
+        const b = Game.boss;
+        if (b) while (b.alive) { b.invT = 0; damageBoss(Game, b); }
+      }, 600);
+    } else if (sc === 'pause') {
+      Game.beginStage(0);
+      freeze(Game.player.x, Game.player.y);
+      Game.state = 'pause';
+    }
+  }
+  setup();
+})();
+</script>
+</body>
+</html>

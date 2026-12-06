@@ -177,6 +177,22 @@ const AudioSys = {
       if (!this.ctx || this.muted) return;
       this._tone({ f: 500, f2: 900, d: 0.14, type: 'square', v: 0.18 });
     },
+    grab() { /* 抓住藤蔓 */
+      if (!this.ctx || this.muted) return;
+      this._noise({ d: 0.09, v: 0.1, hp: 1400 });
+      this._tone({ f: 420, f2: 560, d: 0.08, type: 'triangle', v: 0.12 });
+    },
+    bump() { /* 撞問號磚 */
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 240, f2: 130, d: 0.09, type: 'square', v: 0.18 });
+    },
+    deliver() { /* 星星歸位 */
+      if (!this.ctx || this.muted) return;
+      const seq = [659.25, 783.99, 987.77, 1318.5];
+      for (let i = 0; i < seq.length; i++) {
+        this._tone({ f: seq[i], d: i === seq.length - 1 ? 0.3 : 0.1, type: 'triangle', v: 0.16, delay: i * 0.09 });
+      }
+    },
     bounce() {
       if (!this.ctx || this.muted) return;
       this._tone({ f: 200, f2: 850, d: 0.2, type: 'square', v: 0.2 });

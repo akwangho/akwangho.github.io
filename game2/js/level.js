@@ -24,9 +24,11 @@ function generateLevel(idx, seedBase) {
   const R = (a, b) => a + rng() * (b - a);
   const RI = (a, b) => Math.floor(a + rng() * (b - a + 1));
   const RC = p => rng() < p;
+  const choose = arr => arr[RI(0, arr.length - 1)];
   const lvl = {
     idx, biome: cfg.biome, name: cfg.name, len: cfg.len, boss: !!cfg.boss,
     plats: [], enemies: [], items: [], decos: [], hints: [], checkpoints: [],
+    vines: [], qblocks: [], props: [],
     goal: { x: cfg.len - 140, y: GROUND_Y },
     spawn: { x: 90, y: GROUND_Y - 100 },
     theme: THEMES[cfg.biome] || THEMES.jungle
@@ -37,6 +39,13 @@ function generateLevel(idx, seedBase) {
   const star = (x, y) => lvl.items.push(makeItem('star', x, y));
   const enemy = (t, x, y) => lvl.enemies.push(makeEnemy(t, x, y));
   const deco = (kind, x, y, s) => lvl.decos.push({ kind, x, y, s });
+  const qblock = (x, y) => {
+    const r = rng();
+    const content = r < 0.7 ? 'banana' : r < 0.95 ? 'heart' : 'star';
+    const qb = { x: x - 26, y, w: 52, h: 52, used: false, t: 0, content };
+    lvl.qblocks.push(qb);
+    plats.push({ x: qb.x, y: qb.y, w: qb.w, h: qb.h, oneWay: true, seed: n++, qb });
+  };
   let n = 1;
   const ground = (x, w) => { if (w > 30) plats.push({ x, y: GROUND_Y, w, h: 140, ground: true, seed: n++ }); };
   if (cfg.boss) { /* ---- 香蕉大王競技場 ---- */
@@ -79,7 +88,7 @@ function generateLevel(idx, seedBase) {
     plats.push({ x: cx, y, w: tw, h: 600 - y, seed: n++ });
     for (let i = 0; i < 3; i++) banana(cx + tw / 2 - 44 + i * 44, y - 46);
     if (RC(0.45)) star(cx + tw / 2, y - 88);
-    if (RC(0.5)) enemy(pick(set), cx + tw / 2 - 20, y - 60);
+    if (RC(0.5)) enemy(choose(set), cx + tw / 2 - 20, y - 60);
     cx += tw + R(70, 110);
     const gw = R(250, 340);
     ground(cx, gw);
@@ -122,6 +131,7 @@ function generateLevel(idx, seedBase) {
       plats.push({ x: fx, y: fy, w: pw, h: 20, oneWay: true, seed: n++ });
       for (let j = 0; j < 3; j++) banana(fx + pw / 2 - 40 + j * 40, fy - 42);
       if (RC(0.4)) star(fx + pw / 2, fy - 78);
+      if (i === 0 && RC(0.55)) qblock(fx + pw / 2, fy - 112);
       fx += pw + R(135, 185);
       fy = clamp(fy - RI(0, 38), 260, 380);
     }
@@ -134,7 +144,7 @@ function generateLevel(idx, seedBase) {
     ground(x, w);
     const c = RI(1, 2);
     for (let i = 0; i < c; i++) {
-      const t = pick(set);
+      const t = choose(set);
       const ex = x + w * (0.3 + 0.4 * i) - 20;
       if (t === 'bee' || t === 'cloud') airEnemy(t, ex);
       else enemy(t, ex, GROUND_Y - 60);
@@ -148,29 +158,62 @@ function generateLevel(idx, seedBase) {
     const w = R(250, 380);
     ground(x, w);
     if (RC(0.5)) for (let i = 0; i < 3; i++) banana(x + w / 2 - 40 + i * 40, GROUND_Y - 40);
-    if (w > 300 && RC(0.55)) enemy(pick(set), x + w * R(0.4, 0.7) - 20, GROUND_Y - 60);
+    if (w > 300 && RC(0.55)) enemy(choose(set), x + w * R(0.4, 0.7) - 20, GROUND_Y - 60);
+    if (RC(0.45)) qblock(x + w * R(0.3, 0.7), GROUND_Y - 150);
     if (RC(0.5)) deco(cfg.biome === 'cave' ? 'mushroom' : cfg.biome === 'sky' ? 'rainbow' : 'bush', x + w * R(0.2, 0.8), GROUND_Y, R(0.8, 1.2));
+    return w;
+  };
+  const vineSeg = () => { /* 爬藤蔓上高台拿星星（官方「爬藤」動作） */
+    const w = R(430, 560);
+    ground(x, w);
+    const vx = x + w * R(0.4, 0.62);
+    const topY = GROUND_Y - R(215, 255);
+    plats.push({ x: vx - 185, y: topY, w: 140, h: 18, oneWay: true, seed: n++ });
+    lvl.vines.push({ x: vx, y1: topY - 26, y2: GROUND_Y - 6 });
+    banana(vx, topY + 66);
+    banana(vx, topY + 138);
+    star(vx - 115, topY - 44);
+    if (RC(0.55)) enemy(choose(set), x + w * R(0.72, 0.9) - 20, GROUND_Y - 60);
+    if (RC(0.6)) deco(cfg.biome === 'sky' ? 'rainbow' : cfg.biome === 'cave' ? 'crystal' : 'flower', x + w * 0.12, GROUND_Y, R(0.8, 1.15));
     return w;
   };
   while (x < cfg.len - 620) {
     const r = rng();
     let w;
-    if (r < 0.16) w = gapSeg();
-    else if (r < 0.36) w = stepSeg();
-    else if (r < 0.54) w = floatSeg();
-    else if (r < 0.68) w = padSeg();
-    else if (r < 0.84) w = campSeg();
+    if (r < 0.15) w = gapSeg();
+    else if (r < 0.34) w = stepSeg();
+    else if (r < 0.50) w = floatSeg();
+    else if (r < 0.63) w = padSeg();
+    else if (r < 0.77) w = campSeg();
+    else if (r < 0.90) w = vineSeg();
     else w = flatSeg();
     x += w;
   }
   ground(x, cfg.len - x); /* 終點安全區 */
+  /* 保底：每關至少 1 條藤蔓與 1 個問號磚（新玩法每輪都會登場） */
+  if (lvl.vines.length === 0) {
+    const g2 = lvl.plats.filter(p => p.ground && p.w >= 340).sort((a, b) => b.w - a.w)[0];
+    if (g2) {
+      const vx = clamp(g2.x + g2.w * 0.55, g2.x + 150, g2.x + g2.w - 60);
+      const topY = GROUND_Y - 225;
+      plats.push({ x: vx - 185, y: topY, w: 140, h: 18, oneWay: true, seed: n++ });
+      lvl.vines.push({ x: vx, y1: topY - 26, y2: GROUND_Y - 6 });
+      banana(vx, topY + 66);
+      banana(vx, topY + 138);
+      star(vx - 115, topY - 44);
+    }
+  }
+  if (lvl.qblocks.length === 0) {
+    const g3 = lvl.plats.find(p => p.ground && p.w >= 240 && p.x > 500);
+    if (g3) qblock(g3.x + g3.w * 0.5, GROUND_Y - 150);
+  }
   /* 補足敵人數量（依難度） */
   const target = Math.min(16, Math.round(cfg.len / 520 * cfg.density));
   let tries = 0;
   while (lvl.enemies.length < target && tries++ < 200) {
     const gx = R(650, cfg.len - 450);
     if (!groundAt(lvl, gx)) continue;
-    const t = pick(set);
+    const t = choose(set);
     if (t === 'bee' || t === 'cloud') airEnemy(t, gx);
     else enemy(t, gx - 20, GROUND_Y - 60);
   }
@@ -185,47 +228,52 @@ function generateLevel(idx, seedBase) {
     for (let i = 0; i < c; i++) { banana(gx + i * 40, GROUND_Y - 42); bc++; }
   }
   /* 星星至少 2 顆 */
-  const stars = lvl.items.filter(i => i.type === 'star');
+  let starCount = lvl.items.filter(i => i.type === 'star').length;
   for (const sx of [cfg.len * 0.33, cfg.len * 0.68]) {
-    if (stars.length >= 2) break;
-    star(sx, GROUND_Y - 136);
+    if (starCount >= 2) break;
+    const ss = nearestSurfaceX(lvl.plats, sx, 30) || { x: lvl.spawn.x, y: GROUND_Y };
+    star(ss.x, ss.y - 136); starCount++;
+  }
+  /* 幸運大星星（抱起來）＋星星王座（搬過去換獎勵）——用「抱星」動作 */
+  {
+    const cand = lvl.plats.filter(p => !p.ground && p.y < GROUND_Y - 140 && p.w >= 120);
+    cand.sort((a, b) => a.y - b.y);
+    const perX = cfg.len * 0.87;
+    const pedestalSpot = nearestSurfaceX(lvl.plats.filter(p => p.ground), perX, 52)
+      || nearestSurfaceX(lvl.plats, perX, 52);
+    if (pedestalSpot) lvl.props.push({ kind: 'pedestal', x: pedestalSpot.x, y: pedestalSpot.y, done: false });
+    if (cand.length) {
+      const hp = cand[(rng() * Math.min(3, cand.length)) | 0];
+      lvl.items.push(makeItem('bigstar', clamp(hp.x + hp.w / 2, hp.x + 20, hp.x + hp.w - 20), hp.y - 46));
+    } else {
+      const starSpot = nearestSurfaceX(lvl.plats, cfg.len * 0.45, 28)
+        || { x: lvl.spawn.x, y: GROUND_Y };
+      lvl.items.push(makeItem('bigstar', starSpot.x, starSpot.y - 46));
+    }
+  }
+  /* 水管裝飾（官方形象表的水管） */
+  if (cfg.biome === 'jungle' || cfg.biome === 'cave') {
+    deco('pipe', cfg.len * 0.18, GROUND_Y, 1);
+    if (RC(0.7)) deco('pipe', cfg.len * 0.62, GROUND_Y, 0.9);
   }
   /* 補血與檢查點（檢查點放在實際可站立的表面上） */
-  heart(cfg.len * 0.25, GROUND_Y - 130);
-  if (RC(0.75)) heart(cfg.len * 0.55, GROUND_Y - 130);
+  const heartAt = (desiredX) => {
+    const hs = nearestSurfaceX(lvl.plats.filter(p => p.ground), desiredX, 32)
+      || nearestSurfaceX(lvl.plats, desiredX, 32);
+    if (hs) heart(hs.x, hs.y - 130);
+  };
+  heartAt(cfg.len * 0.25);
+  if (RC(0.75)) heartAt(cfg.len * 0.55);
   const cpx = cfg.len * 0.5;
-  let cpPlaced = false;
-  for (let gx = cpx; gx <= cpx + 320 && !cpPlaced; gx += 10) {
-    for (const p of lvl.plats) {
-      if (gx < p.x + 45 || gx > p.x + p.w - 45) continue;
-      if (p.y > GROUND_Y + 1) continue;
-      lvl.checkpoints.push({ x: gx, y: p.y, on: false });
-      cpPlaced = true;
-      break;
-    }
-  }
-  if (!cpPlaced) lvl.checkpoints.push({ x: cpx, y: GROUND_Y, on: false });
-  /* 終點旗：放在終點附近實際可站立的表面（避免被階梯柱體埋住） */
-  let goalPlaced = false;
-  for (let gx = cfg.len - 140; gx <= cfg.len - 40 && !goalPlaced; gx += 10) {
-    for (const p of lvl.plats) {
-      if (gx < p.x + 45 || gx > p.x + p.w - 45) continue;
-      if (p.y > GROUND_Y + 1) continue;
-      lvl.goal = { x: gx, y: p.y };
-      goalPlaced = true;
-      break;
-    }
-  }
-  for (let gx = cfg.len - 150; gx >= cfg.len - 640 && !goalPlaced; gx -= 10) {
-    for (const p of lvl.plats) {
-      if (gx < p.x + 45 || gx > p.x + p.w - 45) continue;
-      if (p.y > GROUND_Y + 1) continue;
-      lvl.goal = { x: gx, y: p.y };
-      goalPlaced = true;
-      break;
-    }
-  }
-  if (!goalPlaced) lvl.goal = { x: cfg.len - 140, y: GROUND_Y };
+  const cpSpot = nearestSurfaceX(lvl.plats.filter(p => p.ground), cpx, 46)
+    || nearestSurfaceX(lvl.plats, cpx, 46)
+    || { x: lvl.spawn.x, y: GROUND_Y };
+  lvl.checkpoints.push({ x: cpSpot.x, y: cpSpot.y, on: false });
+  /* 終點旗：從終點安全區選實際可站立處，绝不落在缺口或高台柱體內。 */
+  const goalSpot = nearestSurfaceX(lvl.plats.filter(p => p.ground), cfg.len - 140, 48)
+    || nearestSurfaceX(lvl.plats, cfg.len - 140, 48)
+    || { x: lvl.spawn.x, y: GROUND_Y };
+  lvl.goal = { x: goalSpot.x, y: goalSpot.y };
   if (idx === 0) {
     lvl.hints = [
       { x: 150, y: 320, txt: '← → 移動' },
@@ -233,6 +281,14 @@ function generateLevel(idx, seedBase) {
       { x: 820, y: 300, txt: '跳到敵人頭上！' },
       { x: 1300, y: 300, txt: '收集香蕉與星星' }
     ];
+    if (lvl.vines[0]) {
+      const v = lvl.vines[0];
+      lvl.hints.push({ x: v.x - 110, y: v.y1 - 42, txt: '空中靠近藤蔓，按住空白鍵攀爬' });
+    }
+    if (lvl.qblocks[0]) {
+      const q = lvl.qblocks[0];
+      lvl.hints.push({ x: q.x - 56, y: q.y - 32, txt: '從下面撞問號磚！' });
+    }
   }
   return lvl;
 }

@@ -6,7 +6,7 @@ const PHYS = {
   maxSpeed: 280, boostSpeed: 330,
   jumpV: 810, springJumpV: 935,
   stompBounce: 560, stompBounceHold: 720,
-  coyote: 0.1, buffer: 0.13
+  coyote: 0.1, buffer: 0.13, jumpCut: 430
 };
 const ENEMY_COLOR = {
   snail: '#ff9f43', bee: '#ffd32a', frog: '#2ed573', spiky: '#747d8c',
@@ -44,6 +44,39 @@ function groundAhead(e, plats) {
   }
   return false;
 }
+/* ---- 藤蔓：找玩家中心附近的可爬藤蔓 ---- */
+function findVine(G, cx, cy) {
+  for (const v of G.lvl.vines || []) {
+    if (Math.abs(cx - v.x) < 30 && cy > v.y1 - 10 && cy < v.y2 + 30) return v;
+  }
+  return null;
+}
+/* ---- 問號磚：上升撞擊觸發（oneWay 平台不擋上升，這裡手動偵測） ---- */
+function bumpQBlocks(p, G) {
+  if (p.vy >= 0 || !G.lvl.qblocks) return;
+  const head = { x: p.x + 4, y: p.y - 8, w: p.w - 8, h: 14 };
+  for (const qb of G.lvl.qblocks) {
+    if (qb.used || !overlap(head, { x: qb.x, y: qb.y, w: qb.w, h: qb.h })) continue;
+    qb.used = true; qb.t = 0.32;
+    A.sfx.bump();
+    G.shake(2, 0.08);
+    const cx = qb.x + qb.w / 2;
+    if (qb.content === 'heart') {
+      G.items.push(makeItem('heart', cx, qb.y - 30));
+      G.float(cx, qb.y - 46, '愛心！', '#ff7eb0');
+      G.burst(cx, qb.y - 24, 8, '#ff7eb0', 'spark');
+    } else if (qb.content === 'star') {
+      G.items.push(makeItem('star', cx, qb.y - 34));
+      G.float(cx, qb.y - 46, '星星！', '#ffd23f');
+      G.burst(cx, qb.y - 24, 10, '#ffd23f', 'pop');
+    } else {
+      G.run.bananas += 3;
+      G.float(cx, qb.y - 46, '+3', '#ffd23f');
+      G.burst(cx, qb.y - 24, 8, '#ffd23f', 'spark');
+      A.sfx.coin(3);
+    }
+  }
+}
 /* ---- 玩家 ---- */
 function makePlayer(x, y, run) {
   const u = run.upg;
@@ -55,7 +88,8 @@ function makePlayer(x, y, run) {
     maxSpeed: u.includes('boots') ? PHYS.boostSpeed : PHYS.maxSpeed,
     feather: u.includes('feather'), inv: 0,
     squash: 0, stretch: 0, runT: 0, airT: 0,
-    dashT: 0, dashCd: 0, dashGhostT: 0, fireCd: 0, trailT: 0
+    dashT: 0, dashCd: 0, dashGhostT: 0, fireCd: 0, trailT: 0,
+    onVine: null, vineCd: 0, idleT: 0
   };
 }
 function doJump(p, G) {
@@ -65,9 +99,37 @@ function doJump(p, G) {
 }
 function updatePlayer(p, dt, G) {
   const run = G.run, u = run.upg;
-  p.inv -= dt; p.dashCd -= dt; p.fireCd -= dt;
+  p.inv -= dt; p.dashCd -= dt; p.fireCd -= dt; p.vineCd -= dt;
   p.squash = Math.max(0, p.squash - dt * 2.2);
   p.stretch = Math.max(0, p.stretch - dt * 2.2);
+  /* ---- 藤蔓攀爬（官方「爬藤」姿態） ---- */
+  if (p.onVine) {
+    const v = p.onVine;
+    const wantV = (Input.jump ? -170 : 0) + (Input.down ? 210 : 0);
+    p.vy = wantV;
+    p.vx = 0;
+    p.x += (v.x - p.w / 2 - p.x) * Math.min(1, dt * 12);
+    p.y += p.vy * dt;
+    /* 頂端／底端離開 */
+    if (p.y + p.h / 2 < v.y1) { p.onVine = null; p.vineCd = 0.22; p.vy = -260; }
+    else if (p.y + p.h > v.y2 + 46) { p.onVine = null; p.vineCd = 0.22; }
+    if (p.onVine && Input.jp) { /* 跳離藤蔓 */
+      p.onVine = null; p.vineCd = 0.25;
+      p.vy = -p.jumpV * 0.88; p.vx = p.face * 230; p.ground = false; p.jumps = 1;
+      A.sfx.jump();
+      G.burst(p.x + p.w / 2, p.y + p.h / 2, 5, '#aef3a0', 'dust');
+    }
+    if (p.onVine && chance(dt * 6)) {
+      G.parts.push({ kind: 'leaf', x: v.x + rand(-10, 10), y: p.y + rand(-20, 30), vx: rand(-14, 14), vy: rand(20, 60), life: 1.2, maxLife: 1.2, size: rand(4, 7), color: '#8ed081', rot: rand(0, TAU), vr: rand(-3, 3) });
+    }
+    if (p.onVine) { p.airT = 0; return; } /* 攀爬中不跑一般物理 */
+  } else if (p.vineCd <= 0 && !p.dashT) {
+    const v = findVine(G, p.x + p.w / 2, p.y + p.h / 2);
+    if (v && (Input.jump || Input.down) && !p.ground) {
+      p.onVine = v; p.vy = 0; p.vx = 0; p.jumps = 0;
+      A.sfx.grab();
+    }
+  }
   /* 衝刺中：鎖定方向、無敵、殘影 */
   if (p.dashT > 0) {
     p.dashT -= dt; p.vy = 0; p.vx = p.face * 640;
@@ -105,7 +167,7 @@ function updatePlayer(p, dt, G) {
       }
     }
   }
-  if (Input.jr && p.vy < -260) p.vy = -260; /* 可變跳躍高度 */
+  if (Input.jr && p.vy < -PHYS.jumpCut) p.vy = -PHYS.jumpCut; /* 可變跳高，短按仍保留最小跳躍 */
   /* 火球 */
   if (u.includes('fire') && Input.fireEdge && p.fireCd <= 0) {
     p.fireCd = 0.38;
@@ -116,6 +178,7 @@ function updatePlayer(p, dt, G) {
   /* 衝刺 */
   if (u.includes('dash') && Input.dashEdge && p.dashCd <= 0 && p.dashT <= 0) {
     p.dashT = 0.18; p.dashCd = 0.9; p.dashGhostT = 0; p.face = (Input.left ? -1 : Input.right ? 1 : p.face);
+    p.vx = p.face * 640; p.vy = 0; /* 按下當幀即生效，不等下一幀 */
     A.sfx.dash();
     G.burst(p.x + p.w / 2, p.y + p.h / 2, 8, '#cfefff', 'dust');
   }
@@ -127,12 +190,16 @@ function updatePlayer(p, dt, G) {
   }
   const prevVy = p.vy;
   const r = moveAndCollide(p, dt, G.lvl.plats);
+  bumpQBlocks(p, G);
   p.ground = r.ground;
+  /* 發呆計時（姿態：坐著 → 睡著） */
+  if (p.ground && Math.abs(p.vx) < 12 && !Input.left && !Input.right && p.dashT <= 0) p.idleT += dt;
+  else p.idleT = 0;
   if (p.ground) { p.airT = 0; } else { p.airT += dt; }
   if (p.ground && prevVy > 500) {
     p.squash = 0.16;
     G.burst(p.x + p.w / 2, p.y + p.h, 8, '#ffffff', 'dust');
-    G.shake(2, 0.08);
+    G.shake(0.8, 0.08);
   }
   /* 彈跳蘑菇：重重落下時彈飛 */
   if (r.ground && r.plat && r.plat.pad && prevVy > 400) {
@@ -177,6 +244,12 @@ function damagePlayer(G, srcX) {
   G.run.hearts--;
   p.inv = 1.6; p.vy = -380;
   p.vx = (p.x + p.w / 2 <= srcX ? -1 : 1) * 300;
+  /* 抱著的大星星會掉在原地（可以再撿起來） */
+  if (G.run.carryStar) {
+    G.run.carryStar = false;
+    G.items.push(makeItem('bigstar', p.x + p.w / 2, p.y - 20));
+    G.float(p.x + p.w / 2, p.y - 30, '星星掉下來了！', '#ffd23f');
+  }
   A.sfx.hurt(); G.hitstop = 0.06; G.shake(9, 0.3); G.flash('#ff5e7a', 0.28);
   G.burst(p.x + p.w / 2, p.y + p.h / 2, 12, '#ff5e7a', 'pop');
   G.float(p.x + p.w / 2, p.y - 10, G.run.hearts > 0 ? '哎呀！' : '', '#ff5e7a');
@@ -381,10 +454,12 @@ function updateProj(pr, dt, G) {
     }
     if (pr.life > 0 && overlap(pr, p) && damagePlayer(G, pr.x)) pr.life = 0;
   } else if (pr.kind === 'rain') {
+    const prevY = pr.y;
     pr.y += pr.vy * dt;
     for (const pl of G.lvl.plats) {
-      if (pr.x > pl.x && pr.x < pl.x + pl.w && pr.y > pl.y && pr.y < pl.y + 12) {
-        pr.life = 0;
+      /* 掃掠前一點到目前點，低幀率時也不會穿過薄平台。 */
+      if (pr.x > pl.x && pr.x < pl.x + pl.w && pr.y >= pl.y && prevY <= pl.y + 12) {
+        pr.y = pl.y; pr.life = 0;
         G.parts.push({ kind: 'spark', x: pr.x, y: pr.y, vx: rand(-40, 40), vy: -60, life: 0.25, maxLife: 0.25, size: 5, color: '#74b9ff', rot: 0, vr: 0 });
         break;
       }
