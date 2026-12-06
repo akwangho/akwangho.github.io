@@ -10,7 +10,8 @@
   const groups = DATA.groups;
   // Works from both the site root and eng/ without hard-coding the page depth.
   const BASE = new URL('../assets/eat-more-vegetables/', location.href).href;
-  const STORAGE_KEY = 'veggie-voice-quest-v1';
+  // The sentence IDs were re-curated; do not attach old scores to new utterances.
+  const STORAGE_KEY = 'veggie-voice-quest-v2';
   const $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -115,6 +116,7 @@
     $('groupEmoji').textContent = group.emoji;
     $('groupName').textContent = group.zh;
     $('sentenceNumber').textContent = row.id;
+    if ($('jumpNumber')) $('jumpNumber').value = row.id;
     $('sentenceEn').innerHTML = highlightedText(row);
     $('sentenceZh').textContent = row.zh;
     $('sentenceZh').hidden = true;
@@ -538,6 +540,17 @@
   });
   $('retryBtn').addEventListener('click', () => { $('result').hidden = true; $('recordZone').hidden = false; resetRecordButton(); setStep(2); startRecording(); });
   $('nextBtn').addEventListener('click', () => setSentence((currentIndex + 1) % 100));
+  $('jumpForm')?.addEventListener('submit', event => {
+    event.preventDefault();
+    const number = Number($('jumpNumber').value);
+    if (!Number.isInteger(number) || number < 1 || number > sentences.length) {
+      toast(`請輸入 1 到 ${sentences.length} 的題號。`);
+      $('jumpNumber').focus();
+      return;
+    }
+    setSentence(number - 1);
+    document.querySelector('.game-shell').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  });
   $('reviewAttempt').addEventListener('click', () => {
     $('attemptPlayback').hidden = !$('attemptPlayback').hidden;
     if (!$('attemptPlayback').hidden) $('attemptPlayback').play().catch(() => {});
