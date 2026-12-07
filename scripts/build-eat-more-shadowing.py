@@ -18,6 +18,8 @@ MANIFEST_PATH = ROOT / "scripts/eat-more-clear-selection.json"
 DATA_PATH = DATA_DIR / "sentences.json"
 WAV_PATH = ROOT / "scripts/.cache/dfgUcVVO-KI-source.wav"
 SRT_PATH = ROOT / "eng/sub/2026-12-04-eat-more-vegetables-shadowing-100.srt"
+VOLUME_GAIN = 1.125
+AUDIO_FILTER = "volume=1.125000:precision=double,alimiter=limit=0.999:level=false:latency=true"
 
 
 def timestamp(seconds: float) -> str:
@@ -36,10 +38,10 @@ def cut_one(row: dict) -> None:
     base = DATA_DIR / "audio" / f"{row['id']:03d}"
     commands = [
         ["ffmpeg", "-v", "error", "-y", "-i", str(WAV_PATH),
-         "-ss", f"{start:.4f}", "-to", f"{end:.4f}", "-vn", "-ac", "1", "-ar", "48000",
+         "-ss", f"{start:.4f}", "-to", f"{end:.4f}", "-af", AUDIO_FILTER, "-vn", "-ac", "1", "-ar", "48000",
          "-c:a", "libopus", "-b:a", "32k", str(base.with_suffix(".webm"))],
         ["ffmpeg", "-v", "error", "-y", "-i", str(WAV_PATH),
-         "-ss", f"{start:.4f}", "-to", f"{end:.4f}", "-vn", "-ac", "1", "-ar", "44100",
+         "-ss", f"{start:.4f}", "-to", f"{end:.4f}", "-af", AUDIO_FILTER, "-vn", "-ac", "1", "-ar", "44100",
          "-c:a", "aac", "-b:a", "64k", str(base.with_suffix(".m4a"))],
     ]
     for command in commands:
@@ -59,6 +61,7 @@ def main() -> None:
         row = {
             "id": item["id"], "group": item["group"], "text": item["text"], "zh": item["zh"],
             "focus": item["focus"], "level": item["level"], "duration": item["duration"],
+            "volumeGain": VOLUME_GAIN, "volumeBoost": round(VOLUME_GAIN - 1.0, 6),
             "audio": {"opus": f"audio/{item['id']:03d}.webm", "m4a": f"audio/{item['id']:03d}.m4a"},
             "source": item["source"], "clip": item["clip"], "sourceIndex": item["sourceIndex"],
             "quality": item["quality"],
@@ -70,6 +73,13 @@ def main() -> None:
         "source": "https://www.youtube.com/watch?v=dfgUcVVO-KI",
         "generated": "2026-12-06",
         "count": 100,
+        "audioVolume": {
+            "gain": VOLUME_GAIN,
+            "boost": round(VOLUME_GAIN - 1.0, 6),
+            "macOSVolumeSteps": 2,
+            "filter": AUDIO_FILTER,
+            "source": "Applied once to source WAV samples before the single Opus/AAC encode; playback must not boost again",
+        },
         "selection": {
             "method": "anchored MMS_FA CTC + independent large-v3 clip transcription",
             "boundary": "word spans with at most 55ms lead / 75ms tail and neighbor guards",
@@ -92,7 +102,7 @@ def main() -> None:
     for row in rows:
         cues.extend([str(row["id"]), f"{timestamp(row['source']['start'])} --> {timestamp(row['source']['end'])}", row["text"], ""])
     SRT_PATH.write_text("\n".join(cues), encoding="utf-8")
-    print(f"Built {len(rows)} curated sentences and 200 clips")
+    print(f"Built {len(rows)} curated sentences and 200 clips with volume gain {VOLUME_GAIN:.3f}")
     print(f"Wrote {DATA_PATH} and {SRT_PATH}")
 
 
