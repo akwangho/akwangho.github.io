@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生字自由練習 · 成語與語詞對照（南一五乙）</title>
+<style>
+:root{
+  --paper:#fbf8f0;
+  --card:#fffdf8;
+  --ink:#232a34;
+  --soft:#5d6675;
+  --line:#e4ddcd;
+  --red:#b23a30;
+  --jade:#2f8f7a;
+  --jade-soft:#e6f5f0;
+  --gold:#b9791a;
+  --gold-soft:#fff4d8;
+  --blue:#3d6ea8;
+  --blue-soft:#eaf1fa;
+  --shadow:0 2px 10px rgba(90,75,50,.06), 0 12px 28px rgba(90,75,50,.06);
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#15181d; --card:#1e2228; --ink:#eee9df; --soft:#b3b8c2;
+    --line:#343a42; --red:#ff8f85; --jade:#72d8bd; --jade-soft:#1d2f2b;
+    --gold:#efbc67; --gold-soft:#2e2719; --blue:#8fb8ee; --blue-soft:#1d2733;
+    --shadow:0 2px 10px rgba(0,0,0,.4);
+  }
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  font-family:"Noto Sans TC","PingFang TC","Hiragino Sans TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,sans-serif;
+  background:var(--paper); color:var(--ink); line-height:1.6;
+  font-size:18px; padding-bottom:52px; -webkit-tap-highlight-color:transparent;
+  background-image:radial-gradient(circle at 10% 0%, rgba(178,58,48,.05), transparent 42%),
+                   radial-gradient(circle at 94% 4%, rgba(185,121,26,.06), transparent 38%);
+}
+@media (min-width:1024px){ body{font-size:19px} }
+
+header{padding:38px 20px 26px;text-align:center;border-bottom:1px solid var(--line)}
+.eyebrow{
+  display:inline-block;font-size:.76rem;letter-spacing:.18em;font-weight:800;
+  color:var(--red);background:rgba(178,58,48,.08);border-radius:999px;
+  padding:5px 15px;margin-bottom:13px;
+}
+header h1{font-size:clamp(1.7rem,5.6vw,2.7rem);font-weight:900;letter-spacing:.04em;line-height:1.25}
+header h1 .accent{color:var(--red)}
+header p{margin-top:10px;font-size:.98rem;color:var(--soft);line-height:1.7}
+
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+
+.toc{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+.toc a{
+  display:inline-block;text-decoration:none;color:var(--soft);font-weight:800;font-size:.9rem;
+  border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--card);
+}
+.toc a:hover,.toc a:focus-visible{border-color:var(--red);color:var(--red);outline:none}
+
+.notice{
+  margin:24px auto 0;background:var(--card);border:1px solid var(--line);
+  border-left:5px solid var(--red);border-radius:14px;padding:18px 20px;
+  box-shadow:var(--shadow);font-size:.95rem;color:var(--soft);line-height:1.75;
+}
+.notice strong,.notice b{color:var(--ink)}
+.notice .star{color:var(--gold);font-weight:900;font-size:1.1em}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:11px;font-size:.88rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:11px;height:11px;border-radius:3px;display:inline-block}
+.dot.a{background:var(--red)} .dot.b{background:var(--blue)} .dot.c{background:var(--jade)}
+.dot.rec{background:var(--gold)} .dot.done{background:var(--jade)}
+
+.sheet{margin-top:36px;scroll-margin-top:16px}
+.sheet-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.sheet-head h2{font-size:1.55rem;font-weight:900;letter-spacing:.04em}
+.pill{
+  display:inline-block;font-size:.72rem;font-weight:800;color:var(--jade);
+  background:var(--jade-soft);border-radius:999px;padding:2px 10px;
+}
+.sheet-head p{color:var(--soft);font-size:.9rem;line-height:1.6}
+.hint{text-align:right;font-size:.78rem;color:var(--soft);margin:6px 2px 6px;opacity:.85}
+
+.scroll{
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;
+  scrollbar-color:var(--line) transparent;
+  border:1px solid var(--line);border-radius:var(--r);
+  background:var(--card);box-shadow:var(--shadow);
+}
+table{
+  border-collapse:separate;border-spacing:0;width:100%;
+  min-width:calc(96px + 192px * var(--cols));
+}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:9px 8px;vertical-align:top}
+tr:last-child td,tr:last-child th{border-bottom:none}
+.scroll::-webkit-scrollbar{height:9px}
+.scroll::-webkit-scrollbar-track{background:transparent}
+.scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+th:last-child,td:last-child{border-right:none}
+thead th{background:linear-gradient(180deg,var(--card),var(--paper))}
+
+.rowhead{
+  position:sticky;left:0;z-index:2;
+  width:96px;min-width:96px;max-width:96px;
+  background:var(--paper);text-align:left;
+  font-size:.86rem;color:var(--soft);font-weight:800;line-height:1.35;
+  box-shadow:1px 0 0 var(--line);
+}
+thead .rowhead{z-index:3;background:var(--card);vertical-align:middle}
+.rowhead.top{font-size:.95rem;color:var(--ink)}
+.cat{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:1.6em;height:1.6em;border-radius:50%;
+  color:#fff;font-size:.78rem;font-weight:900;margin-right:5px;vertical-align:1px;
+}
+.cat-a{background:var(--red)} .cat-b{background:var(--blue)} .cat-c{background:var(--jade)}
+
+th.char{text-align:center;min-width:192px;width:192px;padding:15px 8px 12px}
+.char .zi{
+  display:block;font-family:"Kaiti TC","BiauKai","DFKai-SB","Noto Serif TC",serif;
+  font-size:3.7rem;line-height:1.05;color:var(--red);font-weight:700;
+}
+.char .phon{
+  display:block;font-family:"Noto Sans TC","PingFang TC",sans-serif;
+  font-size:1.05rem;color:var(--soft);letter-spacing:.07em;margin-top:5px;
+}
+
+.cell{min-width:192px;width:192px}
+.chip{
+  display:flex;flex-direction:column;gap:3px;height:100%;
+  padding:11px 11px 9px;border:1.5px solid var(--line);border-radius:13px;
+  background:var(--card);text-decoration:none;color:inherit;position:relative;
+  transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease;
+}
+.chip:hover,.chip:focus-visible{
+  border-color:var(--gold);box-shadow:0 5px 16px rgba(90,75,50,.13);
+  transform:translateY(-1px);outline:none;
+}
+.chip.rec{
+  background:linear-gradient(180deg,var(--gold-soft),var(--card) 72%);
+  border-color:var(--gold);box-shadow:0 0 0 2px rgba(185,121,26,.12);
+  padding-top:16px;
+}
+.chip.done{
+  background:linear-gradient(180deg,var(--jade-soft),var(--card) 72%);
+  border-color:var(--jade);
+}
+.badge{
+  position:absolute;top:-9px;right:8px;z-index:1;
+  font-size:.66rem;font-weight:900;letter-spacing:.04em;
+  border-radius:999px;padding:2px 7px;color:#fff;white-space:nowrap;
+}
+.badge-rec{background:var(--gold)}
+.badge-done{background:var(--jade)}
+.chip .word{font-size:1.62rem;font-weight:900;letter-spacing:.03em;line-height:1.3;color:var(--ink)}
+.chip.rec .word{color:var(--gold)}
+.chip.done .word{color:var(--jade)}
+.mini{
+  display:inline-block;font-style:normal;font-size:.5rem;font-weight:900;
+  color:var(--jade);background:var(--jade-soft);border:1px solid currentColor;
+  border-radius:4px;padding:0 3px;margin-left:3px;vertical-align:3px;letter-spacing:0;
+}
+.chip .phon{font-size:.9rem;color:var(--soft);letter-spacing:.03em;line-height:1.6}
+.syl{display:inline-block;white-space:nowrap}
+.chip .def{font-size:.98rem;color:var(--soft);line-height:1.7;margin-top:3px}
+.chip .go{font-size:.7rem;color:var(--jade);font-weight:800;margin-top:auto;padding-top:5px}
+.none{display:block;text-align:center;color:var(--soft);opacity:.4;font-size:1.3rem;padding:20px 0}
+
+.density{
+  display:inline-flex;align-items:center;gap:8px;margin-top:14px;
+  font-size:.88rem;color:var(--soft);
+}
+.density button{
+  font:inherit;font-weight:800;color:var(--ink);cursor:pointer;
+  background:var(--card);border:1.5px solid var(--line);border-radius:999px;
+  padding:7px 16px;min-height:44px;transition:border-color .12s,color .12s;
+}
+.density button:hover,.density button:focus-visible{border-color:var(--gold);color:var(--gold);outline:none}
+
+body.fit .scroll table{min-width:calc(80px + 130px * var(--cols))}
+body.fit .rowhead{width:80px;min-width:80px;max-width:80px;font-size:.76rem}
+body.fit th.char,body.fit .cell{min-width:130px;width:130px}
+body.fit th.char{padding:10px 6px 8px}
+body.fit .char .zi{font-size:2.5rem}
+body.fit .char .phon{font-size:.78rem;margin-top:3px}
+body.fit .chip{padding:8px 8px 7px;gap:2px;border-radius:10px}
+body.fit .chip.rec{padding-top:13px}
+body.fit .chip .word{font-size:1.22rem}
+body.fit .chip .phon{font-size:.74rem;line-height:1.5}
+body.fit .chip .def{font-size:.8rem;line-height:1.55}
+body.fit .chip .go{font-size:.64rem}
+body.fit .badge{font-size:.6rem;padding:1px 6px;top:-8px}
+body.fit .mini{font-size:.46rem}
+body.fit .hint{display:none}
+
+footer{
+  max-width:1200px;margin:54px auto 0;padding:0 20px;
+  text-align:center;font-size:.82rem;color:var(--soft);line-height:1.8;
+}
+footer a{color:var(--jade);text-decoration:none;border-bottom:1px dotted currentColor}
+footer a:hover{color:var(--red)}
+
+@media (max-width:700px){
+  body{font-size:17px}
+  .wrap{padding:0 12px}
+  header{padding:30px 14px 22px}
+  .rowhead{width:82px;min-width:82px;max-width:82px;font-size:.82rem}
+  th.char{min-width:166px;width:166px}
+  .cell{min-width:166px;width:166px}
+  .char .zi{font-size:3.1rem}
+  .chip .word{font-size:1.48rem}
+  .chip .def{font-size:.88rem}
+  footer{padding:0 14px}
+}
+
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff;color:#000;font-size:10.5pt;padding:0}
+  header,.notice,.toc,.hint,footer{display:none}
+  .wrap{max-width:none;padding:0}
+  .sheet{margin:0;break-inside:avoid;break-after:page}
+  .scroll{overflow:visible;border:none;box-shadow:none}
+  table{min-width:0;width:100%}
+  .rowhead{position:static;box-shadow:none}
+  .chip{box-shadow:none;border:1px solid #bbb}
+  .chip .go{display:none}
+  .char .zi{color:#000}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="eyebrow">南一國語（五乙）· 生字練習</span>
+  <h1>生字 <span class="accent">成語 / 語詞</span> 對照表</h1>
+  <p>依課本頁碼 33 → 35 排列 · 每個生字最多 3 個選項 · 點字詞可開啟教育部辭典</p>
+  <nav class="toc"><a href="#p33">第 33 頁</a><a href="#mid">中間頁</a><a href="#p35">第 35 頁</a><a href="#example">範例</a></nav>
+  <div class="density">
+    <button type="button" id="density" aria-pressed="false">切換全覽（一頁看全部生字）</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="notice">
+    <strong>怎麼看：</strong>每一欄是一個生字，下面照順序放
+    <b>a 成語</b>（《成語典》收錄，多附典故／出處）、
+    <b>b 四字語詞</b>（《重編國語辭典》）、
+    <b>c 語詞</b>（兩、三字）。<br>
+    <span class="star">★</span> 是建議先寫的選項：以「常見、好寫、盡量四個字」為主；如果該生字沒有合適成語，就從四字語詞或課文語詞挑。直式四格剛好可以寫一個四字詞。
+    <div class="legend">
+      <span><i class="dot rec"></i>★ 建議先寫</span>
+      <span><i class="dot a"></i>a 成語</span>
+      <span><i class="dot b"></i>b 四字語詞</span>
+      <span><i class="dot c"></i>c 語詞</span>
+      <span><i class="dot done"></i>✓ 已填寫範例</span>
+    </div>
+  </div>
+
+  
+    <section class="sheet" id="p33">
+      <div class="sheet-head">
+        <h2>第 33 頁</h2>
+        <span class="pill">6 個生字</span>
+        <p>照片 4 · 先寫 4 字成語或四字語詞，剛好填滿直式四格。</p>
+      </div>
+      <p class="hint">← 左右滑動看全部生字 →</p>
+      <div class="scroll">
+        <table style="--cols:6">
+          <thead>
+            <tr><th class="rowhead top" scope="col">生字</th><th class="char" scope="col"><span class="zi">警</span><span class="phon"><span class="syl">ㄐㄧㄥˇ</span></span></th><th class="char" scope="col"><span class="zi">擔</span><span class="phon"><span class="syl">ㄉㄢ</span></span></th><th class="char" scope="col"><span class="zi">營</span><span class="phon"><span class="syl">ㄧㄥˊ</span></span></th><th class="char" scope="col"><span class="zi">究</span><span class="phon"><span class="syl">ㄐㄧㄡˋ</span></span></th><th class="char" scope="col"><span class="zi">罵</span><span class="phon"><span class="syl">ㄇㄚˋ</span></span></th><th class="char" scope="col"><span class="zi">閒</span><span class="phon"><span class="syl">ㄒㄧㄢˊ</span></span></th></tr>
+          </thead>
+          <tbody>
+            <tr><th class="rowhead" scope="row"><span class="cat cat-a">a</span>成語</th><td class="cell" data-cat="a"><a class="chip" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=7519&q=1" target="_blank" rel="noopener" aria-label="懲一警百，開啟教育部辭典"><span class="word">懲一警百</span><span class="phon"><span class="syl">ㄔㄥˊ</span> <span class="syl">ㄧ</span> <span class="syl">ㄐㄧㄥˇ</span> <span class="syl">ㄅㄛˊ</span></span><span class="def">懲罰一人，以警戒眾人。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="a"><a class="chip" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=3527&q=1" target="_blank" rel="noopener" aria-label="如釋負擔，開啟教育部辭典"><span class="word">如釋負擔</span><span class="phon"><span class="syl">ㄖㄨˊ</span> <span class="syl">ㄕˋ</span> <span class="syl">ㄈㄨˋ</span> <span class="syl">ㄉㄢ</span></span><span class="def">像放下重擔一樣，形容心情輕鬆。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="a"><a class="chip rec" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=421&q=1" target="_blank" rel="noopener" aria-label="步步為營，開啟教育部辭典"><span class="badge badge-rec">★ 建議</span><span class="word">步步為營</span><span class="phon"><span class="syl">ㄅㄨˋ</span> <span class="syl">ㄅㄨˋ</span> <span class="syl">ㄨㄟˊ</span> <span class="syl">ㄧㄥˊ</span></span><span class="def">軍隊每前進一步就設營壘；比喻行事謹慎。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="a"><a class="chip" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=4764&q=1" target="_blank" rel="noopener" aria-label="既往不究，開啟教育部辭典"><span class="word">既往不究</span><span class="phon"><span class="syl">ㄐㄧˋ</span> <span class="syl">ㄨㄤˇ</span> <span class="syl">ㄅㄨˋ</span> <span class="syl">ㄐㄧㄡˋ</span></span><span class="def">過去的事不再追究。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="a"><a class="chip rec" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=305&q=1" target="_blank" rel="noopener" aria-label="指桑罵槐，開啟教育部辭典"><span class="badge badge-rec">★ 建議</span><span class="word">指桑罵槐</span><span class="phon"><span class="syl">ㄓˇ</span> <span class="syl">ㄙㄤ</span> <span class="syl">ㄇㄚˋ</span> <span class="syl">ㄏㄨㄞˊ</span></span><span class="def">指著桑樹罵槐樹；比喻拐彎抹角地罵人。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="a"><a class="chip rec" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=7512&q=1" target="_blank" rel="noopener" aria-label="閒情逸致，開啟教育部辭典"><span class="badge badge-rec">★ 建議</span><span class="word">閒情逸致</span><span class="phon"><span class="syl">ㄒㄧㄢˊ</span> <span class="syl">ㄑㄧㄥˊ</span> <span class="syl">ㄧˋ</span> <span class="syl">ㄓˋ</span></span><span class="def">閒適安逸的情趣。</span><span class="go">教育部辭典 ↗</span></a></td></tr><tr><th class="rowhead" scope="row"><span class="cat cat-b">b</span>四字語詞</th><td class="cell" data-cat="b"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=78887&q=1&word=%E7%A9%BA%E8%A5%B2%E8%AD%A6%E5%A0%B1" target="_blank" rel="noopener" aria-label="空襲警報，開啟教育部辭典"><span class="badge badge-rec">★ 建議</span><span class="word">空襲警報</span><span class="phon"><span class="syl">ㄎㄨㄥ</span> <span class="syl">ㄒㄧˊ</span> <span class="syl">ㄐㄧㄥˇ</span> <span class="syl">ㄅㄠˋ</span></span><span class="def">敵機來襲時發出的警告訊號。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="b"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=43945&q=1&word=%E6%93%94%E9%A9%9A%E5%8F%97%E6%80%95" target="_blank" rel="noopener" aria-label="擔驚受怕，開啟教育部辭典"><span class="badge badge-rec">★ 建議</span><span class="word">擔驚受怕</span><span class="phon"><span class="syl">ㄉㄢ</span> <span class="syl">ㄐㄧㄥ</span> <span class="syl">ㄕㄡˋ</span> <span class="syl">ㄆㄚˋ</span></span><span class="def">擔心害怕，時時處於恐懼中。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="b"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=77866&q=1&word=%E8%8B%A6%E5%BF%83%E7%B6%93%E7%87%9F" target="_blank" rel="noopener" aria-label="苦心經營，開啟教育部辭典"><span class="word">苦心經營</span><span class="phon"><span class="syl">ㄎㄨˇ</span> <span class="syl">ㄒㄧㄣ</span> <span class="syl">ㄐㄧㄥ</span> <span class="syl">ㄧㄥˊ</span></span><span class="def">費盡心思經營、籌劃。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="b"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=119076&q=1&word=%E8%BF%BD%E6%A0%B9%E7%A9%B6%E6%9F%A2" target="_blank" rel="noopener" aria-label="追根究柢，開啟教育部辭典"><span class="badge badge-rec">★ 建議</span><span class="word">追根究柢</span><span class="phon"><span class="syl">ㄓㄨㄟ</span> <span class="syl">ㄍㄣ</span> <span class="syl">ㄐㄧㄡˋ</span> <span class="syl">ㄉㄧˇ</span></span><span class="def">追究事物的根源。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="b"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=22658&q=1&word=%E7%A0%B4%E5%8F%A3%E5%A4%A7%E7%BD%B5" target="_blank" rel="noopener" aria-label="破口大罵，開啟教育部辭典"><span class="word">破口大罵</span><span class="phon"><span class="syl">ㄆㄛˋ</span> <span class="syl">ㄎㄡˇ</span> <span class="syl">ㄉㄚˋ</span> <span class="syl">ㄇㄚˋ</span></span><span class="def">大聲惡言責罵。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="b"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=47788&q=1&word=%E5%A4%9A%E7%AE%A1%E9%96%92%E4%BA%8B" target="_blank" rel="noopener" aria-label="多管閒事，開啟教育部辭典"><span class="word">多管閒事</span><span class="phon"><span class="syl">ㄉㄨㄛ</span> <span class="syl">ㄍㄨㄢˇ</span> <span class="syl">ㄒㄧㄢˊ</span> <span class="syl">ㄕˋ</span></span><span class="def">踰越本分，插手管別人的事。</span><span class="go">教育部辭典 ↗</span></a></td></tr><tr><th class="rowhead" scope="row"><span class="cat cat-c">c</span>語詞</th><td class="cell" data-cat="c"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=96179&q=1&word=%E8%AD%A6%E5%AF%9F" target="_blank" rel="noopener" aria-label="警察，開啟教育部辭典"><span class="word">警察</span><span class="phon"><span class="syl">ㄐㄧㄥˇ</span> <span class="syl">ㄔㄚˊ</span></span><span class="def">維護社會治安、執行法律的公務人員。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="c"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=43948&q=1&word=%E6%93%94%E5%BF%83" target="_blank" rel="noopener" aria-label="擔心，開啟教育部辭典"><span class="word">擔心 <em class="mini">課文</em></span><span class="phon"><span class="syl">ㄉㄢ</span> <span class="syl">ㄒㄧㄣ</span></span><span class="def">掛念、不放心。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="c"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=116829&q=1&word=%E9%99%A3%E7%87%9F" target="_blank" rel="noopener" aria-label="陣營，開啟教育部辭典"><span class="word">陣營 <em class="mini">課文</em></span><span class="phon"><span class="syl">ㄓㄣˋ</span> <span class="syl">ㄧㄥˊ</span></span><span class="def">因共同目標或立場而結合的團體。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="c"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=92475&q=1&word=%E7%A9%B6%E7%AB%9F" target="_blank" rel="noopener" aria-label="究竟，開啟教育部辭典"><span class="word">究竟 <em class="mini">課文</em></span><span class="phon"><span class="syl">ㄐㄧㄡˋ</span> <span class="syl">ㄐㄧㄥˋ</span></span><span class="def">到底、終究。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="c"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=138205&q=1&word=%E8%B2%AC%E7%BD%B5" target="_blank" rel="noopener" aria-label="責罵，開啟教育部辭典"><span class="word">責罵</span><span class="phon"><span class="syl">ㄗㄜˊ</span> <span class="syl">ㄇㄚˋ</span></span><span class="def">責備罵人。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="c"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=108050&q=1&word=%E9%96%92%E4%BA%8B" target="_blank" rel="noopener" aria-label="閒事，開啟教育部辭典"><span class="word">閒事 <em class="mini">課文</em></span><span class="phon"><span class="syl">ㄒㄧㄢˊ</span> <span class="syl">ㄕˋ</span></span><span class="def">與自己無關的事。</span><span class="go">教育部辭典 ↗</span></a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sheet" id="mid">
+      <div class="sheet-head">
+        <h2>中間頁</h2>
+        <span class="pill">7 個生字</span>
+        <p>照片 3 · 這頁頁碼沒有入鏡，依課本頁序排在 33 與 35 之間。</p>
+      </div>
+      <p class="hint">← 左右滑動看全部生字 →</p>
+      <div class="scroll">
+        <table style="--cols:7">
+          <thead>
+            <tr><th class="rowhead top" scope="col">生字</th><th class="char" scope="col"><span class="zi">繫</span><span class="phon"><span class="syl">ㄒㄧˋ</span></span></th><th class="char" scope="col"><span class="zi">鍋</span><span class="phon"><span class="syl">ㄍㄨㄛ</span></span></th><th class="char" scope="col"><span class="zi">討</span><span class="phon"><span class="syl">ㄊㄠˇ</span></span></th><th class="char" scope="col"><span class="zi">仇</span><span class="phon"><span class="syl">ㄔㄡˊ</span></span></th><th class="char" scope="col"><span class="zi">勸</span><span class="phon"><span class="syl">ㄑㄩㄢˋ</span></span></th><th class="char" scope="col"><span class="zi">規</span><span class="phon"><span class="syl">ㄍㄨㄟ</span></span></th><th class="char" scope="col"><span class="zi">扭</span><span class="phon"><span class="syl">ㄋㄧㄡˇ</span></span></th></tr>
+          </thead>
+          <tbody>
+            <tr><th class="rowhead" scope="row"><span class="cat cat-a">a</span>成語</th><td class="cell" data-cat="a"><a class="chip" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1793&q=1" target="_blank" rel="noopener" aria-label="繫風捕影，開啟教育部辭典"><span class="word">繫風捕影</span><span class="phon"><span class="syl">ㄒㄧˋ</span> <span class="syl">ㄈㄥ</span> <span class="syl">ㄅㄨˇ</span> <span class="syl">ㄧㄥˇ</span></span><span class="def">比喻徒勞無功（同「捕風捉影」）。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="a"><a class="chip rec" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=16735&q=1" target="_blank" rel="noopener" aria-label="等米下鍋，開啟教育部辭典"><span class="badge badge-rec">★ 建議</span><span class="word">等米下鍋</span><span class="phon"><span class="syl">ㄉㄥˇ</span> <span class="syl">ㄇㄧˇ</span> <span class="syl">ㄒㄧㄚˋ</span> <span class="syl">ㄍㄨㄛ</span></span><span class="def">等著米下鍋；比喻經濟困難，等錢用。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="a"><a class="chip rec" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=8099&q=1" target="_blank" rel="noopener" aria-label="討價還價，開啟教育部辭典"><span class="badge badge-rec">★ 建議</span><span class="word">討價還價</span><span class="phon"><span class="syl">ㄊㄠˇ</span> <span class="syl">ㄐㄧㄚˋ</span> <span class="syl">ㄏㄨㄢˊ</span> <span class="syl">ㄐㄧㄚˋ</span></span><span class="def">買賣雙方爭論價錢；也比喻談判協商。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="a"><a class="chip rec" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=621&q=1" target="_blank" rel="noopener" aria-label="同仇敵愾，開啟教育部辭典"><span class="badge badge-rec">★ 建議</span><span class="word">同仇敵愾</span><span class="phon"><span class="syl">ㄊㄨㄥˊ</span> <span class="syl">ㄔㄡˊ</span> <span class="syl">ㄉㄧˊ</span> <span class="syl">ㄎㄞˋ</span></span><span class="def">共同懷著仇恨，抵禦敵人。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="a"><a class="chip" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=14865&q=1" target="_blank" rel="noopener" aria-label="勸善規過，開啟教育部辭典"><span class="word">勸善規過</span><span class="phon"><span class="syl">ㄑㄩㄢˋ</span> <span class="syl">ㄕㄢˋ</span> <span class="syl">ㄍㄨㄟ</span> <span class="syl">ㄍㄨㄛˋ</span></span><span class="def">勸人向善，並規勸改過。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="a"><a class="chip rec" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1169&q=1" target="_blank" rel="noopener" aria-label="循規蹈矩，開啟教育部辭典"><span class="badge badge-rec">★ 建議</span><span class="word">循規蹈矩</span><span class="phon"><span class="syl">ㄒㄩㄣˊ</span> <span class="syl">ㄍㄨㄟ</span> <span class="syl">ㄉㄠˋ</span> <span class="syl">ㄐㄩˇ</span></span><span class="def">遵守規矩，不踰越法度。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="a"><a class="chip rec" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=10008&q=1" target="_blank" rel="noopener" aria-label="扭轉乾坤，開啟教育部辭典"><span class="badge badge-rec">★ 建議</span><span class="word">扭轉乾坤</span><span class="phon"><span class="syl">ㄋㄧㄡˇ</span> <span class="syl">ㄓㄨㄢˇ</span> <span class="syl">ㄑㄧㄢˊ</span> <span class="syl">ㄎㄨㄣ</span></span><span class="def">改變整個局面，由逆轉順。</span><span class="go">教育部辭典 ↗</span></a></td></tr><tr><th class="rowhead" scope="row"><span class="cat cat-b">b</span>四字語詞</th><td class="cell" data-cat="b"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=90618&q=1&word=%E8%A7%A3%E9%88%B4%E7%B9%AB%E9%88%B4" target="_blank" rel="noopener" aria-label="解鈴繫鈴，開啟教育部辭典"><span class="word">解鈴繫鈴</span><span class="phon"><span class="syl">ㄐㄧㄝˇ</span> <span class="syl">ㄌㄧㄥˊ</span> <span class="syl">ㄒㄧˋ</span> <span class="syl">ㄌㄧㄥˊ</span></span><span class="def">比喻誰惹出來的麻煩，誰去解決。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="b"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=71989&q=1&word=%E9%8D%8B%E7%A2%97%E7%93%A2%E7%9B%86" target="_blank" rel="noopener" aria-label="鍋碗瓢盆，開啟教育部辭典"><span class="word">鍋碗瓢盆</span><span class="phon"><span class="syl">ㄍㄨㄛ</span> <span class="syl">ㄨㄢˇ</span> <span class="syl">ㄆㄧㄠˊ</span> <span class="syl">ㄆㄣˊ</span></span><span class="def">泛指廚房裡的各種用具。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="b"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=137695&q=1&word=%E8%87%AA%E8%A8%8E%E8%8B%A6%E5%90%83" target="_blank" rel="noopener" aria-label="自討苦吃，開啟教育部辭典"><span class="word">自討苦吃</span><span class="phon"><span class="syl">ㄗˋ</span> <span class="syl">ㄊㄠˇ</span> <span class="syl">ㄎㄨˇ</span> <span class="syl">ㄔ</span></span><span class="def">自己給自己找麻煩。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="b"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=16226&q=1&word=%E5%A0%B1%E4%BB%87%E9%9B%AA%E6%81%A5" target="_blank" rel="noopener" aria-label="報仇雪恥，開啟教育部辭典"><span class="word">報仇雪恥</span><span class="phon"><span class="syl">ㄅㄠˋ</span> <span class="syl">ㄔㄡˊ</span> <span class="syl">ㄒㄩㄝˇ</span> <span class="syl">ㄔˇ</span></span><span class="def">報復仇恨，洗刷恥辱。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="b"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=81032&q=1&word=%E5%A5%BD%E8%A8%80%E7%9B%B8%E5%8B%B8" target="_blank" rel="noopener" aria-label="好言相勸，開啟教育部辭典"><span class="badge badge-rec">★ 建議</span><span class="word">好言相勸</span><span class="phon"><span class="syl">ㄏㄠˇ</span> <span class="syl">ㄧㄢˊ</span> <span class="syl">ㄒㄧㄤ</span> <span class="syl">ㄑㄩㄢˋ</span></span><span class="def">用溫和的話勸導。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="b"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=72923&q=1&word=%E8%A6%8F%E8%A6%8F%E7%9F%A9%E7%9F%A9" target="_blank" rel="noopener" aria-label="規規矩矩，開啟教育部辭典"><span class="word">規規矩矩</span><span class="phon"><span class="syl">ㄍㄨㄟ</span> <span class="syl">ㄍㄨㄟ</span> <span class="syl">ㄐㄩˇ</span> <span class="syl">ㄐㄩˇ</span></span><span class="def">形容言行守規矩、端正。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="b"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=98220&q=1&word=%E4%B8%83%E6%AD%AA%E5%85%AB%E6%89%AD" target="_blank" rel="noopener" aria-label="七歪八扭，開啟教育部辭典"><span class="word">七歪八扭</span><span class="phon"><span class="syl">ㄑㄧ</span> <span class="syl">ㄨㄞ</span> <span class="syl">ㄅㄚ</span> <span class="syl">ㄋㄧㄡˇ</span></span><span class="def">歪斜不正的樣子。</span><span class="go">教育部辭典 ↗</span></a></td></tr><tr><th class="rowhead" scope="row"><span class="cat cat-c">c</span>語詞</th><td class="cell" data-cat="c"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=64290&q=1&word=%E8%81%AF%E7%B9%AB" target="_blank" rel="noopener" aria-label="聯繫，開啟教育部辭典"><span class="badge badge-rec">★ 建議</span><span class="word">聯繫 <em class="mini">課文</em></span><span class="phon"><span class="syl">ㄌㄧㄢˊ</span> <span class="syl">ㄒㄧˋ</span></span><span class="def">聯絡、接洽。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="c"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=84264&q=1&word=%E7%81%AB%E9%8D%8B" target="_blank" rel="noopener" aria-label="火鍋，開啟教育部辭典"><span class="word">火鍋</span><span class="phon"><span class="syl">ㄏㄨㄛˇ</span> <span class="syl">ㄍㄨㄛ</span></span><span class="def">以鍋盛湯，放入食材邊煮邊吃的料理。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="c"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=50338&q=1&word=%E8%A8%8E%E8%AB%96" target="_blank" rel="noopener" aria-label="討論，開啟教育部辭典"><span class="word">討論 <em class="mini">課文</em></span><span class="phon"><span class="syl">ㄊㄠˇ</span> <span class="syl">ㄌㄨㄣˋ</span></span><span class="def">互相探討研究。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="c"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=88689&q=1&word=%E8%A8%98%E4%BB%87" target="_blank" rel="noopener" aria-label="記仇，開啟教育部辭典"><span class="word">記仇 <em class="mini">課文</em></span><span class="phon"><span class="syl">ㄐㄧˋ</span> <span class="syl">ㄔㄡˊ</span></span><span class="def">把仇恨記在心裡。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="c"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=72935&q=1&word=%E8%A6%8F%E5%8B%B8" target="_blank" rel="noopener" aria-label="規勸，開啟教育部辭典"><span class="word">規勸 <em class="mini">課文</em></span><span class="phon"><span class="syl">ㄍㄨㄟ</span> <span class="syl">ㄑㄩㄢˋ</span></span><span class="def">鄭重勸人改過。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="c"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=72935&q=1&word=%E8%A6%8F%E5%8B%B8" target="_blank" rel="noopener" aria-label="規勸，開啟教育部辭典"><span class="word">規勸 <em class="mini">課文</em></span><span class="phon"><span class="syl">ㄍㄨㄟ</span> <span class="syl">ㄑㄩㄢˋ</span></span><span class="def">鄭重勸人改過。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="c"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=56727&q=1&word=%E9%AC%A7%E5%BD%86%E6%89%AD" target="_blank" rel="noopener" aria-label="鬧彆扭，開啟教育部辭典"><span class="word">鬧彆扭 <em class="mini">課文</em></span><span class="phon"><span class="syl">ㄋㄠˋ</span> <span class="syl">ㄅㄧㄝˋ</span> <span class="syl">˙ㄋㄧㄡ</span></span><span class="def">因意見不合而鬧情緒、不合作。</span><span class="go">教育部辭典 ↗</span></a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sheet" id="p35">
+      <div class="sheet-head">
+        <h2>第 35 頁</h2>
+        <span class="pill">5 個生字</span>
+        <p>照片 2 · 訊沒有合適的成語，所以 b 用四字語詞、c 用課文語詞。</p>
+      </div>
+      <p class="hint">← 左右滑動看全部生字 →</p>
+      <div class="scroll">
+        <table style="--cols:5">
+          <thead>
+            <tr><th class="rowhead top" scope="col">生字</th><th class="char" scope="col"><span class="zi">磊</span><span class="phon"><span class="syl">ㄌㄟˇ</span></span></th><th class="char" scope="col"><span class="zi">訊</span><span class="phon"><span class="syl">ㄒㄩㄣˋ</span></span></th><th class="char" scope="col"><span class="zi">畢</span><span class="phon"><span class="syl">ㄅㄧˋ</span></span></th><th class="char" scope="col"><span class="zi">誼</span><span class="phon"><span class="syl">ㄧˋ</span></span></th><th class="char" scope="col"><span class="zi">互</span><span class="phon"><span class="syl">ㄏㄨˋ</span></span></th></tr>
+          </thead>
+          <tbody>
+            <tr><th class="rowhead" scope="row"><span class="cat cat-a">a</span>成語</th><td class="cell" data-cat="a"><a class="chip rec" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=843&q=1" target="_blank" rel="noopener" aria-label="光明磊落，開啟教育部辭典"><span class="badge badge-rec">★ 建議</span><span class="word">光明磊落</span><span class="phon"><span class="syl">ㄍㄨㄤ</span> <span class="syl">ㄇㄧㄥˊ</span> <span class="syl">ㄌㄟˇ</span> <span class="syl">ㄌㄨㄛˋ</span></span><span class="def">心地無私，胸懷坦蕩。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="a"><span class="none">—</span></td><td class="cell" data-cat="a"><a class="chip" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=78735&q=1" target="_blank" rel="noopener" aria-label="大功畢成，開啟教育部辭典"><span class="word">大功畢成</span><span class="phon"><span class="syl">ㄉㄚˋ</span> <span class="syl">ㄍㄨㄥ</span> <span class="syl">ㄅㄧˋ</span> <span class="syl">ㄔㄥˊ</span></span><span class="def">大事已經完成（同「大功告成」）。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="a"><a class="chip" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=4704&q=1" target="_blank" rel="noopener" aria-label="忘年交誼，開啟教育部辭典"><span class="word">忘年交誼</span><span class="phon"><span class="syl">ㄨㄤˋ</span> <span class="syl">ㄋㄧㄢˊ</span> <span class="syl">ㄐㄧㄠ</span> <span class="syl">ㄧˋ</span></span><span class="def">年齡相差很多的朋友之間的情誼。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="a"><a class="chip" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=78361&q=1" target="_blank" rel="noopener" aria-label="瑕瑜互見，開啟教育部辭典"><span class="word">瑕瑜互見</span><span class="phon"><span class="syl">ㄒㄧㄚˊ</span> <span class="syl">ㄩˊ</span> <span class="syl">ㄏㄨˋ</span> <span class="syl">ㄒㄧㄢˋ</span></span><span class="def">缺點與優點同時並存。</span><span class="go">教育部辭典 ↗</span></a></td></tr><tr><th class="rowhead" scope="row"><span class="cat cat-b">b</span>四字語詞</th><td class="cell" data-cat="b"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=59790&q=1&word=%E7%A3%8A%E7%A3%8A%E8%90%BD%E8%90%BD" target="_blank" rel="noopener" aria-label="磊磊落落，開啟教育部辭典"><span class="word">磊磊落落</span><span class="phon"><span class="syl">ㄌㄟˇ</span> <span class="syl">ㄌㄟˇ</span> <span class="syl">ㄌㄨㄛˋ</span> <span class="syl">ㄌㄨㄛˋ</span></span><span class="def">形容胸懷坦蕩、光明正大。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="b"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=55461&q=1&word=%E9%80%9A%E8%A8%8A%E8%A1%9B%E6%98%9F" target="_blank" rel="noopener" aria-label="通訊衛星，開啟教育部辭典"><span class="badge badge-rec">★ 建議</span><span class="word">通訊衛星</span><span class="phon"><span class="syl">ㄊㄨㄥ</span> <span class="syl">ㄒㄩㄣˋ</span> <span class="syl">ㄨㄟˋ</span> <span class="syl">ㄒㄧㄥ</span></span><span class="def">傳送電視、電話、網路等訊號的人造衛星。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="b"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=17997&q=1&word=%E7%95%A2%E6%81%AD%E7%95%A2%E6%95%AC" target="_blank" rel="noopener" aria-label="畢恭畢敬，開啟教育部辭典"><span class="badge badge-rec">★ 建議</span><span class="word">畢恭畢敬</span><span class="phon"><span class="syl">ㄅㄧˋ</span> <span class="syl">ㄍㄨㄥ</span> <span class="syl">ㄅㄧˋ</span> <span class="syl">ㄐㄧㄥˋ</span></span><span class="def">形容非常恭敬。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="b"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=131271&q=1&word=%E6%B7%B1%E6%83%85%E5%8E%9A%E8%AA%BC" target="_blank" rel="noopener" aria-label="深情厚誼，開啟教育部辭典"><span class="badge badge-rec">★ 建議</span><span class="word">深情厚誼</span><span class="phon"><span class="syl">ㄕㄣ</span> <span class="syl">ㄑㄧㄥˊ</span> <span class="syl">ㄏㄡˋ</span> <span class="syl">ㄧˋ</span></span><span class="def">深厚的情誼。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="b"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=83105&q=1&word=%E4%BA%92%E9%80%9A%E6%9C%89%E7%84%A1" target="_blank" rel="noopener" aria-label="互通有無，開啟教育部辭典"><span class="badge badge-rec">★ 建議</span><span class="word">互通有無</span><span class="phon"><span class="syl">ㄏㄨˋ</span> <span class="syl">ㄊㄨㄥ</span> <span class="syl">ㄧㄡˇ</span> <span class="syl">ㄨˊ</span></span><span class="def">互相交流、補充所擁有的東西。</span><span class="go">教育部辭典 ↗</span></a></td></tr><tr><th class="rowhead" scope="row"><span class="cat cat-c">c</span>語詞</th><td class="cell" data-cat="c"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=59792&q=1&word=%E7%A3%8A%E8%90%BD" target="_blank" rel="noopener" aria-label="磊落，開啟教育部辭典"><span class="word">磊落 <em class="mini">課文</em></span><span class="phon"><span class="syl">ㄌㄟˇ</span> <span class="syl">ㄌㄨㄛˋ</span></span><span class="def">胸懷坦蕩，光明正大。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="c"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=156293&q=1&word=%E9%9F%B3%E8%A8%8A" target="_blank" rel="noopener" aria-label="音訊，開啟教育部辭典"><span class="word">音訊 <em class="mini">課文</em></span><span class="phon"><span class="syl">ㄧㄣ</span> <span class="syl">ㄒㄩㄣˋ</span></span><span class="def">消息、音信。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="c"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=18012&q=1&word=%E7%95%A2%E6%A5%AD" target="_blank" rel="noopener" aria-label="畢業，開啟教育部辭典"><span class="word">畢業 <em class="mini">課文</em></span><span class="phon"><span class="syl">ㄅㄧˋ</span> <span class="syl">ㄧㄝˋ</span></span><span class="def">修完學校規定的課程。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="c"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=102717&q=1&word=%E6%83%85%E8%AA%BC" target="_blank" rel="noopener" aria-label="情誼，開啟教育部辭典"><span class="word">情誼 <em class="mini">課文</em></span><span class="phon"><span class="syl">ㄑㄧㄥˊ</span> <span class="syl">ㄧˋ</span></span><span class="def">人與人之間互相關懷的感情。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="c"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=83115&q=1&word=%E4%BA%92%E7%9B%B8" target="_blank" rel="noopener" aria-label="互相，開啟教育部辭典"><span class="word">互相 <em class="mini">課文</em></span><span class="phon"><span class="syl">ㄏㄨˋ</span> <span class="syl">ㄒㄧㄤ</span></span><span class="def">彼此以同樣的態度對待對方。</span><span class="go">教育部辭典 ↗</span></a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sheet" id="example">
+      <div class="sheet-head">
+        <h2>範例</h2>
+        <span class="pill">6 個生字</span>
+        <p>照片 1 · 這一頁的自由練習已經寫好了，不用再查；放在最後方便對照。</p>
+      </div>
+      <p class="hint">← 左右滑動看全部生字 →</p>
+      <div class="scroll">
+        <table style="--cols:6">
+          <thead>
+            <tr><th class="rowhead top" scope="col">生字</th><th class="char" scope="col"><span class="zi">稠</span><span class="phon"><span class="syl">ㄔㄡˊ</span></span></th><th class="char" scope="col"><span class="zi">葵</span><span class="phon"><span class="syl">ㄎㄨㄟˊ</span></span></th><th class="char" scope="col"><span class="zi">鮭</span><span class="phon"><span class="syl">ㄍㄨㄟ</span></span></th><th class="char" scope="col"><span class="zi">螺</span><span class="phon"><span class="syl">ㄌㄨㄛˊ</span></span></th><th class="char" scope="col"><span class="zi">撲</span><span class="phon"><span class="syl">ㄆㄨ</span></span></th><th class="char" scope="col"><span class="zi">鄉</span><span class="phon"><span class="syl">ㄒㄧㄤ</span></span></th></tr>
+          </thead>
+          <tbody>
+            <tr><th class="rowhead" scope="row"><span class="cat cat-a">a</span>成語</th><td class="cell" data-cat="a"><a class="chip done" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1600&q=1" target="_blank" rel="noopener" aria-label="稠人廣眾，開啟教育部辭典"><span class="badge badge-done">✓ 範例</span><span class="word">稠人廣眾</span><span class="phon"><span class="syl">ㄔㄡˊ</span> <span class="syl">ㄖㄣˊ</span> <span class="syl">ㄍㄨㄤˇ</span> <span class="syl">ㄓㄨㄥˋ</span></span><span class="def">人多而聚集的場所（同「大庭廣眾」）。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="a"><a class="chip done" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=18738&q=1" target="_blank" rel="noopener" aria-label="拔葵去織，開啟教育部辭典"><span class="badge badge-done">✓ 範例</span><span class="word">拔葵去織</span><span class="phon"><span class="syl">ㄅㄚˊ</span> <span class="syl">ㄎㄨㄟˊ</span> <span class="syl">ㄑㄩˋ</span> <span class="syl">ㄓ</span></span><span class="def">拔掉園裡的葵菜、燒掉織布機；指為官不與民爭利。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="a"><span class="none">—</span></td><td class="cell" data-cat="a"><a class="chip done" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=10149&q=1" target="_blank" rel="noopener" aria-label="大吹法螺，開啟教育部辭典"><span class="badge badge-done">✓ 範例</span><span class="word">大吹法螺</span><span class="phon"><span class="syl">ㄉㄚˋ</span> <span class="syl">ㄔㄨㄟ</span> <span class="syl">ㄈㄚˇ</span> <span class="syl">ㄌㄨㄛˊ</span></span><span class="def">比喻說大話、吹牛。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="a"><a class="chip done" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=801&q=1" target="_blank" rel="noopener" aria-label="顛撲不破，開啟教育部辭典"><span class="badge badge-done">✓ 範例</span><span class="word">顛撲不破</span><span class="phon"><span class="syl">ㄉㄧㄢ</span> <span class="syl">ㄆㄨ</span> <span class="syl">ㄅㄨˋ</span> <span class="syl">ㄆㄛˋ</span></span><span class="def">怎麼摔打都不會破；比喻理論真確，無法推翻。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="a"><a class="chip done" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1031&q=1" target="_blank" rel="noopener" aria-label="離鄉背井，開啟教育部辭典"><span class="badge badge-done">✓ 範例</span><span class="word">離鄉背井</span><span class="phon"><span class="syl">ㄌㄧˊ</span> <span class="syl">ㄒㄧㄤ</span> <span class="syl">ㄅㄟˋ</span> <span class="syl">ㄐㄧㄥˇ</span></span><span class="def">離開故鄉，到外地生活。</span><span class="go">教育部辭典 ↗</span></a></td></tr><tr><th class="rowhead" scope="row"><span class="cat cat-b">b</span>四字語詞</th><td class="cell" data-cat="b"><span class="none">—</span></td><td class="cell" data-cat="b"><span class="none">—</span></td><td class="cell" data-cat="b"><span class="none">—</span></td><td class="cell" data-cat="b"><span class="none">—</span></td><td class="cell" data-cat="b"><span class="none">—</span></td><td class="cell" data-cat="b"><span class="none">—</span></td></tr><tr><th class="rowhead" scope="row"><span class="cat cat-c">c</span>語詞</th><td class="cell" data-cat="c"><span class="none">—</span></td><td class="cell" data-cat="c"><span class="none">—</span></td><td class="cell" data-cat="c"><a class="chip done" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=72897&q=1&word=%E9%AE%AD%E9%AD%9A" target="_blank" rel="noopener" aria-label="鮭魚，開啟教育部辭典"><span class="badge badge-done">✓ 範例</span><span class="word">鮭魚</span><span class="phon"><span class="syl">ㄍㄨㄟ</span> <span class="syl">ㄩˊ</span></span><span class="def">一種洄游性魚類，肉質鮮美。</span><span class="go">教育部辭典 ↗</span></a></td><td class="cell" data-cat="c"><span class="none">—</span></td><td class="cell" data-cat="c"><span class="none">—</span></td><td class="cell" data-cat="c"><span class="none">—</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+</div>
+
+<footer>
+  <p>資料來源：<a href="https://dict.idioms.moe.edu.tw/" target="_blank" rel="noopener">教育部《成語典》</a>、
+  <a href="https://dict.revised.moe.edu.tw/" target="_blank" rel="noopener">教育部《重編國語辭典修訂本》</a>。
+  釋義為簡要整理，完整解釋、典故與例句請點各字詞連結。</p>
+  <p>排列方式：每個生字一欄，a 成語 → b 四字語詞 → c 語詞；標「課文」的是這課出現的語詞。</p>
+  <p>小提醒：教育部辭典偶爾會先給空白頁，按一下重新整理（或再點一次連結）就會出現內容。</p>
+</footer>
+
+<script>
+(function () {
+  var btn = document.getElementById('density');
+  var KEY = 'ch2-density';
+  function apply(fit) {
+    document.body.classList.toggle('fit', fit);
+    btn.textContent = fit ? '切換大字（好抄寫）' : '切換全覽（一頁看全部生字）';
+    btn.setAttribute('aria-pressed', fit ? 'true' : 'false');
+  }
+  var saved = false;
+  try { saved = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  apply(saved);
+  btn.addEventListener('click', function () {
+    var fit = !document.body.classList.contains('fit');
+    apply(fit);
+    try { localStorage.setItem(KEY, fit ? '1' : '0'); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>
