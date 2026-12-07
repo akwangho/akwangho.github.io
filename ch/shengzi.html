@@ -40,7 +40,16 @@ body{
 }
 @media (min-width:1024px){ body{font-size:19px} }
 
-header{padding:38px 20px 26px;text-align:center;border-bottom:1px solid var(--line)}
+header{padding:38px 20px 26px;text-align:center;border-bottom:1px solid var(--line);position:relative}
+.back{
+  position:absolute;top:14px;left:16px;display:inline-block;
+  font-size:.84rem;font-weight:800;color:var(--soft);text-decoration:none;
+  border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--card);
+}
+.back:hover,.back:focus-visible{color:var(--red);border-color:var(--red);outline:none}
+@media (max-width:700px){
+  .back{position:static;margin-bottom:12px}
+}
 .eyebrow{
   display:inline-block;font-size:.76rem;letter-spacing:.18em;font-weight:800;
   color:var(--red);background:rgba(178,58,48,.08);border-radius:999px;
@@ -267,6 +276,7 @@ footer a:hover{color:var(--red)}
 <body>
 
 <header>
+  <a class="back" href="index.html">← 回目錄</a>
   <span class="eyebrow">南一國語（五乙）· 生字練習</span>
   <h1>生字 <span class="accent">成語 / 語詞</span> 對照表</h1>
   <p>依課本頁碼 33 → 35 排列 · 每個生字最多 3 個選項 · 點字詞可開啟教育部辭典</p>
@@ -376,6 +386,7 @@ footer a:hover{color:var(--red)}
   釋義為簡要整理，完整解釋、典故與例句請點各字詞連結。</p>
   <p>排列方式：每個生字一欄，a 成語 → b 四字語詞 → c 語詞；課本已出現的語詞（課文、語詞表、習作）都已避開。</p>
   <p>小提醒：教育部辭典偶爾會先給空白頁，按一下重新整理（或再點一次連結）就會出現內容。</p>
+  <p><a href="index.html">← 回目錄</a></p>
 </footer>
 
 <div class="reason" id="reason" hidden>
@@ -390,7 +401,7 @@ footer a:hover{color:var(--red)}
 <script>
 (function () {
   var btn = document.getElementById('density');
-  var KEY = 'ch2-density';
+  var KEY = 'ch-shengzi-density';
   function apply(fit) {
     document.body.classList.toggle('fit', fit);
     btn.textContent = fit ? '切換大字（好抄寫）' : '切換全覽（一頁看全部生字）';

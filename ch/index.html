@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>語詞解釋 — 南一國語（五乙）</title>
+<title>國語學習資料 — 南一國語（五乙）</title>
 <style>
 :root{
   --paper:#fdfaf3;
@@ -110,6 +110,30 @@ header p{margin-top:12px;font-size:1rem;color:var(--ink-soft);line-height:1.7}
 .src a{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor}
 .src a:hover{color:var(--jade)}
 
+/* ── toc ──────────────────────────────── */
+.toc{margin-top:32px}
+.toc h2{font-size:.82rem;letter-spacing:.2em;color:var(--ink-soft);font-weight:800;margin-bottom:12px}
+.toc-grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:820px){ .toc-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.toc-card{
+  display:block;position:relative;text-decoration:none;color:inherit;
+  background:var(--card);border:1.5px solid var(--line);border-radius:18px;
+  padding:20px 22px;box-shadow:var(--shadow);
+  transition:border-color .12s ease,transform .12s ease;
+}
+.toc-card:hover,.toc-card:focus-visible{border-color:var(--jade);transform:translateY(-1px);outline:none}
+.toc-kicker{
+  display:inline-block;font-size:.74rem;font-weight:800;letter-spacing:.08em;
+  color:var(--jade);background:var(--jade-soft);border-radius:999px;padding:3px 10px;
+}
+.toc-card strong{display:block;font-size:1.35rem;font-weight:900;letter-spacing:.03em;margin-top:9px}
+.toc-meta{display:block;font-size:.85rem;color:var(--ink-soft);line-height:1.7;margin-top:5px}
+.toc-go{display:inline-block;margin-top:9px;font-size:.85rem;font-weight:800;color:var(--amber)}
+.section-head{margin-top:50px;padding-top:26px;border-top:1px solid var(--line)}
+.section-head h2{font-size:1.6rem;font-weight:900;letter-spacing:.04em}
+.section-head p{color:var(--ink-soft);font-size:.95rem;margin-top:4px}
+#yuci{scroll-margin-top:16px}
+
 /* ── footer ───────────────────────────── */
 footer{max-width:1120px;margin:52px auto 0;padding:0 22px;text-align:center;font-size:.82rem;color:var(--ink-soft)}
 footer a{color:var(--jade);text-decoration:none}
@@ -126,12 +150,36 @@ footer a{color:var(--jade);text-decoration:none}
 <body>
 
 <header>
-  <span class="eyebrow">南一國語 五乙 · 詞語練習</span>
-  <h1>語詞<span class="accent">解釋</span></h1>
-  <p>依課本照片順序排列，共 24 個語詞<br>釋義以教育部《重編國語辭典修訂本》為第一優先</p>
+  <span class="eyebrow">南一國語 五乙 · 學習資料</span>
+  <h1>國語<span class="accent">學習資料</span></h1>
+  <p>生字成語／語詞對照表、語詞解釋，兩個主題都在這裡<br>釋義以教育部《重編國語辭典修訂本》為第一優先</p>
 </header>
 
 <div class="wrap">
+
+  <nav class="toc" aria-labelledby="toc-title">
+    <h2 id="toc-title">目錄</h2>
+    <div class="toc-grid">
+      <a class="toc-card" href="shengzi.html">
+        <span class="toc-kicker">生字 · 18 字</span>
+        <strong>生字成語／語詞對照表</strong>
+        <span class="toc-meta">第 33–35 頁 · a 成語／b 四字語詞／c 語詞<br>建立於 2026-12-07 18:59</span>
+        <span class="toc-go">開啟 →</span>
+      </a>
+      <a class="toc-card" href="#yuci">
+        <span class="toc-kicker">語詞 · 24 個</span>
+        <strong>語詞解釋</strong>
+        <span class="toc-meta">依課本照片順序 · 含 9 個新補充<br>建立於 2026-12-02 20:33</span>
+        <span class="toc-go">跳到本頁 ↓</span>
+      </a>
+    </div>
+  </nav>
+
+  <section id="yuci">
+  <div class="section-head">
+    <h2>語詞解釋</h2>
+    <p>依課本照片順序排列，共 24 個語詞；釋義以《重編國語辭典修訂本》為第一優先。</p>
+  </div>
 
   <div class="notice">
     <strong>這頁補了 9 個原本還沒寫的語詞：</strong>爭執、慰問、畢業、相聚、翻修、磊落、坦誠、區分、敵對（標示「新補充」）。其餘 15 個是已經寫好的，放在原本的位置一起對照。<br>
@@ -455,11 +503,13 @@ footer a{color:var(--jade);text-decoration:none}
     </article>
 
   </div>
+  </section>
 
 </div>
 
 <footer>
   <p>主要來源：<a href="https://dict.revised.moe.edu.tw/" target="_blank" rel="noopener">教育部《重編國語辭典修訂本》</a> ／ 例句補充：<a href="https://dict.concised.moe.edu.tw/" target="_blank" rel="noopener">《國語辭典簡編本》</a></p>
+  <p><a href="shengzi.html">生字成語／語詞對照表 →</a></p>
 </footer>
 
 </body>
