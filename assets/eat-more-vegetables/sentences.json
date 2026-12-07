@@ -5,10 +5,11 @@
   "generated": "2026-12-06",
   "count": 100,
   "audioVolume": {
-    "gain": 1.125,
-    "boost": 0.125,
-    "macOSVolumeSteps": 2,
-    "filter": "volume=1.125000:precision=double,alimiter=limit=0.999:level=false:latency=true",
+    "gain": 1.995262,
+    "boost": 0.995262,
+    "gainDb": 6.0,
+    "targetDecibels": 6.0,
+    "filter": "volume=1.995262:precision=double,alimiter=limit=0.999:level=false:latency=true",
     "source": "Applied once to source WAV samples before the single Opus/AAC encode; playback must not boost again"
   },
   "selection": {
@@ -89,8 +90,8 @@
       "focus": "My",
       "level": 2,
       "duration": 3.05,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/001.webm",
         "m4a": "audio/001.m4a"
@@ -119,8 +120,8 @@
       "focus": "Ah",
       "level": 2,
       "duration": 3.65,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/002.webm",
         "m4a": "audio/002.m4a"
@@ -149,8 +150,8 @@
       "focus": "vegetables",
       "level": 2,
       "duration": 3.37,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/003.webm",
         "m4a": "audio/003.m4a"
@@ -179,8 +180,8 @@
       "focus": "vegetables",
       "level": 1,
       "duration": 1.29,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/004.webm",
         "m4a": "audio/004.m4a"
@@ -209,8 +210,8 @@
       "focus": "vegetables",
       "level": 2,
       "duration": 3.71,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/005.webm",
         "m4a": "audio/005.m4a"
@@ -239,8 +240,8 @@
       "focus": "Lots",
       "level": 1,
       "duration": 1.95,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/006.webm",
         "m4a": "audio/006.m4a"
@@ -269,8 +270,8 @@
       "focus": "Now",
       "level": 1,
       "duration": 1.21,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/007.webm",
         "m4a": "audio/007.m4a"
@@ -299,8 +300,8 @@
       "focus": "But",
       "level": 3,
       "duration": 4.69,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/008.webm",
         "m4a": "audio/008.m4a"
@@ -329,8 +330,8 @@
       "focus": "vegetable",
       "level": 2,
       "duration": 4.35,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/009.webm",
         "m4a": "audio/009.m4a"
@@ -359,8 +360,8 @@
       "focus": "healthy",
       "level": 2,
       "duration": 4.17,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/010.webm",
         "m4a": "audio/010.m4a"
@@ -389,8 +390,8 @@
       "focus": "Let's",
       "level": 2,
       "duration": 2.71,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/011.webm",
         "m4a": "audio/011.m4a"
@@ -419,8 +420,8 @@
       "focus": "Vegetables",
       "level": 1,
       "duration": 3.79,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/012.webm",
         "m4a": "audio/012.m4a"
@@ -449,8 +450,8 @@
       "focus": "cook",
       "level": 3,
       "duration": 7.57,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/013.webm",
         "m4a": "audio/013.m4a"
@@ -479,8 +480,8 @@
       "focus": "Lettuce",
       "level": 2,
       "duration": 5.65,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/014.webm",
         "m4a": "audio/014.m4a"
@@ -509,8 +510,8 @@
       "focus": "cook",
       "level": 2,
       "duration": 4.57,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/015.webm",
         "m4a": "audio/015.m4a"
@@ -539,8 +540,8 @@
       "focus": "cook",
       "level": 2,
       "duration": 5.93,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/016.webm",
         "m4a": "audio/016.m4a"
@@ -569,8 +570,8 @@
       "focus": "vegetables",
       "level": 2,
       "duration": 5.95,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/017.webm",
         "m4a": "audio/017.m4a"
@@ -599,8 +600,8 @@
       "focus": "vegetables",
       "level": 1,
       "duration": 4.89,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/018.webm",
         "m4a": "audio/018.m4a"
@@ -629,8 +630,8 @@
       "focus": "Well",
       "level": 2,
       "duration": 3.43,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/019.webm",
         "m4a": "audio/019.m4a"
@@ -659,8 +660,8 @@
       "focus": "What",
       "level": 1,
       "duration": 1.33,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/020.webm",
         "m4a": "audio/020.m4a"
@@ -689,8 +690,8 @@
       "focus": "I",
       "level": 2,
       "duration": 3.85,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/021.webm",
         "m4a": "audio/021.m4a"
@@ -719,8 +720,8 @@
       "focus": "Vegetables",
       "level": 1,
       "duration": 1.55,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/022.webm",
         "m4a": "audio/022.m4a"
@@ -749,8 +750,8 @@
       "focus": "vegetables",
       "level": 1,
       "duration": 1.91,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/023.webm",
         "m4a": "audio/023.m4a"
@@ -779,8 +780,8 @@
       "focus": "vegetables",
       "level": 1,
       "duration": 2.23,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/024.webm",
         "m4a": "audio/024.m4a"
@@ -809,8 +810,8 @@
       "focus": "raw",
       "level": 1,
       "duration": 2.69,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/025.webm",
         "m4a": "audio/025.m4a"
@@ -839,8 +840,8 @@
       "focus": "Some",
       "level": 2,
       "duration": 2.67,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/026.webm",
         "m4a": "audio/026.m4a"
@@ -869,8 +870,8 @@
       "focus": "cook",
       "level": 2,
       "duration": 3.15,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/027.webm",
         "m4a": "audio/027.m4a"
@@ -899,8 +900,8 @@
       "focus": "And",
       "level": 3,
       "duration": 6.65,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/028.webm",
         "m4a": "audio/028.m4a"
@@ -929,8 +930,8 @@
       "focus": "Well",
       "level": 2,
       "duration": 2.83,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/029.webm",
         "m4a": "audio/029.m4a"
@@ -959,8 +960,8 @@
       "focus": "Right",
       "level": 2,
       "duration": 6.71,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/030.webm",
         "m4a": "audio/030.m4a"
@@ -989,8 +990,8 @@
       "focus": "Thank",
       "level": 1,
       "duration": 4.03,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/031.webm",
         "m4a": "audio/031.m4a"
@@ -1019,8 +1020,8 @@
       "focus": "I",
       "level": 1,
       "duration": 1.71,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/032.webm",
         "m4a": "audio/032.m4a"
@@ -1049,8 +1050,8 @@
       "focus": "I",
       "level": 1,
       "duration": 1.47,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/033.webm",
         "m4a": "audio/033.m4a"
@@ -1079,8 +1080,8 @@
       "focus": "Those",
       "level": 1,
       "duration": 1.89,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/034.webm",
         "m4a": "audio/034.m4a"
@@ -1109,8 +1110,8 @@
       "focus": "But",
       "level": 1,
       "duration": 1.09,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/035.webm",
         "m4a": "audio/035.m4a"
@@ -1139,8 +1140,8 @@
       "focus": "vegetables",
       "level": 3,
       "duration": 8.13,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/036.webm",
         "m4a": "audio/036.m4a"
@@ -1169,8 +1170,8 @@
       "focus": "vegetables",
       "level": 2,
       "duration": 4.13,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/037.webm",
         "m4a": "audio/037.m4a"
@@ -1199,8 +1200,8 @@
       "focus": "Well",
       "level": 2,
       "duration": 4.09,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/038.webm",
         "m4a": "audio/038.m4a"
@@ -1229,8 +1230,8 @@
       "focus": "vegetables",
       "level": 2,
       "duration": 5.43,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/039.webm",
         "m4a": "audio/039.m4a"
@@ -1259,8 +1260,8 @@
       "focus": "lettuce",
       "level": 2,
       "duration": 7.79,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/040.webm",
         "m4a": "audio/040.m4a"
@@ -1289,8 +1290,8 @@
       "focus": "tomatoes",
       "level": 3,
       "duration": 8.11,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/041.webm",
         "m4a": "audio/041.m4a"
@@ -1319,8 +1320,8 @@
       "focus": "vegetables",
       "level": 2,
       "duration": 2.57,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/042.webm",
         "m4a": "audio/042.m4a"
@@ -1349,8 +1350,8 @@
       "focus": "vegetables",
       "level": 2,
       "duration": 2.79,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/043.webm",
         "m4a": "audio/043.m4a"
@@ -1379,8 +1380,8 @@
       "focus": "Lettuce",
       "level": 2,
       "duration": 4.43,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/044.webm",
         "m4a": "audio/044.m4a"
@@ -1409,8 +1410,8 @@
       "focus": "green",
       "level": 3,
       "duration": 4.41,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/045.webm",
         "m4a": "audio/045.m4a"
@@ -1439,8 +1440,8 @@
       "focus": "cook",
       "level": 2,
       "duration": 3.15,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/046.webm",
         "m4a": "audio/046.m4a"
@@ -1469,8 +1470,8 @@
       "focus": "cook",
       "level": 2,
       "duration": 3.53,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/047.webm",
         "m4a": "audio/047.m4a"
@@ -1499,8 +1500,8 @@
       "focus": "raw",
       "level": 2,
       "duration": 2.21,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/048.webm",
         "m4a": "audio/048.m4a"
@@ -1529,8 +1530,8 @@
       "focus": "Raw",
       "level": 2,
       "duration": 3.75,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/049.webm",
         "m4a": "audio/049.m4a"
@@ -1559,8 +1560,8 @@
       "focus": "raw",
       "level": 2,
       "duration": 5.11,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/050.webm",
         "m4a": "audio/050.m4a"
@@ -1589,8 +1590,8 @@
       "focus": "cooked",
       "level": 2,
       "duration": 2.61,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/051.webm",
         "m4a": "audio/051.m4a"
@@ -1619,8 +1620,8 @@
       "focus": "raw",
       "level": 2,
       "duration": 3.27,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/052.webm",
         "m4a": "audio/052.m4a"
@@ -1649,8 +1650,8 @@
       "focus": "healthy",
       "level": 1,
       "duration": 1.91,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/053.webm",
         "m4a": "audio/053.m4a"
@@ -1679,8 +1680,8 @@
       "focus": "Raw",
       "level": 1,
       "duration": 2.53,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/054.webm",
         "m4a": "audio/054.m4a"
@@ -1709,8 +1710,8 @@
       "focus": "cook",
       "level": 1,
       "duration": 1.97,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/055.webm",
         "m4a": "audio/055.m4a"
@@ -1739,8 +1740,8 @@
       "focus": "cook",
       "level": 2,
       "duration": 4.01,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/056.webm",
         "m4a": "audio/056.m4a"
@@ -1769,8 +1770,8 @@
       "focus": "cook",
       "level": 2,
       "duration": 4.93,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/057.webm",
         "m4a": "audio/057.m4a"
@@ -1799,8 +1800,8 @@
       "focus": "recipes",
       "level": 1,
       "duration": 1.95,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/058.webm",
         "m4a": "audio/058.m4a"
@@ -1829,8 +1830,8 @@
       "focus": "vegetables",
       "level": 2,
       "duration": 4.73,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/059.webm",
         "m4a": "audio/059.m4a"
@@ -1859,8 +1860,8 @@
       "focus": "cabbage",
       "level": 3,
       "duration": 5.43,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/060.webm",
         "m4a": "audio/060.m4a"
@@ -1889,8 +1890,8 @@
       "focus": "Corn",
       "level": 1,
       "duration": 3.03,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/061.webm",
         "m4a": "audio/061.m4a"
@@ -1919,8 +1920,8 @@
       "focus": "corn",
       "level": 3,
       "duration": 7.21,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/062.webm",
         "m4a": "audio/062.m4a"
@@ -1949,8 +1950,8 @@
       "focus": "cook",
       "level": 2,
       "duration": 4.59,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/063.webm",
         "m4a": "audio/063.m4a"
@@ -1979,8 +1980,8 @@
       "focus": "green",
       "level": 1,
       "duration": 1.99,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/064.webm",
         "m4a": "audio/064.m4a"
@@ -2009,8 +2010,8 @@
       "focus": "beans",
       "level": 2,
       "duration": 3.99,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/065.webm",
         "m4a": "audio/065.m4a"
@@ -2039,8 +2040,8 @@
       "focus": "green",
       "level": 3,
       "duration": 7.29,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/066.webm",
         "m4a": "audio/066.m4a"
@@ -2069,8 +2070,8 @@
       "focus": "Usually",
       "level": 2,
       "duration": 2.29,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/067.webm",
         "m4a": "audio/067.m4a"
@@ -2099,8 +2100,8 @@
       "focus": "And",
       "level": 1,
       "duration": 2.01,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/068.webm",
         "m4a": "audio/068.m4a"
@@ -2129,8 +2130,8 @@
       "focus": "And",
       "level": 2,
       "duration": 1.99,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/069.webm",
         "m4a": "audio/069.m4a"
@@ -2159,8 +2160,8 @@
       "focus": "green",
       "level": 2,
       "duration": 6.23,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/070.webm",
         "m4a": "audio/070.m4a"
@@ -2189,8 +2190,8 @@
       "focus": "It's",
       "level": 1,
       "duration": 1.21,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/071.webm",
         "m4a": "audio/071.m4a"
@@ -2219,8 +2220,8 @@
       "focus": "Just",
       "level": 2,
       "duration": 3.07,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/072.webm",
         "m4a": "audio/072.m4a"
@@ -2249,8 +2250,8 @@
       "focus": "vegetables",
       "level": 3,
       "duration": 5.11,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/073.webm",
         "m4a": "audio/073.m4a"
@@ -2279,8 +2280,8 @@
       "focus": "cabbage",
       "level": 1,
       "duration": 2.97,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/074.webm",
         "m4a": "audio/074.m4a"
@@ -2309,8 +2310,8 @@
       "focus": "raw",
       "level": 1,
       "duration": 2.39,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/075.webm",
         "m4a": "audio/075.m4a"
@@ -2339,8 +2340,8 @@
       "focus": "green",
       "level": 2,
       "duration": 3.81,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/076.webm",
         "m4a": "audio/076.m4a"
@@ -2369,8 +2370,8 @@
       "focus": "Corn",
       "level": 1,
       "duration": 3.37,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/077.webm",
         "m4a": "audio/077.m4a"
@@ -2399,8 +2400,8 @@
       "focus": "And",
       "level": 1,
       "duration": 2.47,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/078.webm",
         "m4a": "audio/078.m4a"
@@ -2429,8 +2430,8 @@
       "focus": "Now",
       "level": 2,
       "duration": 3.11,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/079.webm",
         "m4a": "audio/079.m4a"
@@ -2459,8 +2460,8 @@
       "focus": "green",
       "level": 1,
       "duration": 2.77,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/080.webm",
         "m4a": "audio/080.m4a"
@@ -2489,8 +2490,8 @@
       "focus": "corn",
       "level": 1,
       "duration": 2.59,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/081.webm",
         "m4a": "audio/081.m4a"
@@ -2519,8 +2520,8 @@
       "focus": "vegetable",
       "level": 2,
       "duration": 3.99,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/082.webm",
         "m4a": "audio/082.m4a"
@@ -2549,8 +2550,8 @@
       "focus": "cook",
       "level": 1,
       "duration": 1.77,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/083.webm",
         "m4a": "audio/083.m4a"
@@ -2579,8 +2580,8 @@
       "focus": "These",
       "level": 1,
       "duration": 3.53,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/084.webm",
         "m4a": "audio/084.m4a"
@@ -2609,8 +2610,8 @@
       "focus": "They",
       "level": 2,
       "duration": 3.03,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/085.webm",
         "m4a": "audio/085.m4a"
@@ -2639,8 +2640,8 @@
       "focus": "onions",
       "level": 1,
       "duration": 2.67,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/086.webm",
         "m4a": "audio/086.m4a"
@@ -2669,8 +2670,8 @@
       "focus": "lettuce",
       "level": 1,
       "duration": 2.69,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/087.webm",
         "m4a": "audio/087.m4a"
@@ -2699,8 +2700,8 @@
       "focus": "Friends",
       "level": 1,
       "duration": 1.61,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/088.webm",
         "m4a": "audio/088.m4a"
@@ -2729,8 +2730,8 @@
       "focus": "vegetables",
       "level": 1,
       "duration": 2.69,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/089.webm",
         "m4a": "audio/089.m4a"
@@ -2759,8 +2760,8 @@
       "focus": "vegetables",
       "level": 1,
       "duration": 2.67,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/090.webm",
         "m4a": "audio/090.m4a"
@@ -2789,8 +2790,8 @@
       "focus": "sandwiches",
       "level": 1,
       "duration": 2.25,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/091.webm",
         "m4a": "audio/091.m4a"
@@ -2819,8 +2820,8 @@
       "focus": "corn",
       "level": 1,
       "duration": 1.25,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/092.webm",
         "m4a": "audio/092.m4a"
@@ -2849,8 +2850,8 @@
       "focus": "vegetables",
       "level": 1,
       "duration": 2.63,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/093.webm",
         "m4a": "audio/093.m4a"
@@ -2879,8 +2880,8 @@
       "focus": "Oh",
       "level": 1,
       "duration": 1.57,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/094.webm",
         "m4a": "audio/094.m4a"
@@ -2909,8 +2910,8 @@
       "focus": "cooked",
       "level": 2,
       "duration": 2.69,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/095.webm",
         "m4a": "audio/095.m4a"
@@ -2939,8 +2940,8 @@
       "focus": "vegetables",
       "level": 2,
       "duration": 4.45,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/096.webm",
         "m4a": "audio/096.m4a"
@@ -2969,8 +2970,8 @@
       "focus": "vegetables",
       "level": 3,
       "duration": 4.87,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/097.webm",
         "m4a": "audio/097.m4a"
@@ -2999,8 +3000,8 @@
       "focus": "cook",
       "level": 2,
       "duration": 2.49,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/098.webm",
         "m4a": "audio/098.m4a"
@@ -3029,8 +3030,8 @@
       "focus": "cook",
       "level": 2,
       "duration": 2.41,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/099.webm",
         "m4a": "audio/099.m4a"
@@ -3059,8 +3060,8 @@
       "focus": "recipes",
       "level": 1,
       "duration": 2.35,
-      "volumeGain": 1.125,
-      "volumeBoost": 0.125,
+      "volumeGain": 1.995262,
+      "volumeBoost": 0.995262,
       "audio": {
         "opus": "audio/100.webm",
         "m4a": "audio/100.m4a"

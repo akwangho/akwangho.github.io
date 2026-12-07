@@ -18,8 +18,9 @@ MANIFEST_PATH = ROOT / "scripts/eat-more-clear-selection.json"
 DATA_PATH = DATA_DIR / "sentences.json"
 WAV_PATH = ROOT / "scripts/.cache/dfgUcVVO-KI-source.wav"
 SRT_PATH = ROOT / "eng/sub/2026-12-04-eat-more-vegetables-shadowing-100.srt"
-VOLUME_GAIN = 1.125
-AUDIO_FILTER = "volume=1.125000:precision=double,alimiter=limit=0.999:level=false:latency=true"
+VOLUME_GAIN = 1.995262  # 10 ** (6 / 20): clearly audible +6 dB mastering.
+VOLUME_GAIN_DB = 6.0
+AUDIO_FILTER = "volume=1.995262:precision=double,alimiter=limit=0.999:level=false:latency=true"
 
 
 def timestamp(seconds: float) -> str:
@@ -42,7 +43,7 @@ def cut_one(row: dict) -> None:
          "-c:a", "libopus", "-b:a", "32k", str(base.with_suffix(".webm"))],
         ["ffmpeg", "-v", "error", "-y", "-i", str(WAV_PATH),
          "-ss", f"{start:.4f}", "-to", f"{end:.4f}", "-af", AUDIO_FILTER, "-vn", "-ac", "1", "-ar", "44100",
-         "-c:a", "aac", "-b:a", "64k", str(base.with_suffix(".m4a"))],
+         "-c:a", "aac", "-b:a", "128k", str(base.with_suffix(".m4a"))],
     ]
     for command in commands:
         subprocess.run(command, check=True)
@@ -76,7 +77,8 @@ def main() -> None:
         "audioVolume": {
             "gain": VOLUME_GAIN,
             "boost": round(VOLUME_GAIN - 1.0, 6),
-            "macOSVolumeSteps": 2,
+            "gainDb": VOLUME_GAIN_DB,
+            "targetDecibels": VOLUME_GAIN_DB,
             "filter": AUDIO_FILTER,
             "source": "Applied once to source WAV samples before the single Opus/AAC encode; playback must not boost again",
         },
