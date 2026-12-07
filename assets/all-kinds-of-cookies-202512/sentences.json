@@ -1,0 +1,3420 @@
+{
+  "title": "all-kinds-of-cookies-202512",
+  "source": "https://www.youtube.com/watch?v=m1rpbQ4tSfU",
+  "count": 100,
+  "audioVolume": {
+    "gain": 5.623413,
+    "boost": 4.623413,
+    "gainDb": 15.0,
+    "targetDecibels": 15.0,
+    "filter": "volume=5.623413:precision=double,alimiter=limit=0.5:level=false:latency=true",
+    "source": "Applied once to source WAV samples before the single Opus/AAC encode; playback must not boost again"
+  },
+  "selection": {
+    "method": "anchored MMS_FA CTC + independent clip transcription",
+    "boundary": "at most 55ms lead / 75ms tail with neighbor guards"
+  },
+  "groups": [],
+  "sentences": [
+    {
+      "id": 1,
+      "group": 1,
+      "sourceIndex": 1,
+      "text": "I am Maria and I'm Garrett.",
+      "zh": "我是瑪麗亞，我是蓋瑞。",
+      "visualScene": "Medium two-shot in a bright teaching studio: a monkey host in the foreground gives a self-introductory wave, then gestures toward a smiling man beside her. A curved desk and pastel wall panels are completely blank.",
+      "style": "",
+      "focus": "introductions",
+      "level": 1,
+      "source": {
+        "start": 38.54,
+        "end": 41.08
+      },
+      "clip": {
+        "start": 38.485,
+        "end": 41.155
+      },
+      "duration": 2.67,
+      "quality": {
+        "ctc": 0.9931,
+        "firstWord": 0.9968,
+        "lastWord": 0.9913,
+        "gapBefore": 0.46,
+        "gapAfter": 0.32,
+        "speechRate": 2.3622
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/001.webm",
+        "m4a": "audio/001.m4a"
+      }
+    },
+    {
+      "id": 2,
+      "group": 1,
+      "sourceIndex": 5,
+      "text": "I love to eat cookies.",
+      "zh": "我喜歡吃餅乾。",
+      "visualScene": "Close-up at a sunny hilltop picnic: a monkey leans forward to bite a cookie from a small plate, eyes bright with delight. A cloth, fruit, and wildflowers surround it; all items are plain and unmarked.",
+      "style": "",
+      "focus": "eating cookies",
+      "level": 1,
+      "source": {
+        "start": 50.45,
+        "end": 52.09
+      },
+      "clip": {
+        "start": 50.395,
+        "end": 52.165
+      },
+      "duration": 1.77,
+      "quality": {
+        "ctc": 0.9859,
+        "firstWord": 0.9979,
+        "lastWord": 0.9596,
+        "gapBefore": 0.8,
+        "gapAfter": 0.28,
+        "speechRate": 3.0488
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/002.webm",
+        "m4a": "audio/002.m4a"
+      }
+    },
+    {
+      "id": 3,
+      "group": 1,
+      "sourceIndex": 9,
+      "text": "Other similar kinds of snacks might be chips or even crackers, but cookies are sweet.",
+      "zh": "其他類似的零食可能是洋芋片，甚至是薄脆餅，但餅乾是甜的。",
+      "visualScene": "Overhead tabletop scene: a monkey sits between a bowl of potato chips, a plate of plain crackers, and a plate of cookies, reaching decisively toward the sweet cookies. No packaging or marked surfaces.",
+      "style": "",
+      "focus": "sweet snack comparison",
+      "level": 1,
+      "source": {
+        "start": 62.13,
+        "end": 69.53
+      },
+      "clip": {
+        "start": 62.075,
+        "end": 69.605
+      },
+      "duration": 7.53,
+      "quality": {
+        "ctc": 0.9856,
+        "firstWord": 0.9918,
+        "lastWord": 0.9991,
+        "gapBefore": 0.54,
+        "gapAfter": 0.9,
+        "speechRate": 2.027
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/003.webm",
+        "m4a": "audio/003.m4a"
+      }
+    },
+    {
+      "id": 4,
+      "group": 1,
+      "sourceIndex": 12,
+      "text": "We can make cookies at home or we can buy them at a store.",
+      "zh": "我們可以在家做餅乾，也可以在商店買餅乾。",
+      "visualScene": "Elevated cutaway view of a cozy home beside a neighborhood shop: the monkey bakes cookies on the home side and chooses loose cookies from a plain display tray on the shop side. Every surface is unmarked.",
+      "style": "",
+      "focus": "homemade or store-bought",
+      "level": 1,
+      "source": {
+        "start": 75.81,
+        "end": 80.41
+      },
+      "clip": {
+        "start": 75.755,
+        "end": 80.485
+      },
+      "duration": 4.73,
+      "quality": {
+        "ctc": 0.9839,
+        "firstWord": 0.9988,
+        "lastWord": 0.9995,
+        "gapBefore": 0.48,
+        "gapAfter": 0.54,
+        "speechRate": 3.0435
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/004.webm",
+        "m4a": "audio/004.m4a"
+      }
+    },
+    {
+      "id": 5,
+      "group": 1,
+      "sourceIndex": 16,
+      "text": "We'll learn all about that today.",
+      "zh": "我們今天會全面了解這個主題。",
+      "visualScene": "Low-angle wide shot in a teaching studio: a monkey teacher rolls out a completely blank demonstration mat beside cookie ingredients, a mixing bowl, and an oven mitt, ready for a full hands-on lesson. The backdrop is blank.",
+      "style": "",
+      "focus": "today's lesson",
+      "level": 1,
+      "source": {
+        "start": 96.15,
+        "end": 97.79
+      },
+      "clip": {
+        "start": 96.095,
+        "end": 97.865
+      },
+      "duration": 1.77,
+      "quality": {
+        "ctc": 0.9825,
+        "firstWord": 0.9243,
+        "lastWord": 0.9954,
+        "gapBefore": 0.44,
+        "gapAfter": 0.44,
+        "speechRate": 3.6585
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/005.webm",
+        "m4a": "audio/005.m4a"
+      }
+    },
+    {
+      "id": 6,
+      "group": 1,
+      "sourceIndex": 18,
+      "text": "Cookies are a sweet treat.",
+      "zh": "餅乾是一種甜食。",
+      "visualScene": "Macro-style café scene: a monkey holds a cookie just above a small dessert plate, savoring its sweet aroma with closed eyes. A cup of tea and a plain napkin sit softly blurred in the background.",
+      "style": "",
+      "focus": "sweet treat",
+      "level": 1,
+      "source": {
+        "start": 102.41,
+        "end": 104.29
+      },
+      "clip": {
+        "start": 102.355,
+        "end": 104.365
+      },
+      "duration": 2.01,
+      "quality": {
+        "ctc": 0.9999,
+        "firstWord": 0.9998,
+        "lastWord": 0.9998,
+        "gapBefore": null,
+        "gapAfter": 0.82,
+        "speechRate": 2.6596
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/006.webm",
+        "m4a": "audio/006.m4a"
+      }
+    },
+    {
+      "id": 7,
+      "group": 1,
+      "sourceIndex": 19,
+      "text": "You can enjoy them at a party and you can give them as gifts too.",
+      "zh": "你可以在派對上享用餅乾，也可以把餅乾當禮物送人。",
+      "visualScene": "Garden party scene at golden hour: a monkey offers a ribbon-tied, completely plain box of cookies to a rabbit while other guests enjoy cookies nearby. Balloons and streamers carry no patterns or markings.",
+      "style": "",
+      "focus": "party treats and gifts",
+      "level": 1,
+      "source": {
+        "start": 105.11,
+        "end": 110.51
+      },
+      "clip": {
+        "start": 105.055,
+        "end": 110.585
+      },
+      "duration": 5.53,
+      "quality": {
+        "ctc": 0.9758,
+        "firstWord": 0.9999,
+        "lastWord": 0.9991,
+        "gapBefore": 0.82,
+        "gapAfter": 1.08,
+        "speechRate": 2.7778
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/007.webm",
+        "m4a": "audio/007.m4a"
+      }
+    },
+    {
+      "id": 8,
+      "group": 1,
+      "sourceIndex": 20,
+      "text": "You can bake cookies at home or buy them at a store.",
+      "zh": "你可以在家烤餅乾，或在商店買餅乾。",
+      "visualScene": "Village courtyard composition: a monkey wearing an oven mitt holds a tray of homemade cookies on one side and a shopping basket of store-bought cookies on the other. A home window and plain shop doorway frame the choice.",
+      "style": "",
+      "focus": "bake or buy",
+      "level": 1,
+      "source": {
+        "start": 111.59,
+        "end": 115.53
+      },
+      "clip": {
+        "start": 111.535,
+        "end": 115.605
+      },
+      "duration": 4.07,
+      "quality": {
+        "ctc": 0.9903,
+        "firstWord": 0.9999,
+        "lastWord": 0.9561,
+        "gapBefore": 1.08,
+        "gapAfter": 1.08,
+        "speechRate": 3.0457
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/008.webm",
+        "m4a": "audio/008.m4a"
+      }
+    },
+    {
+      "id": 9,
+      "group": 1,
+      "sourceIndex": 21,
+      "text": "Some cookies are soft and chewy.",
+      "zh": "有些餅乾柔軟又有嚼勁。",
+      "visualScene": "Park-bench close-up: a monkey gently pulls a soft cookie apart, revealing a tender, slightly stretchy interior. Its paws and delighted face stay sharp while trees and a bicycle blur behind it; no marked objects.",
+      "style": "",
+      "focus": "soft and chewy texture",
+      "level": 1,
+      "source": {
+        "start": 116.59,
+        "end": 119.21
+      },
+      "clip": {
+        "start": 116.535,
+        "end": 119.285
+      },
+      "duration": 2.75,
+      "quality": {
+        "ctc": 0.9999,
+        "firstWord": 0.9999,
+        "lastWord": 0.9996,
+        "gapBefore": 1.08,
+        "gapAfter": 1.0,
+        "speechRate": 2.2901
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/009.webm",
+        "m4a": "audio/009.m4a"
+      }
+    },
+    {
+      "id": 10,
+      "group": 1,
+      "sourceIndex": 22,
+      "text": "Others are hard and crunchy.",
+      "zh": "有些則又硬又酥脆。",
+      "visualScene": "Porch-step detail shot: a monkey bites a firm, crisp cookie, with a clean broken piece and a few crumbs on a plain plate. Hard cookie edges contrast with the monkey's satisfied expression.",
+      "style": "",
+      "focus": "hard and crunchy texture",
+      "level": 1,
+      "source": {
+        "start": 120.23,
+        "end": 122.31
+      },
+      "clip": {
+        "start": 120.175,
+        "end": 122.385
+      },
+      "duration": 2.21,
+      "quality": {
+        "ctc": 0.9999,
+        "firstWord": 0.9998,
+        "lastWord": 0.9999,
+        "gapBefore": 1.0,
+        "gapAfter": 1.08,
+        "speechRate": 2.4038
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/010.webm",
+        "m4a": "audio/010.m4a"
+      }
+    },
+    {
+      "id": 11,
+      "group": 1,
+      "sourceIndex": 23,
+      "text": "Chocolate Chip Cookies are very popular.",
+      "zh": "巧克力豆餅乾非常受歡迎。",
+      "visualScene": "High-angle view of a bustling community fair: a monkey at the center shares chocolate chip cookies from a large tray as many animal visitors gather eagerly around. Booths, containers, and bunting are completely blank.",
+      "style": "",
+      "focus": "popular chocolate chip cookies",
+      "level": 1,
+      "source": {
+        "start": 123.37,
+        "end": 126.07
+      },
+      "clip": {
+        "start": 123.315,
+        "end": 126.145
+      },
+      "duration": 2.83,
+      "quality": {
+        "ctc": 0.9949,
+        "firstWord": 0.9913,
+        "lastWord": 0.9958,
+        "gapBefore": 1.08,
+        "gapAfter": 1.2,
+        "speechRate": 2.2222
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/011.webm",
+        "m4a": "audio/011.m4a"
+      }
+    },
+    {
+      "id": 12,
+      "group": 1,
+      "sourceIndex": 24,
+      "text": "Peanut Butter Cookies are also good.",
+      "zh": "花生醬餅乾也很好吃。",
+      "visualScene": "Forest picnic close-up: a monkey tastes a peanut butter cookie beside an unlabeled open jar of peanut butter and a few peanuts. A squirrel watches from a stool; all containers and surfaces are unmarked.",
+      "style": "",
+      "focus": "peanut butter cookies",
+      "level": 1,
+      "source": {
+        "start": 127.29,
+        "end": 130.03
+      },
+      "clip": {
+        "start": 127.235,
+        "end": 130.105
+      },
+      "duration": 2.87,
+      "quality": {
+        "ctc": 0.9999,
+        "firstWord": 0.9998,
+        "lastWord": 0.9999,
+        "gapBefore": 1.2,
+        "gapAfter": 0.98,
+        "speechRate": 2.1898
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/012.webm",
+        "m4a": "audio/012.m4a"
+      }
+    },
+    {
+      "id": 13,
+      "group": 1,
+      "sourceIndex": 25,
+      "text": "Sugar cookies are nice too.",
+      "zh": "砂糖餅乾也很不錯。",
+      "visualScene": "Outdoor café overhead shot: a monkey lifts a simple round sugar cookie from a plate, sparkling sugar crystals catching the light. A plain teapot, cup, and vase of flowers complete the quiet scene.",
+      "style": "",
+      "focus": "sugar cookies",
+      "level": 1,
+      "source": {
+        "start": 131.01,
+        "end": 132.87
+      },
+      "clip": {
+        "start": 130.955,
+        "end": 132.945
+      },
+      "duration": 1.99,
+      "quality": {
+        "ctc": 0.9994,
+        "firstWord": 0.9999,
+        "lastWord": 0.9978,
+        "gapBefore": 0.98,
+        "gapAfter": 1.06,
+        "speechRate": 2.6882
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/013.webm",
+        "m4a": "audio/013.m4a"
+      }
+    },
+    {
+      "id": 14,
+      "group": 1,
+      "sourceIndex": 27,
+      "text": "Taste every kind of cookie and find your favorite!",
+      "zh": "品嚐每一種餅乾，找出你的最愛！",
+      "visualScene": "Long buffet table viewed from above: a monkey samples cookies of many shapes and finishes, moving along the table with a small tasting plate while a rabbit friend watches. No labels or marked decorations.",
+      "style": "",
+      "focus": "tasting and choosing favorites",
+      "level": 1,
+      "source": {
+        "start": 139.41,
+        "end": 143.33
+      },
+      "clip": {
+        "start": 139.355,
+        "end": 143.405
+      },
+      "duration": 4.05,
+      "quality": {
+        "ctc": 0.9991,
+        "firstWord": 0.9999,
+        "lastWord": 0.9993,
+        "gapBefore": 0.7,
+        "gapAfter": 1.18,
+        "speechRate": 2.2959
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/014.webm",
+        "m4a": "audio/014.m4a"
+      }
+    },
+    {
+      "id": 15,
+      "group": 1,
+      "sourceIndex": 28,
+      "text": "Thanks so much, Maria.",
+      "zh": "瑪麗亞，非常謝謝你。",
+      "visualScene": "Studio thank-you scene: a monkey faces Maria, a smiling adult woman, with both paws together in a grateful bow. A small plate of cookies rests between them; the desk and background panels are blank.",
+      "style": "",
+      "focus": "thanking Maria",
+      "level": 1,
+      "source": {
+        "start": 144.51,
+        "end": 145.79
+      },
+      "clip": {
+        "start": 144.455,
+        "end": 145.865
+      },
+      "duration": 1.41,
+      "quality": {
+        "ctc": 0.997,
+        "firstWord": 0.9999,
+        "lastWord": 0.9885,
+        "gapBefore": 1.18,
+        "gapAfter": 0.58,
+        "speechRate": 3.125
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/015.webm",
+        "m4a": "audio/015.m4a"
+      }
+    },
+    {
+      "id": 16,
+      "group": 1,
+      "sourceIndex": 39,
+      "text": "Ooh, I wish she had offered me some.",
+      "zh": "噢，真希望她剛才有分我一些。",
+      "visualScene": "Three-quarter close-up in a garden: a monkey with empty paws watches wistfully as a woman offers cookies to other guests nearby. The untouched serving plate and the monkey's longing expression dominate the frame; decorations are unmarked.",
+      "style": "",
+      "focus": "wishing for cookies",
+      "level": 1,
+      "source": {
+        "start": 291.64,
+        "end": 294.24
+      },
+      "clip": {
+        "start": 291.585,
+        "end": 294.315
+      },
+      "duration": 2.73,
+      "quality": {
+        "ctc": 0.9317,
+        "firstWord": 0.9955,
+        "lastWord": 0.9712,
+        "gapBefore": 0.9,
+        "gapAfter": 0.68,
+        "speechRate": 3.0769
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/016.webm",
+        "m4a": "audio/016.m4a"
+      }
+    },
+    {
+      "id": 17,
+      "group": 1,
+      "sourceIndex": 40,
+      "text": "She made these chocolate chip cookies for a party, which is happening tonight.",
+      "zh": "她為今晚舉行的派對做了這些巧克力豆餅乾。",
+      "visualScene": "The reference monkey proudly presents a large tray of freshly baked chocolate chip cookies at a cozy evening house party, with warm string lights, plain colorful decorations, empty cups, and friends arriving in the background; all decorations and party items are completely blank.",
+      "style": "",
+      "focus": "chocolate chip cookies",
+      "level": 1,
+      "source": {
+        "start": 294.92,
+        "end": 300.8
+      },
+      "clip": {
+        "start": 294.865,
+        "end": 300.875
+      },
+      "duration": 6.01,
+      "quality": {
+        "ctc": 0.9117,
+        "firstWord": 0.668,
+        "lastWord": 0.9977,
+        "gapBefore": 0.68,
+        "gapAfter": 0.58,
+        "speechRate": 2.2109
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/017.webm",
+        "m4a": "audio/017.m4a"
+      }
+    },
+    {
+      "id": 18,
+      "group": 1,
+      "sourceIndex": 44,
+      "text": "Yeah, chocolate chip cookies are some of the most popular kinds.",
+      "zh": "對，巧克力豆餅乾是最受歡迎的餅乾之一。",
+      "visualScene": "Wide crowd scene on a community lawn: a monkey lifts a tray of chocolate chip cookies while an enthusiastic semicircle of children and animals gathers around. Blank blankets and plain tables keep attention on the popular treats.",
+      "style": "",
+      "focus": "popular cookie variety",
+      "level": 1,
+      "source": {
+        "start": 309.58,
+        "end": 313.7
+      },
+      "clip": {
+        "start": 309.525,
+        "end": 313.775
+      },
+      "duration": 4.25,
+      "quality": {
+        "ctc": 0.9359,
+        "firstWord": 0.9997,
+        "lastWord": 0.9984,
+        "gapBefore": 0.24,
+        "gapAfter": 0.46,
+        "speechRate": 2.6699
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/018.webm",
+        "m4a": "audio/018.m4a"
+      }
+    },
+    {
+      "id": 19,
+      "group": 1,
+      "sourceIndex": 47,
+      "text": "A party is a fun event.",
+      "zh": "派對是有趣的活動。",
+      "visualScene": "Sweeping view of a backyard celebration: a monkey dances joyfully among friends beneath plain colorful streamers, with games, fruit, and cookie platters around the lawn. Everyone is active and smiling; no marked party items.",
+      "style": "",
+      "focus": "fun party",
+      "level": 1,
+      "source": {
+        "start": 321.56,
+        "end": 323.52
+      },
+      "clip": {
+        "start": 321.505,
+        "end": 323.595
+      },
+      "duration": 2.09,
+      "quality": {
+        "ctc": 0.9664,
+        "firstWord": 1.0,
+        "lastWord": 0.9996,
+        "gapBefore": 0.58,
+        "gapAfter": 0.2,
+        "speechRate": 3.0612
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/019.webm",
+        "m4a": "audio/019.m4a"
+      }
+    },
+    {
+      "id": 20,
+      "group": 1,
+      "sourceIndex": 48,
+      "text": "You can invite friends to come, and you can make yummy things, such as chocolate chip cookies.",
+      "zh": "你可以邀請朋友來，也可以做好吃的東西，例如巧克力豆餅乾。",
+      "visualScene": "Deep-focus garden-gate scene: a monkey welcomes arriving friends with one paw and carries a tray of freshly baked chocolate chip cookies in the other. A baking table is visible behind it; all props are unmarked.",
+      "style": "",
+      "focus": "inviting friends and baking",
+      "level": 1,
+      "source": {
+        "start": 323.72,
+        "end": 329.5
+      },
+      "clip": {
+        "start": 323.665,
+        "end": 329.575
+      },
+      "duration": 5.91,
+      "quality": {
+        "ctc": 0.996,
+        "firstWord": 0.999,
+        "lastWord": 0.9995,
+        "gapBefore": 0.2,
+        "gapAfter": 0.36,
+        "speechRate": 2.9412
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/020.webm",
+        "m4a": "audio/020.m4a"
+      }
+    },
+    {
+      "id": 21,
+      "group": 1,
+      "sourceIndex": 49,
+      "text": "It's always a good idea to bring tasty things to a party.",
+      "zh": "帶美味的食物去參加派對，總是個好主意。",
+      "visualScene": "Long shot along a flower-lined path: a monkey approaches an outdoor party carrying a cloth-lined basket filled with appetizing cookies. Friends turn eagerly as it arrives; the plain gift box and decorations have no markings.",
+      "style": "",
+      "focus": "bringing party food",
+      "level": 1,
+      "source": {
+        "start": 329.86,
+        "end": 334.44
+      },
+      "clip": {
+        "start": 329.805,
+        "end": 334.515
+      },
+      "duration": 4.71,
+      "quality": {
+        "ctc": 0.9705,
+        "firstWord": 0.9817,
+        "lastWord": 0.9997,
+        "gapBefore": 0.36,
+        "gapAfter": 0.52,
+        "speechRate": 2.6201
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/021.webm",
+        "m4a": "audio/021.m4a"
+      }
+    },
+    {
+      "id": 22,
+      "group": 1,
+      "sourceIndex": 50,
+      "text": "Well, James is happy to try one of these cookies, and it sounds like he enjoys it.",
+      "zh": "嗯，詹姆斯很樂意試吃其中一塊餅乾，而且聽起來他很喜歡。",
+      "visualScene": "Medium close-up on a studio stool: a monkey named James happily tries one cookie from a small assortment, smiling after the first bite. A host watches nearby; the background and furniture are completely unmarked.",
+      "style": "",
+      "focus": "James enjoys a cookie",
+      "level": 1,
+      "source": {
+        "start": 334.96,
+        "end": 340.1
+      },
+      "clip": {
+        "start": 334.905,
+        "end": 340.175
+      },
+      "duration": 5.27,
+      "quality": {
+        "ctc": 0.9328,
+        "firstWord": 0.9684,
+        "lastWord": 0.9996,
+        "gapBefore": 0.52,
+        "gapAfter": 0.42,
+        "speechRate": 3.3074
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/022.webm",
+        "m4a": "audio/022.m4a"
+      }
+    },
+    {
+      "id": 23,
+      "group": 1,
+      "sourceIndex": 51,
+      "text": "Yes, it does.",
+      "zh": "對，確實如此。",
+      "visualScene": "Tight reaction shot in a studio corner: a monkey nods firmly in agreement while looking toward a contented friend holding a cookie. An adult host smiles beside them against a plain, softly lit backdrop.",
+      "style": "",
+      "focus": "agreement",
+      "level": 1,
+      "source": {
+        "start": 340.52,
+        "end": 341.7
+      },
+      "clip": {
+        "start": 340.465,
+        "end": 341.775
+      },
+      "duration": 1.31,
+      "quality": {
+        "ctc": 0.9977,
+        "firstWord": 0.9941,
+        "lastWord": 0.9994,
+        "gapBefore": 0.42,
+        "gapAfter": 0.44,
+        "speechRate": 2.5424
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/023.webm",
+        "m4a": "audio/023.m4a"
+      }
+    },
+    {
+      "id": 24,
+      "group": 1,
+      "sourceIndex": 53,
+      "text": "Does James like it?",
+      "zh": "詹姆斯喜歡嗎？",
+      "visualScene": "Picnic-table medium shot: a monkey host gestures curiously toward James, a boy holding a cookie, then turns to a rabbit friend with raised eyebrows. Plates and blanket are plain, with no visible markings.",
+      "style": "",
+      "focus": "asking about preference",
+      "level": 1,
+      "source": {
+        "start": 346.68,
+        "end": 347.78
+      },
+      "clip": {
+        "start": 346.625,
+        "end": 347.855
+      },
+      "duration": 1.23,
+      "quality": {
+        "ctc": 0.9414,
+        "firstWord": 0.7672,
+        "lastWord": 0.9997,
+        "gapBefore": 1.42,
+        "gapAfter": 0.38,
+        "speechRate": 3.6364
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/024.webm",
+        "m4a": "audio/024.m4a"
+      }
+    },
+    {
+      "id": 25,
+      "group": 1,
+      "sourceIndex": 57,
+      "text": "Now, this is one kind of cookie.",
+      "zh": "現在，這是一種餅乾。",
+      "visualScene": "Educational studio spotlight: a monkey presents a single type of cookie on a plain pedestal, holding one sample beside the tray. A completely blank demonstration board stands behind it in a symmetrical composition.",
+      "style": "",
+      "focus": "one cookie kind",
+      "level": 1,
+      "source": {
+        "start": 353.04,
+        "end": 355.8
+      },
+      "clip": {
+        "start": 352.985,
+        "end": 355.875
+      },
+      "duration": 2.89,
+      "quality": {
+        "ctc": 0.9336,
+        "firstWord": 0.9928,
+        "lastWord": 0.9868,
+        "gapBefore": 0.6,
+        "gapAfter": 0.48,
+        "speechRate": 2.5362
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/025.webm",
+        "m4a": "audio/025.m4a"
+      }
+    },
+    {
+      "id": 26,
+      "group": 1,
+      "sourceIndex": 58,
+      "text": "Some of them are soft and chewy.",
+      "zh": "其中有些餅乾柔軟又有嚼勁。",
+      "visualScene": "High-angle picnic-table scene: a monkey gently presses several soft cookies and pulls one apart to show its chewy center, separating them from firmer cookies. Plain plates and napkins keep the textures clear.",
+      "style": "",
+      "focus": "soft chewy assortment",
+      "level": 1,
+      "source": {
+        "start": 356.28,
+        "end": 358.42
+      },
+      "clip": {
+        "start": 356.225,
+        "end": 358.495
+      },
+      "duration": 2.27,
+      "quality": {
+        "ctc": 0.9529,
+        "firstWord": 0.9447,
+        "lastWord": 0.9997,
+        "gapBefore": 0.48,
+        "gapAfter": 1.12,
+        "speechRate": 3.271
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/026.webm",
+        "m4a": "audio/026.m4a"
+      }
+    },
+    {
+      "id": 27,
+      "group": 1,
+      "sourceIndex": 60,
+      "text": "I really like soft and chewy cookies.",
+      "zh": "我真的很喜歡柔軟又有嚼勁的餅乾。",
+      "visualScene": "Window-seat close-up on a rainy afternoon: a monkey hugs a plate of soft cookies and stretches one slowly between its paws, beaming at the chewy texture. Blank cushions and a plain mug surround it.",
+      "style": "",
+      "focus": "liking soft chewy cookies",
+      "level": 1,
+      "source": {
+        "start": 369.4,
+        "end": 372.2
+      },
+      "clip": {
+        "start": 369.345,
+        "end": 372.275
+      },
+      "duration": 2.93,
+      "quality": {
+        "ctc": 0.9226,
+        "firstWord": 0.8824,
+        "lastWord": 0.8545,
+        "gapBefore": 0.56,
+        "gapAfter": 0.38,
+        "speechRate": 2.5
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/027.webm",
+        "m4a": "audio/027.m4a"
+      }
+    },
+    {
+      "id": 28,
+      "group": 1,
+      "sourceIndex": 61,
+      "text": "They're actually my favorite.",
+      "zh": "它們其實是我的最愛。",
+      "visualScene": "Overhead personal-snack scene: a monkey places a soft, chewy cookie at the center of its plate while moving other treats aside, clearly choosing its favorite. A plain ribbon and flower mark the special choice without symbols.",
+      "style": "",
+      "focus": "favorite cookies",
+      "level": 1,
+      "source": {
+        "start": 372.58,
+        "end": 374.64
+      },
+      "clip": {
+        "start": 372.525,
+        "end": 374.715
+      },
+      "duration": 2.19,
+      "quality": {
+        "ctc": 0.9641,
+        "firstWord": 0.8574,
+        "lastWord": 0.9999,
+        "gapBefore": 0.38,
+        "gapAfter": 0.52,
+        "speechRate": 1.9417
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/028.webm",
+        "m4a": "audio/028.m4a"
+      }
+    },
+    {
+      "id": 29,
+      "group": 1,
+      "sourceIndex": 69,
+      "text": "I love chewy cookies is today's calendar phrase.",
+      "zh": "「我喜歡有嚼勁的餅乾」是今天的日曆短句。",
+      "visualScene": "Teaching-studio demonstration: a monkey presenter holds a chewy cookie beside a completely blank desktop flip calendar and gestures toward the empty page. Medium low-angle view; all studio panels and props are blank.",
+      "style": "",
+      "focus": "calendar phrase",
+      "level": 1,
+      "source": {
+        "start": 445.16,
+        "end": 449.52
+      },
+      "clip": {
+        "start": 445.105,
+        "end": 449.595
+      },
+      "duration": 4.49,
+      "quality": {
+        "ctc": 0.9168,
+        "firstWord": 0.9988,
+        "lastWord": 0.9981,
+        "gapBefore": 1.02,
+        "gapAfter": null,
+        "speechRate": 1.8349
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/029.webm",
+        "m4a": "audio/029.m4a"
+      }
+    },
+    {
+      "id": 30,
+      "group": 1,
+      "sourceIndex": 74,
+      "text": "Yeah, they're tasty, right?",
+      "zh": "對，它們很好吃，對吧？",
+      "visualScene": "Treehouse-balcony two-shot: a monkey finishes a delicious cookie and turns to its rabbit friend with an expectant smile, silently asking for agreement. The friend nods over a shared plain plate at sunset.",
+      "style": "",
+      "focus": "confirming cookies are tasty",
+      "level": 1,
+      "source": {
+        "start": 469.83,
+        "end": 472.55
+      },
+      "clip": {
+        "start": 469.775,
+        "end": 472.625
+      },
+      "duration": 2.85,
+      "quality": {
+        "ctc": 0.9722,
+        "firstWord": 0.908,
+        "lastWord": 0.9991,
+        "gapBefore": 0.64,
+        "gapAfter": 1.38,
+        "speechRate": 1.4706
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/030.webm",
+        "m4a": "audio/030.m4a"
+      }
+    },
+    {
+      "id": 31,
+      "group": 1,
+      "sourceIndex": 80,
+      "text": "No, I'm still chewing this one.",
+      "zh": "沒有，我還在嚼這一塊。",
+      "visualScene": "Lakeside picnic close-up: a monkey with puffed cheeks is still chewing one cookie and gently shakes its head as a friend offers another. The half-eaten cookie and patient expression are central; all items are unmarked.",
+      "style": "",
+      "focus": "still chewing",
+      "level": 1,
+      "source": {
+        "start": 486.55,
+        "end": 489.73
+      },
+      "clip": {
+        "start": 486.495,
+        "end": 489.805
+      },
+      "duration": 3.31,
+      "quality": {
+        "ctc": 0.9987,
+        "firstWord": 0.9989,
+        "lastWord": 0.9968,
+        "gapBefore": null,
+        "gapAfter": 1.36,
+        "speechRate": 1.8868
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/031.webm",
+        "m4a": "audio/031.m4a"
+      }
+    },
+    {
+      "id": 32,
+      "group": 1,
+      "sourceIndex": 81,
+      "text": "Yeah, I love chewy cookies.",
+      "zh": "對，我喜歡有嚼勁的餅乾。",
+      "visualScene": "Forest-hammock scene: a monkey lounges comfortably while pulling a chewy cookie into two slowly separating halves, smiling at the texture. Dappled light and hanging leaves frame the relaxed moment; no marked props.",
+      "style": "",
+      "focus": "loving chewy cookies",
+      "level": 1,
+      "source": {
+        "start": 491.09,
+        "end": 492.85
+      },
+      "clip": {
+        "start": 491.035,
+        "end": 492.925
+      },
+      "duration": 1.89,
+      "quality": {
+        "ctc": 0.9984,
+        "firstWord": 0.998,
+        "lastWord": 0.9991,
+        "gapBefore": 1.36,
+        "gapAfter": null,
+        "speechRate": 2.8409
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/032.webm",
+        "m4a": "audio/032.m4a"
+      }
+    },
+    {
+      "id": 33,
+      "group": 1,
+      "sourceIndex": 87,
+      "text": "I think he would like some more, but he says, no, thanks.",
+      "zh": "我覺得他會想再吃一些，但他說：「不用了，謝謝。」",
+      "visualScene": "Side-view party-table scene: a monkey glances longingly at a plate of cookies yet raises a polite open palm to decline another from an adult host. Its restrained expression carries the moment; decorations are plain.",
+      "style": "",
+      "focus": "politely declining more",
+      "level": 1,
+      "source": {
+        "start": 512.8,
+        "end": 516.48
+      },
+      "clip": {
+        "start": 512.745,
+        "end": 516.555
+      },
+      "duration": 3.81,
+      "quality": {
+        "ctc": 0.9576,
+        "firstWord": 0.9945,
+        "lastWord": 0.8322,
+        "gapBefore": 0.84,
+        "gapAfter": 0.42,
+        "speechRate": 3.2609
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/033.webm",
+        "m4a": "audio/033.m4a"
+      }
+    },
+    {
+      "id": 34,
+      "group": 1,
+      "sourceIndex": 88,
+      "text": "You need them for the party.",
+      "zh": "你辦派對需要這些餅乾。",
+      "visualScene": "Overhead party-preparation canopy: a monkey carefully packs cookies into a plain box beside folded napkins, unpatterned streamers, and simple balloons. A ready serving tray nearby shows the treats are intended for the party.",
+      "style": "",
+      "focus": "cookies for the party",
+      "level": 1,
+      "source": {
+        "start": 516.9,
+        "end": 518.92
+      },
+      "clip": {
+        "start": 516.845,
+        "end": 518.995
+      },
+      "duration": 2.15,
+      "quality": {
+        "ctc": 0.9912,
+        "firstWord": 0.9993,
+        "lastWord": 0.957,
+        "gapBefore": 0.42,
+        "gapAfter": 0.62,
+        "speechRate": 2.9703
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/034.webm",
+        "m4a": "audio/034.m4a"
+      }
+    },
+    {
+      "id": 35,
+      "group": 1,
+      "sourceIndex": 91,
+      "text": "Something else you could say is, I'm okay, which means, no, I don't need any more.",
+      "zh": "你也可以說「我還好」，意思就是「不用了，我不需要再吃了」。",
+      "visualScene": "Teaching-studio role-play: a monkey smiles gently and raises an open palm to decline more cookies from another host, demonstrating a polite refusal. A large demonstration board behind them is completely blank.",
+      "style": "",
+      "focus": "saying I'm okay",
+      "level": 1,
+      "source": {
+        "start": 532.0,
+        "end": 538.76
+      },
+      "clip": {
+        "start": 531.945,
+        "end": 538.835
+      },
+      "duration": 6.89,
+      "quality": {
+        "ctc": 0.9938,
+        "firstWord": 0.9844,
+        "lastWord": 0.9406,
+        "gapBefore": 0.82,
+        "gapAfter": 0.58,
+        "speechRate": 2.3669
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/035.webm",
+        "m4a": "audio/035.m4a"
+      }
+    },
+    {
+      "id": 36,
+      "group": 1,
+      "sourceIndex": 94,
+      "text": "If James wants another or if we want some, maybe there's enough.",
+      "zh": "如果詹姆斯想再吃一塊，或是我們想吃一些，或許餅乾還夠。",
+      "visualScene": "High-angle picnic scene: a monkey lifts the lid of a plain cookie tin and inspects the few remaining cookies while James and two friends wait hopefully. The open table setting leaves the outcome uncertain.",
+      "style": "",
+      "focus": "enough cookies left",
+      "level": 1,
+      "source": {
+        "start": 546.66,
+        "end": 551.36
+      },
+      "clip": {
+        "start": 546.605,
+        "end": 551.435
+      },
+      "duration": 4.83,
+      "quality": {
+        "ctc": 0.9633,
+        "firstWord": 0.9978,
+        "lastWord": 0.9995,
+        "gapBefore": 0.42,
+        "gapAfter": 0.48,
+        "speechRate": 2.5532
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/036.webm",
+        "m4a": "audio/036.m4a"
+      }
+    },
+    {
+      "id": 37,
+      "group": 1,
+      "sourceIndex": 95,
+      "text": "Yes, I would love to try one or two of Sarah's chocolate chip cookies.",
+      "zh": "是的，我很想嚐嚐一、兩塊莎拉的巧克力豆餅乾。",
+      "visualScene": "Garden-table close-up: a monkey eagerly reaches toward two chocolate chip cookies offered by Sarah on a plain plate. Sarah's welcoming hands and the monkey's delighted face dominate the frame; no containers have labels.",
+      "style": "",
+      "focus": "trying Sarah's cookies",
+      "level": 1,
+      "source": {
+        "start": 551.84,
+        "end": 556.9
+      },
+      "clip": {
+        "start": 551.785,
+        "end": 556.975
+      },
+      "duration": 5.19,
+      "quality": {
+        "ctc": 0.9889,
+        "firstWord": 0.9999,
+        "lastWord": 0.9973,
+        "gapBefore": 0.48,
+        "gapAfter": 0.52,
+        "speechRate": 2.7668
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/037.webm",
+        "m4a": "audio/037.m4a"
+      }
+    },
+    {
+      "id": 38,
+      "group": 1,
+      "sourceIndex": 96,
+      "text": "We might even go to her party and have some there.",
+      "zh": "我們甚至可能會去參加她的派對，在那裡吃一些。",
+      "visualScene": "View through an open garden doorway: a monkey and a friend arrive at Sarah's lively patio party as she offers them a plate of cookies. Wide deep focus connects their arrival with the treats inside.",
+      "style": "",
+      "focus": "attending her party",
+      "level": 1,
+      "source": {
+        "start": 557.42,
+        "end": 560.06
+      },
+      "clip": {
+        "start": 557.365,
+        "end": 560.135
+      },
+      "duration": 2.77,
+      "quality": {
+        "ctc": 0.9955,
+        "firstWord": 0.9951,
+        "lastWord": 0.9988,
+        "gapBefore": 0.52,
+        "gapAfter": 0.4,
+        "speechRate": 4.1667
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/038.webm",
+        "m4a": "audio/038.m4a"
+      }
+    },
+    {
+      "id": 39,
+      "group": 1,
+      "sourceIndex": 97,
+      "text": "Ooh, that would be fun.",
+      "zh": "噢，那會很有趣。",
+      "visualScene": "Garden-party reaction shot: a monkey claps excitedly as Sarah welcomes it inside, with plain confetti pieces floating through the air and friends laughing beyond. The monkey's joyful anticipation fills the foreground.",
+      "style": "",
+      "focus": "excited anticipation",
+      "level": 1,
+      "source": {
+        "start": 560.46,
+        "end": 561.62
+      },
+      "clip": {
+        "start": 560.405,
+        "end": 561.695
+      },
+      "duration": 1.29,
+      "quality": {
+        "ctc": 0.9989,
+        "firstWord": 0.9999,
+        "lastWord": 0.998,
+        "gapBefore": 0.4,
+        "gapAfter": 0.48,
+        "speechRate": 4.3103
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/039.webm",
+        "m4a": "audio/039.m4a"
+      }
+    },
+    {
+      "id": 40,
+      "group": 1,
+      "sourceIndex": 98,
+      "text": "All right, friends, it's time for a quick break.",
+      "zh": "好了，朋友們，現在是短暫休息的時間。",
+      "visualScene": "Quiet studio wide shot: a monkey host settles into a cozy armchair for a short break, setting a cookie plate on a side table. Studio curtains, a blank backdrop, and unmarked equipment frame the pause.",
+      "style": "",
+      "focus": "quick show break",
+      "level": 1,
+      "source": {
+        "start": 562.1,
+        "end": 564.26
+      },
+      "clip": {
+        "start": 562.045,
+        "end": 564.335
+      },
+      "duration": 2.29,
+      "quality": {
+        "ctc": 0.9192,
+        "firstWord": 0.9962,
+        "lastWord": 0.8461,
+        "gapBefore": 0.48,
+        "gapAfter": 0.24,
+        "speechRate": 4.1667
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/040.webm",
+        "m4a": "audio/040.m4a"
+      }
+    },
+    {
+      "id": 41,
+      "group": 1,
+      "sourceIndex": 99,
+      "text": "We'll be right back with more.",
+      "zh": "我們馬上回來，繼續帶來更多內容。",
+      "visualScene": "The reference monkey and a friendly cohost wave cheerfully from a bright television studio during a brief pause, with a camera in the foreground, comfortable chairs, and several completely blank panels and screens; no readable markings anywhere.",
+      "style": "",
+      "focus": "be right back",
+      "level": 1,
+      "source": {
+        "start": 564.5,
+        "end": 566.1
+      },
+      "clip": {
+        "start": 564.445,
+        "end": 566.175
+      },
+      "duration": 1.73,
+      "quality": {
+        "ctc": 0.9136,
+        "firstWord": 0.9991,
+        "lastWord": 0.7318,
+        "gapBefore": 0.24,
+        "gapAfter": 0.48,
+        "speechRate": 3.75
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/041.webm",
+        "m4a": "audio/041.m4a"
+      }
+    },
+    {
+      "id": 42,
+      "group": 1,
+      "sourceIndex": 102,
+      "text": "Welcome back to the show, everyone.",
+      "zh": "各位，歡迎回到節目。",
+      "visualScene": "Audience-level stage view: a monkey parts simple curtains and waves warmly to returning animal guests, welcoming them back to the show. A plain sofa and blank studio panels await behind it.",
+      "style": "",
+      "focus": "welcome back",
+      "level": 1,
+      "source": {
+        "start": 583.14,
+        "end": 585.12
+      },
+      "clip": {
+        "start": 583.085,
+        "end": 585.195
+      },
+      "duration": 2.11,
+      "quality": {
+        "ctc": 0.9588,
+        "firstWord": 0.9108,
+        "lastWord": 0.9886,
+        "gapBefore": null,
+        "gapAfter": 0.4,
+        "speechRate": 3.0303
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/042.webm",
+        "m4a": "audio/042.m4a"
+      }
+    },
+    {
+      "id": 43,
+      "group": 1,
+      "sourceIndex": 104,
+      "text": "Maria, do you like soft, chewy cookies?",
+      "zh": "瑪麗亞，你喜歡柔軟、有嚼勁的餅乾嗎？",
+      "visualScene": "Studio-sofa close-up: a monkey host offers Maria a soft cookie with a tender, stretchy center and looks at her inquisitively. Maria considers the treat; the coffee table and background panels are completely blank.",
+      "style": "",
+      "focus": "asking Maria's preference",
+      "level": 1,
+      "source": {
+        "start": 589.14,
+        "end": 591.84
+      },
+      "clip": {
+        "start": 589.085,
+        "end": 591.915
+      },
+      "duration": 2.83,
+      "quality": {
+        "ctc": 0.9208,
+        "firstWord": 0.9996,
+        "lastWord": 0.9995,
+        "gapBefore": 0.44,
+        "gapAfter": 0.68,
+        "speechRate": 2.5926
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/043.webm",
+        "m4a": "audio/043.m4a"
+      }
+    },
+    {
+      "id": 44,
+      "group": 1,
+      "sourceIndex": 105,
+      "text": "I do like soft, chewy cookies.",
+      "zh": "我的確喜歡柔軟、有嚼勁的餅乾。",
+      "visualScene": "Window-side café close-up: a monkey nods emphatically while biting a soft, chewy cookie, clearly confirming its preference to Maria across the table. The tender cookie interior is visible; all tableware is plain.",
+      "style": "",
+      "focus": "confirming a preference",
+      "level": 1,
+      "source": {
+        "start": 592.52,
+        "end": 594.68
+      },
+      "clip": {
+        "start": 592.465,
+        "end": 594.755
+      },
+      "duration": 2.29,
+      "quality": {
+        "ctc": 0.9984,
+        "firstWord": 0.9987,
+        "lastWord": 0.9984,
+        "gapBefore": 0.68,
+        "gapAfter": 0.2,
+        "speechRate": 2.7778
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/044.webm",
+        "m4a": "audio/044.m4a"
+      }
+    },
+    {
+      "id": 45,
+      "group": 1,
+      "sourceIndex": 112,
+      "text": "Let's get back to our conversation, friends.",
+      "zh": "朋友們，我們回到剛才的對話吧。",
+      "visualScene": "Tracking-style studio scene: a monkey returns to two facing chairs and gestures for its animal friends to resume their conversation. A blank demonstration board and empty side table sit behind them.",
+      "style": "",
+      "focus": "resuming conversation",
+      "level": 1,
+      "source": {
+        "start": 606.0,
+        "end": 608.04
+      },
+      "clip": {
+        "start": 605.945,
+        "end": 608.115
+      },
+      "duration": 2.17,
+      "quality": {
+        "ctc": 0.9433,
+        "firstWord": 0.9985,
+        "lastWord": 0.9371,
+        "gapBefore": 0.44,
+        "gapAfter": null,
+        "speechRate": 3.4314
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/045.webm",
+        "m4a": "audio/045.m4a"
+      }
+    },
+    {
+      "id": 46,
+      "group": 1,
+      "sourceIndex": 113,
+      "text": "Do you bake cookies often?",
+      "zh": "你常常烤餅乾嗎？",
+      "visualScene": "Community-garden baking scene: a monkey holding an oven mitt turns questioningly toward a rabbit baker beside a cooling rack of cookies. A small outdoor oven glows nearby; aprons and containers are unmarked.",
+      "style": "",
+      "focus": "baking frequency",
+      "level": 1,
+      "source": {
+        "start": 611.77,
+        "end": 613.37
+      },
+      "clip": {
+        "start": 611.715,
+        "end": 613.445
+      },
+      "duration": 1.73,
+      "quality": {
+        "ctc": 0.9995,
+        "firstWord": 0.9995,
+        "lastWord": 0.9996,
+        "gapBefore": null,
+        "gapAfter": 0.6,
+        "speechRate": 3.125
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/046.webm",
+        "m4a": "audio/046.m4a"
+      }
+    },
+    {
+      "id": 47,
+      "group": 1,
+      "sourceIndex": 116,
+      "text": "I make them in different shapes.",
+      "zh": "我會把餅乾做成不同的形狀。",
+      "visualScene": "Overhead outdoor worktable: a monkey presses dough with round, flower, crescent, and animal-shaped cutters, arranging the different cookie shapes on a tray. Flour dust and rolling pin add texture; no marked tools.",
+      "style": "",
+      "focus": "different cookie shapes",
+      "level": 1,
+      "source": {
+        "start": 619.41,
+        "end": 620.75
+      },
+      "clip": {
+        "start": 619.355,
+        "end": 620.825
+      },
+      "duration": 1.47,
+      "quality": {
+        "ctc": 0.9995,
+        "firstWord": 0.9998,
+        "lastWord": 0.9996,
+        "gapBefore": 0.5,
+        "gapAfter": 0.5,
+        "speechRate": 4.4776
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/047.webm",
+        "m4a": "audio/047.m4a"
+      }
+    },
+    {
+      "id": 48,
+      "group": 1,
+      "sourceIndex": 119,
+      "text": "She gives them away as gifts.",
+      "zh": "她會把餅乾送給別人當禮物。",
+      "visualScene": "Doorstep gift-giving scene: a female monkey hands ribbon-tied boxes of cookies to delighted neighbors, with more plainly wrapped gifts in her basket. The recipients' smiles and her generous gesture fill the frame.",
+      "style": "",
+      "focus": "giving cookies as gifts",
+      "level": 1,
+      "source": {
+        "start": 625.97,
+        "end": 627.75
+      },
+      "clip": {
+        "start": 625.915,
+        "end": 627.825
+      },
+      "duration": 1.91,
+      "quality": {
+        "ctc": 0.9998,
+        "firstWord": 0.9997,
+        "lastWord": 0.9998,
+        "gapBefore": 0.56,
+        "gapAfter": 0.54,
+        "speechRate": 3.3708
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/048.webm",
+        "m4a": "audio/048.m4a"
+      }
+    },
+    {
+      "id": 49,
+      "group": 1,
+      "sourceIndex": 122,
+      "text": "May I have a box?",
+      "zh": "可以給我一盒嗎？",
+      "visualScene": "Low-angle cookie-stall scene: a monkey politely holds an empty, completely plain box toward Sarah and gestures hopefully at her cookie tray. Sarah smiles back; the stall front and containers are unmarked.",
+      "style": "",
+      "focus": "requesting a box",
+      "level": 1,
+      "source": {
+        "start": 633.17,
+        "end": 634.61
+      },
+      "clip": {
+        "start": 633.115,
+        "end": 634.685
+      },
+      "duration": 1.57,
+      "quality": {
+        "ctc": 0.9972,
+        "firstWord": 0.9963,
+        "lastWord": 0.9996,
+        "gapBefore": 0.82,
+        "gapAfter": 0.8,
+        "speechRate": 3.4722
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/049.webm",
+        "m4a": "audio/049.m4a"
+      }
+    },
+    {
+      "id": 50,
+      "group": 1,
+      "sourceIndex": 127,
+      "text": "Do you bake often?",
+      "zh": "你常常烘焙嗎？",
+      "visualScene": "Campsite oven conversation: a monkey in an apron chats inquisitively with a rabbit who is lifting a tray of freshly baked buns from a small outdoor oven. Wide warm lighting; every item is unmarked.",
+      "style": "",
+      "focus": "asking about baking",
+      "level": 1,
+      "source": {
+        "start": 647.25,
+        "end": 648.95
+      },
+      "clip": {
+        "start": 647.195,
+        "end": 649.025
+      },
+      "duration": 1.83,
+      "quality": {
+        "ctc": 0.9967,
+        "firstWord": 0.9999,
+        "lastWord": 0.9957,
+        "gapBefore": 0.54,
+        "gapAfter": 0.6,
+        "speechRate": 2.3529
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/050.webm",
+        "m4a": "audio/050.m4a"
+      }
+    },
+    {
+      "id": 51,
+      "group": 1,
+      "sourceIndex": 130,
+      "text": "Well, Sarah does like to bake cookies, and she does this often.",
+      "zh": "嗯，莎拉確實喜歡烤餅乾，而且她經常這麼做。",
+      "visualScene": "Morning courtyard panorama: a monkey named Sarah slides cookies into a small oven while several other batches cool on plain racks nearby. Neighbors carrying empty plates suggest her frequent baking routine; no marked objects.",
+      "style": "",
+      "focus": "Sarah bakes often",
+      "level": 1,
+      "source": {
+        "start": 655.23,
+        "end": 661.11
+      },
+      "clip": {
+        "start": 655.175,
+        "end": 661.185
+      },
+      "duration": 6.01,
+      "quality": {
+        "ctc": 0.9146,
+        "firstWord": 0.7483,
+        "lastWord": 0.9994,
+        "gapBefore": 0.32,
+        "gapAfter": 0.44,
+        "speechRate": 2.0408
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/051.webm",
+        "m4a": "audio/051.m4a"
+      }
+    },
+    {
+      "id": 52,
+      "group": 1,
+      "sourceIndex": 137,
+      "text": "But many people do like crunchy cookies.",
+      "zh": "但許多人確實喜歡酥脆的餅乾。",
+      "visualScene": "Sunny park-amphitheater group scene: a monkey passes a plate of thin, crunchy cookies to many smiling people and animals. In the foreground, one cookie snaps crisply between its paws, scattering a few crumbs.",
+      "style": "",
+      "focus": "liking crunchy cookies",
+      "level": 1,
+      "source": {
+        "start": 683.67,
+        "end": 686.75
+      },
+      "clip": {
+        "start": 683.615,
+        "end": 686.825
+      },
+      "duration": 3.21,
+      "quality": {
+        "ctc": 0.9857,
+        "firstWord": 0.9925,
+        "lastWord": 0.9579,
+        "gapBefore": 0.42,
+        "gapAfter": 0.42,
+        "speechRate": 2.2727
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/052.webm",
+        "m4a": "audio/052.m4a"
+      }
+    },
+    {
+      "id": 53,
+      "group": 1,
+      "sourceIndex": 138,
+      "text": "And crunchy cookies are really good with a glass of milk because sometimes they can be a little dry.",
+      "zh": "而且酥脆的餅乾配一杯牛奶真的很棒，因為它們有時候會有點乾。",
+      "visualScene": "Close-up at a sunny picnic table: a monkey dips a crunchy cookie into a plain glass of milk, with crisp crumbs on a napkin and a plate of dry-looking cookies beside it.",
+      "style": "",
+      "focus": "crunchy cookies with milk",
+      "level": 1,
+      "source": {
+        "start": 687.19,
+        "end": 693.23
+      },
+      "clip": {
+        "start": 687.135,
+        "end": 693.305
+      },
+      "duration": 6.17,
+      "quality": {
+        "ctc": 0.9905,
+        "firstWord": 0.9912,
+        "lastWord": 0.9982,
+        "gapBefore": 0.42,
+        "gapAfter": 0.4,
+        "speechRate": 3.1457
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/053.webm",
+        "m4a": "audio/053.m4a"
+      }
+    },
+    {
+      "id": 54,
+      "group": 1,
+      "sourceIndex": 145,
+      "text": "Well, these are sugar cookies.",
+      "zh": "嗯，這些是砂糖餅乾。",
+      "visualScene": "Overhead view of a monkey presenting a blue plate of simple round sugar cookies at an outdoor tea table, the cookies lightly sparkling with sugar crystals.",
+      "style": "",
+      "focus": "sugar cookies",
+      "level": 1,
+      "source": {
+        "start": 709.29,
+        "end": 711.39
+      },
+      "clip": {
+        "start": 709.235,
+        "end": 711.465
+      },
+      "duration": 2.23,
+      "quality": {
+        "ctc": 0.9506,
+        "firstWord": 0.9693,
+        "lastWord": 0.8114,
+        "gapBefore": 0.46,
+        "gapAfter": 0.76,
+        "speechRate": 2.381
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/054.webm",
+        "m4a": "audio/054.m4a"
+      }
+    },
+    {
+      "id": 55,
+      "group": 1,
+      "sourceIndex": 146,
+      "text": "When we talk about sugar cookies, we're talking about really simple cookies that have a little sweetness from that sugar.",
+      "zh": "我們談到砂糖餅乾時，指的是非常簡單的餅乾，帶有來自砂糖的一絲甜味。",
+      "visualScene": "In a teaching studio, a monkey holds up a plain sugar cookie beside a small bowl of sugar and minimal baking ingredients, with a completely blank board behind it.",
+      "style": "",
+      "focus": "simple sugar cookies",
+      "level": 1,
+      "source": {
+        "start": 712.17,
+        "end": 719.79
+      },
+      "clip": {
+        "start": 712.115,
+        "end": 719.865
+      },
+      "duration": 7.75,
+      "quality": {
+        "ctc": 0.9223,
+        "firstWord": 0.9981,
+        "lastWord": 0.8886,
+        "gapBefore": 0.76,
+        "gapAfter": 0.64,
+        "speechRate": 2.6247
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/055.webm",
+        "m4a": "audio/055.m4a"
+      }
+    },
+    {
+      "id": 56,
+      "group": 1,
+      "sourceIndex": 156,
+      "text": "They are really good.",
+      "zh": "它們真的很好吃。",
+      "visualScene": "A monkey sits on a park bench and takes a delighted bite of a cookie, eyes closed with enjoyment, while a small plate of cookies rests beside it.",
+      "style": "",
+      "focus": "delicious taste",
+      "level": 1,
+      "source": {
+        "start": 739.07,
+        "end": 740.23
+      },
+      "clip": {
+        "start": 739.015,
+        "end": 740.305
+      },
+      "duration": 1.29,
+      "quality": {
+        "ctc": 0.9972,
+        "firstWord": 0.9995,
+        "lastWord": 0.9987,
+        "gapBefore": 0.34,
+        "gapAfter": 0.2,
+        "speechRate": 3.4483
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/056.webm",
+        "m4a": "audio/056.m4a"
+      }
+    },
+    {
+      "id": 57,
+      "group": 1,
+      "sourceIndex": 158,
+      "text": "And peanut butter is made from a kind of nut called peanuts.",
+      "zh": "而花生醬是由一種叫做花生的堅果製成的。",
+      "visualScene": "Side view of a monkey grinding roasted peanuts into creamy peanut butter with a stone mortar at a rustic worktable, with shelled peanuts and a completely blank glass jar nearby.",
+      "style": "",
+      "focus": "peanut butter ingredients",
+      "level": 1,
+      "source": {
+        "start": 744.29,
+        "end": 748.17
+      },
+      "clip": {
+        "start": 744.235,
+        "end": 748.245
+      },
+      "duration": 4.01,
+      "quality": {
+        "ctc": 0.9466,
+        "firstWord": 0.9834,
+        "lastWord": 0.9953,
+        "gapBefore": 0.46,
+        "gapAfter": 0.52,
+        "speechRate": 3.0928
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/057.webm",
+        "m4a": "audio/057.m4a"
+      }
+    },
+    {
+      "id": 58,
+      "group": 1,
+      "sourceIndex": 162,
+      "text": "Well, friends, we have gotten to that part of our show.",
+      "zh": "好了，朋友們，我們的節目已經進行到這個環節了。",
+      "visualScene": "Wide shot of a monkey host stepping confidently into a new area of a colorful teaching studio, gesturing to animal guests, with completely blank screens and set panels.",
+      "style": "",
+      "focus": "show segment",
+      "level": 1,
+      "source": {
+        "start": 758.63,
+        "end": 761.95
+      },
+      "clip": {
+        "start": 758.575,
+        "end": 762.025
+      },
+      "duration": 3.45,
+      "quality": {
+        "ctc": 0.9973,
+        "firstWord": 0.9888,
+        "lastWord": 0.9996,
+        "gapBefore": 0.52,
+        "gapAfter": 0.52,
+        "speechRate": 3.3133
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/058.webm",
+        "m4a": "audio/058.m4a"
+      }
+    },
+    {
+      "id": 59,
+      "group": 1,
+      "sourceIndex": 168,
+      "text": "Share them with people you love.",
+      "zh": "把它們分享給你愛的人。",
+      "visualScene": "Beneath a large shade tree, a monkey offers cookies from a woven basket to its elderly monkey parent and a close rabbit friend during an affectionate family picnic.",
+      "style": "",
+      "focus": "sharing with loved ones",
+      "level": 1,
+      "source": {
+        "start": 780.69,
+        "end": 782.37
+      },
+      "clip": {
+        "start": 780.635,
+        "end": 782.445
+      },
+      "duration": 1.81,
+      "quality": {
+        "ctc": 0.9986,
+        "firstWord": 0.9996,
+        "lastWord": 0.9999,
+        "gapBefore": 0.5,
+        "gapAfter": 0.7,
+        "speechRate": 3.5714
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/059.webm",
+        "m4a": "audio/059.m4a"
+      }
+    },
+    {
+      "id": 60,
+      "group": 1,
+      "sourceIndex": 170,
+      "text": "I love to give away cookies as a gift, too, but it's also fun to receive them.",
+      "zh": "我也喜歡把餅乾當禮物送人，不過收到餅乾也很有趣。",
+      "visualScene": "At a welcoming front door, a smiling monkey gives a ribbon-tied box of cookies to a deer while another friend offers the monkey a similar plain gift box, showing the joy of giving and receiving.",
+      "style": "",
+      "focus": "giving and receiving cookies",
+      "level": 1,
+      "source": {
+        "start": 784.01,
+        "end": 788.87
+      },
+      "clip": {
+        "start": 783.955,
+        "end": 788.945
+      },
+      "duration": 4.99,
+      "quality": {
+        "ctc": 0.9654,
+        "firstWord": 0.9935,
+        "lastWord": 0.7206,
+        "gapBefore": 0.32,
+        "gapAfter": 0.56,
+        "speechRate": 3.4979
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/060.webm",
+        "m4a": "audio/060.m4a"
+      }
+    },
+    {
+      "id": 61,
+      "group": 1,
+      "sourceIndex": 195,
+      "text": "What are some different kinds of cookies?",
+      "zh": "有哪些不同種類的餅乾呢？",
+      "visualScene": "High-angle market scene with a curious monkey leaning over an unlabeled table filled with visibly different round, ridged, stuffed, and chocolate-studded cookies on separate plain plates.",
+      "style": "",
+      "focus": "cookie varieties",
+      "level": 1,
+      "source": {
+        "start": 888.4,
+        "end": 890.36
+      },
+      "clip": {
+        "start": 888.345,
+        "end": 890.435
+      },
+      "duration": 2.09,
+      "quality": {
+        "ctc": 0.9516,
+        "firstWord": 0.9262,
+        "lastWord": 0.9761,
+        "gapBefore": 0.52,
+        "gapAfter": 0.62,
+        "speechRate": 3.5714
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/061.webm",
+        "m4a": "audio/061.m4a"
+      }
+    },
+    {
+      "id": 62,
+      "group": 1,
+      "sourceIndex": 196,
+      "text": "Well, there's peanut butter cookies, there's chocolate chip cookies, and there's sugar cookies.",
+      "zh": "有花生醬餅乾、巧克力豆餅乾，還有砂糖餅乾。",
+      "visualScene": "Top-down composition of a monkey presenting three distinct plates: crosshatched peanut butter cookies, chocolate chip cookies with visible chocolate pieces, and plain sparkling sugar cookies.",
+      "style": "",
+      "focus": "three kinds of cookies",
+      "level": 1,
+      "source": {
+        "start": 890.99,
+        "end": 896.23
+      },
+      "clip": {
+        "start": 890.935,
+        "end": 896.305
+      },
+      "duration": 5.37,
+      "quality": {
+        "ctc": 0.9705,
+        "firstWord": 0.7525,
+        "lastWord": 0.9885,
+        "gapBefore": 0.62,
+        "gapAfter": 0.42,
+        "speechRate": 2.4809
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/062.webm",
+        "m4a": "audio/062.m4a"
+      }
+    },
+    {
+      "id": 63,
+      "group": 1,
+      "sourceIndex": 199,
+      "text": "And Sarah says, sure.",
+      "zh": "莎拉說：「當然可以。」",
+      "visualScene": "Medium shot of Sarah, a friendly monkey, smiling and nodding as she offers a plain box of cookies to another monkey beside a garden gate.",
+      "style": "",
+      "focus": "agreeing to a request",
+      "level": 1,
+      "source": {
+        "start": 902.61,
+        "end": 904.39
+      },
+      "clip": {
+        "start": 902.555,
+        "end": 904.465
+      },
+      "duration": 1.91,
+      "quality": {
+        "ctc": 0.942,
+        "firstWord": 0.9751,
+        "lastWord": 0.9299,
+        "gapBefore": 0.8,
+        "gapAfter": 0.48,
+        "speechRate": 2.2472
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/063.webm",
+        "m4a": "audio/063.m4a"
+      }
+    },
+    {
+      "id": 64,
+      "group": 1,
+      "sourceIndex": 205,
+      "text": "She's able to make many different kinds.",
+      "zh": "她能做出許多不同種類的餅乾。",
+      "visualScene": "A skilled monkey baker checks cooling racks filled with many visibly different cookie shapes and textures in a cozy bakery, with plain utensils and no signage.",
+      "style": "",
+      "focus": "baking many varieties",
+      "level": 1,
+      "source": {
+        "start": 916.93,
+        "end": 919.49
+      },
+      "clip": {
+        "start": 916.875,
+        "end": 919.565
+      },
+      "duration": 2.69,
+      "quality": {
+        "ctc": 0.9548,
+        "firstWord": 0.9998,
+        "lastWord": 0.9462,
+        "gapBefore": 0.44,
+        "gapAfter": 0.26,
+        "speechRate": 2.7344
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/064.webm",
+        "m4a": "audio/064.m4a"
+      }
+    },
+    {
+      "id": 65,
+      "group": 1,
+      "sourceIndex": 208,
+      "text": "Here's your first keyword for today.",
+      "zh": "這是你今天的第一個關鍵字。",
+      "visualScene": "In a bright teaching studio, a monkey instructor presents a single completely blank card to a small group of animal learners, with an empty easel beside it.",
+      "style": "",
+      "focus": "first keyword",
+      "level": 1,
+      "source": {
+        "start": 925.85,
+        "end": 928.29
+      },
+      "clip": {
+        "start": 925.795,
+        "end": 928.365
+      },
+      "duration": 2.57,
+      "quality": {
+        "ctc": 0.998,
+        "firstWord": 0.9964,
+        "lastWord": 0.9939,
+        "gapBefore": 1.58,
+        "gapAfter": 0.92,
+        "speechRate": 2.459
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/065.webm",
+        "m4a": "audio/065.m4a"
+      }
+    },
+    {
+      "id": 66,
+      "group": 1,
+      "sourceIndex": 211,
+      "text": "Let's plan a party for her.",
+      "zh": "我們來為她籌辦一場派對吧。",
+      "visualScene": "A monkey and two friends gather around a living-room table with plain balloons, streamers, and party hats, secretly planning while a female rabbit tends flowers outside the window.",
+      "style": "",
+      "focus": "planning a party",
+      "level": 1,
+      "source": {
+        "start": 932.81,
+        "end": 934.95
+      },
+      "clip": {
+        "start": 932.755,
+        "end": 935.025
+      },
+      "duration": 2.27,
+      "quality": {
+        "ctc": 0.9953,
+        "firstWord": 0.9969,
+        "lastWord": 0.9948,
+        "gapBefore": 1.3,
+        "gapAfter": null,
+        "speechRate": 2.8037
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/066.webm",
+        "m4a": "audio/066.m4a"
+      }
+    },
+    {
+      "id": 67,
+      "group": 1,
+      "sourceIndex": 214,
+      "text": "The kids are eating chocolate chips.",
+      "zh": "孩子們正在吃巧克力豆。",
+      "visualScene": "At a low picnic table, a young monkey and two young rabbits happily eat small chocolate chips from plain bowls, with a few pieces held between their fingers.",
+      "style": "",
+      "focus": "eating chocolate chips",
+      "level": 1,
+      "source": {
+        "start": 943.2,
+        "end": 945.84
+      },
+      "clip": {
+        "start": 943.145,
+        "end": 945.915
+      },
+      "duration": 2.77,
+      "quality": {
+        "ctc": 0.9998,
+        "firstWord": 0.9998,
+        "lastWord": 0.9998,
+        "gapBefore": 1.1,
+        "gapAfter": null,
+        "speechRate": 2.2727
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/067.webm",
+        "m4a": "audio/067.m4a"
+      }
+    },
+    {
+      "id": 68,
+      "group": 1,
+      "sourceIndex": 217,
+      "text": "I like peanut butter and apples.",
+      "zh": "我喜歡花生醬和蘋果。",
+      "visualScene": "A monkey enjoys a riverside snack of crisp apple slices and a small plain bowl of peanut butter, lifting an apple slice with a contented smile.",
+      "style": "",
+      "focus": "peanut butter and apples",
+      "level": 1,
+      "source": {
+        "start": 953.04,
+        "end": 955.8
+      },
+      "clip": {
+        "start": 952.985,
+        "end": 955.875
+      },
+      "duration": 2.89,
+      "quality": {
+        "ctc": 0.9997,
+        "firstWord": 0.9998,
+        "lastWord": 0.9998,
+        "gapBefore": 1.28,
+        "gapAfter": null,
+        "speechRate": 2.1739
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/068.webm",
+        "m4a": "audio/068.m4a"
+      }
+    },
+    {
+      "id": 69,
+      "group": 1,
+      "sourceIndex": 220,
+      "text": "Don't eat too much sugar.",
+      "zh": "不要吃太多糖。",
+      "visualScene": "At a breakfast nook, a caring adult monkey gently moves a large sugar bowl away from a young monkey and slides a plate of fresh fruit within reach.",
+      "style": "",
+      "focus": "limiting sugar",
+      "level": 1,
+      "source": {
+        "start": 962.53,
+        "end": 964.53
+      },
+      "clip": {
+        "start": 962.475,
+        "end": 964.605
+      },
+      "duration": 2.13,
+      "quality": {
+        "ctc": 0.9991,
+        "firstWord": 0.999,
+        "lastWord": 0.9991,
+        "gapBefore": 1.16,
+        "gapAfter": null,
+        "speechRate": 2.5
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/069.webm",
+        "m4a": "audio/069.m4a"
+      }
+    },
+    {
+      "id": 70,
+      "group": 1,
+      "sourceIndex": 223,
+      "text": "What kind of pie do you like?",
+      "zh": "你喜歡哪一種派？",
+      "visualScene": "Inside a small bakery, a monkey gestures curiously toward several unlabeled fruit pies, nut pies, and cream pies arranged behind a clear display counter.",
+      "style": "",
+      "focus": "kinds of pie",
+      "level": 1,
+      "source": {
+        "start": 970.86,
+        "end": 973.38
+      },
+      "clip": {
+        "start": 970.805,
+        "end": 973.455
+      },
+      "duration": 2.65,
+      "quality": {
+        "ctc": 0.9916,
+        "firstWord": 0.9453,
+        "lastWord": 0.9995,
+        "gapBefore": 1.16,
+        "gapAfter": 0.9,
+        "speechRate": 2.7778
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/070.webm",
+        "m4a": "audio/070.m4a"
+      }
+    },
+    {
+      "id": 71,
+      "group": 1,
+      "sourceIndex": 224,
+      "text": "Well, friends, there are all kinds of great words there for you to practice.",
+      "zh": "好了，朋友們，這裡有各式各樣很棒的單字供你們練習。",
+      "visualScene": "A monkey language coach encourages animal learners gathered around a semicircle of completely blank cards in a studio, inviting them to practice speaking together.",
+      "style": "",
+      "focus": "practicing vocabulary",
+      "level": 1,
+      "source": {
+        "start": 974.28,
+        "end": 979.4
+      },
+      "clip": {
+        "start": 974.225,
+        "end": 979.475
+      },
+      "duration": 5.25,
+      "quality": {
+        "ctc": 0.9835,
+        "firstWord": 0.9996,
+        "lastWord": 0.7738,
+        "gapBefore": 0.9,
+        "gapAfter": 0.34,
+        "speechRate": 2.7344
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/071.webm",
+        "m4a": "audio/071.m4a"
+      }
+    },
+    {
+      "id": 72,
+      "group": 1,
+      "sourceIndex": 228,
+      "text": "Now it's your turn to use them in a sentence.",
+      "zh": "現在輪到你們用這些字詞造句了。",
+      "visualScene": "A monkey teacher steps aside and gestures toward a young rabbit who is speaking while holding a completely blank card, as the other animal students listen attentively.",
+      "style": "",
+      "focus": "making a sentence",
+      "level": 1,
+      "source": {
+        "start": 997.08,
+        "end": 999.8
+      },
+      "clip": {
+        "start": 997.025,
+        "end": 999.875
+      },
+      "duration": 2.85,
+      "quality": {
+        "ctc": 0.9986,
+        "firstWord": 0.9981,
+        "lastWord": 0.9988,
+        "gapBefore": 0.76,
+        "gapAfter": 0.74,
+        "speechRate": 3.6765
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/072.webm",
+        "m4a": "audio/072.m4a"
+      }
+    },
+    {
+      "id": 73,
+      "group": 1,
+      "sourceIndex": 233,
+      "text": "I like sugar in my iced tea.",
+      "zh": "我喜歡在冰茶裡加糖。",
+      "visualScene": "Close-up on a shaded patio as a monkey stirs a spoonful of sugar into a tall plain glass of iced tea, with ice cubes catching the afternoon light.",
+      "style": "",
+      "focus": "sugar in iced tea",
+      "level": 1,
+      "source": {
+        "start": 1012.04,
+        "end": 1014.88
+      },
+      "clip": {
+        "start": 1011.985,
+        "end": 1014.955
+      },
+      "duration": 2.97,
+      "quality": {
+        "ctc": 0.9998,
+        "firstWord": 0.9999,
+        "lastWord": 0.9999,
+        "gapBefore": 0.7,
+        "gapAfter": 0.84,
+        "speechRate": 2.4648
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/073.webm",
+        "m4a": "audio/073.m4a"
+      }
+    },
+    {
+      "id": 74,
+      "group": 1,
+      "sourceIndex": 238,
+      "text": "This dessert has chocolate chips in it.",
+      "zh": "這道甜點裡有巧克力豆。",
+      "visualScene": "A monkey presents a sliced chocolate-chip dessert bar on a plain ceramic plate, the cut surface clearly showing small chocolate pieces inside.",
+      "style": "",
+      "focus": "chocolate chips in dessert",
+      "level": 1,
+      "source": {
+        "start": 1027.52,
+        "end": 1030.68
+      },
+      "clip": {
+        "start": 1027.465,
+        "end": 1030.755
+      },
+      "duration": 3.29,
+      "quality": {
+        "ctc": 0.9992,
+        "firstWord": 0.9991,
+        "lastWord": 0.9994,
+        "gapBefore": 0.7,
+        "gapAfter": 1.12,
+        "speechRate": 2.2152
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/074.webm",
+        "m4a": "audio/074.m4a"
+      }
+    },
+    {
+      "id": 75,
+      "group": 1,
+      "sourceIndex": 243,
+      "text": "That was a fun party.",
+      "zh": "那真是一場好玩的派對。",
+      "visualScene": "Wide evening view of a happy monkey leaving a garden party with animal friends, colorful balloons swaying and harmless confetti scattered after games and dancing.",
+      "style": "",
+      "focus": "a fun party",
+      "level": 1,
+      "source": {
+        "start": 1042.89,
+        "end": 1044.93
+      },
+      "clip": {
+        "start": 1042.835,
+        "end": 1045.005
+      },
+      "duration": 2.17,
+      "quality": {
+        "ctc": 0.9996,
+        "firstWord": 0.9994,
+        "lastWord": 0.9996,
+        "gapBefore": 0.54,
+        "gapAfter": 0.76,
+        "speechRate": 2.451
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/075.webm",
+        "m4a": "audio/075.m4a"
+      }
+    },
+    {
+      "id": 76,
+      "group": 1,
+      "sourceIndex": 248,
+      "text": "There are many kinds of insects here.",
+      "zh": "這裡有很多種昆蟲。",
+      "visualScene": "A monkey naturalist crouches in a wildflower meadow with a magnifying glass, observing a butterfly, beetle, ladybug, dragonfly, and bee around the blossoms.",
+      "style": "",
+      "focus": "many kinds of insects",
+      "level": 1,
+      "source": {
+        "start": 1055.29,
+        "end": 1058.25
+      },
+      "clip": {
+        "start": 1055.235,
+        "end": 1058.325
+      },
+      "duration": 3.09,
+      "quality": {
+        "ctc": 0.9993,
+        "firstWord": 0.9994,
+        "lastWord": 0.9995,
+        "gapBefore": 0.36,
+        "gapAfter": 0.68,
+        "speechRate": 2.3649
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/076.webm",
+        "m4a": "audio/076.m4a"
+      }
+    },
+    {
+      "id": 77,
+      "group": 1,
+      "sourceIndex": 251,
+      "text": "It tastes delicious on bread.",
+      "zh": "它抹在麵包上很好吃。",
+      "visualScene": "Tight tabletop shot of a monkey spreading peanut butter onto a slice of bread and taking a happy bite, with a plain butter knife resting on the plate.",
+      "style": "",
+      "focus": "peanut butter on bread",
+      "level": 1,
+      "source": {
+        "start": 1064.89,
+        "end": 1067.01
+      },
+      "clip": {
+        "start": 1064.835,
+        "end": 1067.085
+      },
+      "duration": 2.25,
+      "quality": {
+        "ctc": 0.9997,
+        "firstWord": 0.9997,
+        "lastWord": 0.9997,
+        "gapBefore": 0.6,
+        "gapAfter": 1.5,
+        "speechRate": 2.3585
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/077.webm",
+        "m4a": "audio/077.m4a"
+      }
+    },
+    {
+      "id": 78,
+      "group": 1,
+      "sourceIndex": 253,
+      "text": "This peanut butter is salty and sweet.",
+      "zh": "這個花生醬又鹹又甜。",
+      "visualScene": "At a picnic table, a monkey tastes a small spoonful of peanut butter with a thoughtful smile, beside roasted peanuts, a tiny salt cellar, and a honey dipper without packaging.",
+      "style": "",
+      "focus": "salty and sweet peanut butter",
+      "level": 1,
+      "source": {
+        "start": 1070.09,
+        "end": 1073.75
+      },
+      "clip": {
+        "start": 1070.035,
+        "end": 1073.825
+      },
+      "duration": 3.79,
+      "quality": {
+        "ctc": 0.9998,
+        "firstWord": 0.9997,
+        "lastWord": 0.9998,
+        "gapBefore": 0.56,
+        "gapAfter": 0.92,
+        "speechRate": 1.9126
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/078.webm",
+        "m4a": "audio/078.m4a"
+      }
+    },
+    {
+      "id": 79,
+      "group": 1,
+      "sourceIndex": 290,
+      "text": "I think everyone loves cookies.",
+      "zh": "我想大家都喜歡餅乾。",
+      "visualScene": "In a lively village square, a monkey shares a large tray of cookies with smiling animals of different ages and species, everyone reaching happily for a treat.",
+      "style": "",
+      "focus": "everyone loves cookies",
+      "level": 1,
+      "source": {
+        "start": 1153.57,
+        "end": 1155.25
+      },
+      "clip": {
+        "start": 1153.515,
+        "end": 1155.325
+      },
+      "duration": 1.81,
+      "quality": {
+        "ctc": 0.9819,
+        "firstWord": 0.9829,
+        "lastWord": 0.999,
+        "gapBefore": 0.58,
+        "gapAfter": 0.3,
+        "speechRate": 2.9762
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/079.webm",
+        "m4a": "audio/079.m4a"
+      }
+    },
+    {
+      "id": 80,
+      "group": 1,
+      "sourceIndex": 302,
+      "text": "I haven't had a peanut butter cookie in a long time.",
+      "zh": "我已經很久沒吃花生醬餅乾了。",
+      "visualScene": "By a rainy window, a monkey looks with nostalgic delight at a freshly offered peanut butter cookie, while a long-unused empty cookie tin sits dusty on a high shelf.",
+      "style": "",
+      "focus": "long time without a cookie",
+      "level": 1,
+      "source": {
+        "start": 1174.77,
+        "end": 1178.33
+      },
+      "clip": {
+        "start": 1174.715,
+        "end": 1178.405
+      },
+      "duration": 3.69,
+      "quality": {
+        "ctc": 0.9171,
+        "firstWord": 0.9949,
+        "lastWord": 0.9987,
+        "gapBefore": 0.9,
+        "gapAfter": 0.56,
+        "speechRate": 3.0899
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/080.webm",
+        "m4a": "audio/080.m4a"
+      }
+    },
+    {
+      "id": 81,
+      "group": 1,
+      "sourceIndex": 303,
+      "text": "My grandma used to bake them.",
+      "zh": "我奶奶以前常烤這種餅乾。",
+      "visualScene": "A warm memory-like scene of a young monkey beside its grandmother as she lifts a tray of homemade cookies from an old-fashioned oven in a cozy family kitchen.",
+      "style": "",
+      "focus": "grandma baking cookies",
+      "level": 1,
+      "source": {
+        "start": 1178.89,
+        "end": 1180.45
+      },
+      "clip": {
+        "start": 1178.835,
+        "end": 1180.525
+      },
+      "duration": 1.69,
+      "quality": {
+        "ctc": 0.9994,
+        "firstWord": 0.9987,
+        "lastWord": 0.9996,
+        "gapBefore": 0.56,
+        "gapAfter": 0.48,
+        "speechRate": 3.8462
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/081.webm",
+        "m4a": "audio/081.m4a"
+      }
+    },
+    {
+      "id": 82,
+      "group": 1,
+      "sourceIndex": 314,
+      "text": "I love all kinds of cookies.",
+      "zh": "我喜歡各式各樣的餅乾。",
+      "visualScene": "Overhead picnic composition with a delighted monkey sitting at the center of a blanket, surrounded by assorted cookies differing in shape, filling, texture, and topping on unlabeled plates.",
+      "style": "",
+      "focus": "all kinds of cookies",
+      "level": 1,
+      "source": {
+        "start": 1202.43,
+        "end": 1204.51
+      },
+      "clip": {
+        "start": 1202.375,
+        "end": 1204.585
+      },
+      "duration": 2.21,
+      "quality": {
+        "ctc": 0.9961,
+        "firstWord": 0.9946,
+        "lastWord": 0.9973,
+        "gapBefore": 0.6,
+        "gapAfter": 1.26,
+        "speechRate": 2.8846
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/082.webm",
+        "m4a": "audio/082.m4a"
+      }
+    },
+    {
+      "id": 83,
+      "group": 1,
+      "sourceIndex": 322,
+      "text": "I have a problem.",
+      "zh": "我遇到一個難題。",
+      "visualScene": "A puzzled monkey sits at a game table with its chin in one hand, studying four completely blank cards arranged before it in a quiet teaching studio.",
+      "style": "",
+      "focus": "having a problem",
+      "level": 1,
+      "source": {
+        "start": 1228.03,
+        "end": 1228.93
+      },
+      "clip": {
+        "start": 1227.975,
+        "end": 1229.005
+      },
+      "duration": 1.03,
+      "quality": {
+        "ctc": 0.997,
+        "firstWord": 0.9972,
+        "lastWord": 0.9973,
+        "gapBefore": 1.14,
+        "gapAfter": 1.26,
+        "speechRate": 4.4444
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/083.webm",
+        "m4a": "audio/083.m4a"
+      }
+    },
+    {
+      "id": 84,
+      "group": 1,
+      "sourceIndex": 323,
+      "text": "Can I pick your brain?",
+      "zh": "我可以請教你的意見嗎？",
+      "visualScene": "At a friendly cafe table, a monkey leans forward and asks a wise owl for advice, both smiling over cups of tea as the owl listens attentively.",
+      "style": "",
+      "focus": "pick your brain",
+      "level": 1,
+      "source": {
+        "start": 1230.19,
+        "end": 1231.73
+      },
+      "clip": {
+        "start": 1230.135,
+        "end": 1231.805
+      },
+      "duration": 1.67,
+      "quality": {
+        "ctc": 0.997,
+        "firstWord": 0.9944,
+        "lastWord": 0.9974,
+        "gapBefore": 1.26,
+        "gapAfter": 1.7,
+        "speechRate": 3.2468
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/084.webm",
+        "m4a": "audio/084.m4a"
+      }
+    },
+    {
+      "id": 85,
+      "group": 1,
+      "sourceIndex": 324,
+      "text": "There are four words.",
+      "zh": "有四個單字。",
+      "visualScene": "Top-down view of a monkey laying out exactly four completely blank cards in a row on a plain wooden table, ready for a language game.",
+      "style": "",
+      "focus": "four words",
+      "level": 1,
+      "source": {
+        "start": 1233.43,
+        "end": 1235.11
+      },
+      "clip": {
+        "start": 1233.375,
+        "end": 1235.185
+      },
+      "duration": 1.81,
+      "quality": {
+        "ctc": 0.9816,
+        "firstWord": 0.9886,
+        "lastWord": 0.9822,
+        "gapBefore": 1.7,
+        "gapAfter": 0.72,
+        "speechRate": 2.381
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/085.webm",
+        "m4a": "audio/085.m4a"
+      }
+    },
+    {
+      "id": 86,
+      "group": 1,
+      "sourceIndex": 325,
+      "text": "We need to choose the one that is not the same.",
+      "zh": "我們需要選出不一樣的那一個。",
+      "visualScene": "Close-up of a monkey comparing three identical round cookies with one square cookie on a plain tray, its finger hovering thoughtfully over the different one.",
+      "style": "",
+      "focus": "choosing the different one",
+      "level": 1,
+      "source": {
+        "start": 1235.83,
+        "end": 1238.97
+      },
+      "clip": {
+        "start": 1235.775,
+        "end": 1239.045
+      },
+      "duration": 3.27,
+      "quality": {
+        "ctc": 0.9999,
+        "firstWord": 0.9999,
+        "lastWord": 0.9999,
+        "gapBefore": 0.72,
+        "gapAfter": 0.84,
+        "speechRate": 3.5032
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/086.webm",
+        "m4a": "audio/086.m4a"
+      }
+    },
+    {
+      "id": 87,
+      "group": 1,
+      "sourceIndex": 334,
+      "text": "People often put chocolate chips, peanut butter or cherries in cookies or cakes.",
+      "zh": "人們經常在餅乾或蛋糕裡加入巧克力豆、花生醬或櫻桃。",
+      "visualScene": "Wide bakery scene with a monkey baker making three treats: chocolate-chip cookie dough, a peanut butter-filled cake layer, and cookies topped with bright cherries.",
+      "style": "",
+      "focus": "ingredients in cookies and cakes",
+      "level": 1,
+      "source": {
+        "start": 1265.65,
+        "end": 1272.47
+      },
+      "clip": {
+        "start": 1265.595,
+        "end": 1272.545
+      },
+      "duration": 6.95,
+      "quality": {
+        "ctc": 0.9716,
+        "firstWord": 0.9997,
+        "lastWord": 0.9539,
+        "gapBefore": 0.7,
+        "gapAfter": 0.56,
+        "speechRate": 1.9062
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/087.webm",
+        "m4a": "audio/087.m4a"
+      }
+    },
+    {
+      "id": 88,
+      "group": 1,
+      "sourceIndex": 335,
+      "text": "But squash is a vegetable.",
+      "zh": "但是南瓜是蔬菜。",
+      "visualScene": "In a vegetable garden, a monkey kneels beside leafy vines and lifts a large ripe squash from the soil, with carrots and cabbages growing nearby.",
+      "style": "",
+      "focus": "squash is a vegetable",
+      "level": 1,
+      "source": {
+        "start": 1273.03,
+        "end": 1275.19
+      },
+      "clip": {
+        "start": 1272.975,
+        "end": 1275.265
+      },
+      "duration": 2.29,
+      "quality": {
+        "ctc": 0.9673,
+        "firstWord": 0.8531,
+        "lastWord": 0.9976,
+        "gapBefore": 0.56,
+        "gapAfter": 0.66,
+        "speechRate": 2.3148
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/088.webm",
+        "m4a": "audio/088.m4a"
+      }
+    },
+    {
+      "id": 89,
+      "group": 1,
+      "sourceIndex": 340,
+      "text": "Three of these are vegetables.",
+      "zh": "這些裡面有三個是蔬菜。",
+      "visualScene": "Overhead market-table view of a monkey examining a squash, an onion, a head of broccoli, and a pear, with the three vegetables grouped together on a plain cloth.",
+      "style": "",
+      "focus": "three vegetables",
+      "level": 1,
+      "source": {
+        "start": 1291.49,
+        "end": 1293.31
+      },
+      "clip": {
+        "start": 1291.435,
+        "end": 1293.385
+      },
+      "duration": 1.95,
+      "quality": {
+        "ctc": 0.9985,
+        "firstWord": 0.9987,
+        "lastWord": 0.9985,
+        "gapBefore": null,
+        "gapAfter": 0.76,
+        "speechRate": 2.7473
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/089.webm",
+        "m4a": "audio/089.m4a"
+      }
+    },
+    {
+      "id": 90,
+      "group": 1,
+      "sourceIndex": 341,
+      "text": "Which one isn't?",
+      "zh": "哪一個不是呢？",
+      "visualScene": "A monkey tilts its head and points questioningly at a pear sitting apart from a squash, an onion, and broccoli on an unmarked studio table.",
+      "style": "",
+      "focus": "which one is not",
+      "level": 1,
+      "source": {
+        "start": 1294.07,
+        "end": 1294.97
+      },
+      "clip": {
+        "start": 1294.015,
+        "end": 1295.045
+      },
+      "duration": 1.03,
+      "quality": {
+        "ctc": 0.9991,
+        "firstWord": 0.9988,
+        "lastWord": 0.9991,
+        "gapBefore": 0.76,
+        "gapAfter": null,
+        "speechRate": 3.3333
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/090.webm",
+        "m4a": "audio/090.m4a"
+      }
+    },
+    {
+      "id": 91,
+      "group": 1,
+      "sourceIndex": 342,
+      "text": "Pear is the answer.",
+      "zh": "答案是梨子。",
+      "visualScene": "With a look of discovery, a monkey holds up a ripe pear above a table where a squash, an onion, and broccoli remain together in a shallow basket.",
+      "style": "",
+      "focus": "pear is the answer",
+      "level": 1,
+      "source": {
+        "start": 1297.46,
+        "end": 1298.76
+      },
+      "clip": {
+        "start": 1297.405,
+        "end": 1298.835
+      },
+      "duration": 1.43,
+      "quality": {
+        "ctc": 0.998,
+        "firstWord": 0.9982,
+        "lastWord": 0.9981,
+        "gapBefore": null,
+        "gapAfter": 0.86,
+        "speechRate": 3.0769
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/091.webm",
+        "m4a": "audio/091.m4a"
+      }
+    },
+    {
+      "id": 92,
+      "group": 1,
+      "sourceIndex": 343,
+      "text": "Squash, onion and broccoli are vegetables you can cook for dinner.",
+      "zh": "南瓜、洋蔥和花椰菜是可以用來煮晚餐的蔬菜。",
+      "visualScene": "A monkey cooks dinner over a gentle stove, stirring chopped squash, onion, and broccoli in a steaming pan with the fresh vegetables arranged on the counter.",
+      "style": "",
+      "focus": "vegetables for dinner",
+      "level": 1,
+      "source": {
+        "start": 1299.62,
+        "end": 1305.84
+      },
+      "clip": {
+        "start": 1299.565,
+        "end": 1305.915
+      },
+      "duration": 6.35,
+      "quality": {
+        "ctc": 0.925,
+        "firstWord": 0.9979,
+        "lastWord": 0.9004,
+        "gapBefore": 0.86,
+        "gapAfter": 1.2,
+        "speechRate": 1.7685
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/092.webm",
+        "m4a": "audio/092.m4a"
+      }
+    },
+    {
+      "id": 93,
+      "group": 1,
+      "sourceIndex": 345,
+      "text": "It's a sweet fruit.",
+      "zh": "它是一種甜的水果。",
+      "visualScene": "Macro view of a monkey happily biting into a ripe golden pear beneath a fruit tree, with other pears hanging from the branches in soft daylight.",
+      "style": "",
+      "focus": "a sweet fruit",
+      "level": 1,
+      "source": {
+        "start": 1308.98,
+        "end": 1310.1
+      },
+      "clip": {
+        "start": 1308.925,
+        "end": 1310.175
+      },
+      "duration": 1.25,
+      "quality": {
+        "ctc": 0.9991,
+        "firstWord": 0.999,
+        "lastWord": 0.9995,
+        "gapBefore": 0.6,
+        "gapAfter": 0.7,
+        "speechRate": 3.5714
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/093.webm",
+        "m4a": "audio/093.m4a"
+      }
+    },
+    {
+      "id": 94,
+      "group": 1,
+      "sourceIndex": 347,
+      "text": "Thanks for giving me a hand.",
+      "zh": "謝謝你幫我一個忙。",
+      "visualScene": "A grateful monkey warmly thanks a rabbit friend who has helped lift a heavy basket of produce onto a garden cart, both smiling after finishing the task.",
+      "style": "",
+      "focus": "give me a hand",
+      "level": 1,
+      "source": {
+        "start": 1315.5,
+        "end": 1316.92
+      },
+      "clip": {
+        "start": 1315.445,
+        "end": 1316.995
+      },
+      "duration": 1.55,
+      "quality": {
+        "ctc": 0.9998,
+        "firstWord": 0.9997,
+        "lastWord": 0.9998,
+        "gapBefore": 1.04,
+        "gapAfter": 0.44,
+        "speechRate": 4.2254
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/094.webm",
+        "m4a": "audio/094.m4a"
+      }
+    },
+    {
+      "id": 95,
+      "group": 1,
+      "sourceIndex": 351,
+      "text": "Maria, is there something that you like to make and give away?",
+      "zh": "瑪麗亞，妳有沒有喜歡製作並送人的東西？",
+      "visualScene": "In a home workshop, a monkey interviewer asks Maria, another monkey, about her homemade gifts as she arranges fresh cookies and hand-decorated plain gift boxes for neighbors.",
+      "style": "",
+      "focus": "making gifts to give away",
+      "level": 1,
+      "source": {
+        "start": 1333.22,
+        "end": 1336.56
+      },
+      "clip": {
+        "start": 1333.165,
+        "end": 1336.635
+      },
+      "duration": 3.47,
+      "quality": {
+        "ctc": 0.9917,
+        "firstWord": 0.9985,
+        "lastWord": 0.9992,
+        "gapBefore": 0.6,
+        "gapAfter": 1.04,
+        "speechRate": 3.5928
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/095.webm",
+        "m4a": "audio/095.m4a"
+      }
+    },
+    {
+      "id": 96,
+      "group": 1,
+      "sourceIndex": 352,
+      "text": "Well, I already mentioned cookies.",
+      "zh": "嗯，我已經提過餅乾了。",
+      "visualScene": "A monkey guest in a conversation studio gestures back toward a tray of cookies already sitting on the table, while the monkey host listens beside a completely blank monitor.",
+      "style": "",
+      "focus": "mentioning cookies",
+      "level": 1,
+      "source": {
+        "start": 1337.6,
+        "end": 1339.5
+      },
+      "clip": {
+        "start": 1337.545,
+        "end": 1339.575
+      },
+      "duration": 2.03,
+      "quality": {
+        "ctc": 0.999,
+        "firstWord": 0.9997,
+        "lastWord": 0.9982,
+        "gapBefore": 1.04,
+        "gapAfter": 0.22,
+        "speechRate": 2.6316
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/096.webm",
+        "m4a": "audio/096.m4a"
+      }
+    },
+    {
+      "id": 97,
+      "group": 1,
+      "sourceIndex": 358,
+      "text": "They loved it, and it doesn't go bad very fast.",
+      "zh": "他們很喜歡，而且它也不會很快就壞掉。",
+      "visualScene": "A monkey's happy family enjoys homemade kimchi at dinner while several sealed, completely unlabeled glass jars of the same food stay fresh on a cool pantry shelf.",
+      "style": "",
+      "focus": "long-lasting homemade food",
+      "level": 1,
+      "source": {
+        "start": 1360.84,
+        "end": 1363.8
+      },
+      "clip": {
+        "start": 1360.785,
+        "end": 1363.875
+      },
+      "duration": 3.09,
+      "quality": {
+        "ctc": 0.9913,
+        "firstWord": 0.9988,
+        "lastWord": 1.0,
+        "gapBefore": 0.38,
+        "gapAfter": 0.36,
+        "speechRate": 3.3784
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/097.webm",
+        "m4a": "audio/097.m4a"
+      }
+    },
+    {
+      "id": 98,
+      "group": 1,
+      "sourceIndex": 362,
+      "text": "So that was a good thing that you gave to your family because they like it.",
+      "zh": "所以，你把那樣東西送給家人是件好事，因為他們很喜歡。",
+      "visualScene": "In a warm dining room, a monkey gives a plain jar of homemade kimchi to smiling family members who are already enjoying the food together around the table.",
+      "style": "",
+      "focus": "sharing food with family",
+      "level": 1,
+      "source": {
+        "start": 1376.4,
+        "end": 1380.08
+      },
+      "clip": {
+        "start": 1376.345,
+        "end": 1380.155
+      },
+      "duration": 3.81,
+      "quality": {
+        "ctc": 0.9965,
+        "firstWord": 0.9976,
+        "lastWord": 0.9995,
+        "gapBefore": 0.2,
+        "gapAfter": 0.26,
+        "speechRate": 4.3478
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/098.webm",
+        "m4a": "audio/098.m4a"
+      }
+    },
+    {
+      "id": 99,
+      "group": 1,
+      "sourceIndex": 366,
+      "text": "Well, friends, that is the end of our lesson today.",
+      "zh": "好了，朋友們，我們今天的課程就上到這裡。",
+      "visualScene": "A friendly monkey teacher waves goodbye to animal students as they leave a studio classroom, with a completely blank board and all notebooks closed.",
+      "style": "",
+      "focus": "end of the lesson",
+      "level": 1,
+      "source": {
+        "start": 1390.78,
+        "end": 1394.24
+      },
+      "clip": {
+        "start": 1390.725,
+        "end": 1394.315
+      },
+      "duration": 3.59,
+      "quality": {
+        "ctc": 0.9783,
+        "firstWord": 0.9987,
+        "lastWord": 0.9997,
+        "gapBefore": 0.52,
+        "gapAfter": 0.34,
+        "speechRate": 2.8902
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/099.webm",
+        "m4a": "audio/099.m4a"
+      }
+    },
+    {
+      "id": 100,
+      "group": 1,
+      "sourceIndex": 367,
+      "text": "We'll be back again tomorrow with more.",
+      "zh": "我們明天會再回來，帶來更多內容。",
+      "visualScene": "At sunrise, a cheerful monkey host returns to a teaching studio carrying a fresh covered tray, while a rabbit assistant opens the curtains and every screen and board remains completely blank.",
+      "style": "",
+      "focus": "returning tomorrow with more",
+      "level": 1,
+      "source": {
+        "start": 1394.58,
+        "end": 1397.02
+      },
+      "clip": {
+        "start": 1394.525,
+        "end": 1397.095
+      },
+      "duration": 2.57,
+      "quality": {
+        "ctc": 0.9574,
+        "firstWord": 0.9996,
+        "lastWord": 0.9944,
+        "gapBefore": 0.34,
+        "gapAfter": 0.42,
+        "speechRate": 2.8689
+      },
+      "volumeGain": 5.623413,
+      "volumeBoost": 4.623413,
+      "audio": {
+        "opus": "audio/100.webm",
+        "m4a": "audio/100.m4a"
+      }
+    }
+  ]
+}
