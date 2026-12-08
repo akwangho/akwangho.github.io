@@ -95,11 +95,11 @@ test('夜晚環境：會下雨（rain 粒子）', () => {
 test('最佳通關時間：只在更快時更新', () => {
   const h = reset(0); const { g, Game } = h;
   g('Save.data.bestTimes = {}');
-  g('Game.t += 42.5');
+  g('Game.run._stageElapsed = 42.5');
   const first = g('Game.recordBestTime()');
   assert.strictEqual(first, true, '第一次應寫入紀錄');
   assert.ok(Math.abs(g('Save.data.bestTimes[0]') - 42.5) < 0.2, `bestTimes[0]=${g('Save.data.bestTimes[0]')}`);
-  g('Game.t += 100');
+  g('Game.run._stageElapsed = 142.5');
   const second = g('Game.recordBestTime()');
   assert.strictEqual(second, false, '較慢不應更新');
   assert.ok(Math.abs(g('Save.data.bestTimes[0]') - 42.5) < 0.2, '紀錄應保持 42.5');

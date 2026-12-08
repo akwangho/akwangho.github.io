@@ -79,10 +79,10 @@ test('按住連發：fireEdge 消失後持續按住仍可發射第二發', () =>
 
 test('破紀錄標記：新紀錄寫入 _newBest，非紀錄時清除', () => {
   const h = reset();
-  h.g('Game.t = 50; Game.run._stageT0 = 0; Game.recordBestTime()');
+  h.g('Game.run._stageElapsed = 50; Game.recordBestTime()');
   assert.equal(h.g('Game._newBest'), 50, '第一次通關應標記新紀錄');
-  h.g('Game.t = 60; Game.recordBestTime()');
+  h.g('Game.run._stageElapsed = 60; Game.recordBestTime()');
   assert.equal(h.g('Game._newBest'), 0, '比紀錄慢不應標記');
-  h.g('Game.t = 40; Game.recordBestTime()');
+  h.g('Game.run._stageElapsed = 40; Game.recordBestTime()');
   assert.equal(h.g('Game._newBest'), 40, '破紀錄應重新標記');
 });

@@ -264,11 +264,11 @@ test('綠色水管是可站立實體：每根水管都有對應平台並能踩�
 
 test('通關評級：無傷快速撿星為 S，受傷慢通關只剩 C', () => {
   const h = fixture(0), g = h.g;
-  g('Game.run._stageBan0=Game.run.bananas;Game.run._stageStar0=Game.run.stars;Game.run._stageT0=Game.t;Game.run._stageHurt=false');
-  g('Game.run.bananas+=20;Game.run.stars+=1;Game.t+=100');
+  g('Game.run._stageBan0=Game.run.bananas;Game.run._stageStar0=Game.run.stars;Game.run._stageElapsed=0;Game.run._stageHurt=false');
+  g('Game.run.bananas+=20;Game.run.stars+=1;Game.run._stageElapsed=100');
   let gr = JSON.parse(g('JSON.stringify(Game.computeGrade())'));
   assert.equal(gr.grade, 'S'); assert.equal(gr.noHurt, true); assert.equal(gr.bananas, 20);
-  g('Game.run._stageHurt=true;Game.t+=400');
+  g('Game.run._stageHurt=true;Game.run._stageElapsed=500');
   gr = JSON.parse(g('JSON.stringify(Game.computeGrade())'));
   assert.equal(gr.grade, 'B'); assert.equal(gr.noHurt, false); /* 雖慢但有撿星 */
   g('Game.run._stageStar0=Game.run.stars');
@@ -290,10 +290,10 @@ test('選關：進入新關卡解鎖存檔，startAt 可直接跳關', () => {
 
 test('每關最佳評級存檔：只增不減，壞資料載入時被清除', () => {
   const h = fixture(0), g = h.g;
-  g('Game.run._stageBan0=Game.run.bananas;Game.run._stageStar0=Game.run.stars;Game.run._stageT0=Game.t;Game.run._stageHurt=false;Game.run.bananas+=10;Game.run.stars+=1;Game.t+=60');
+  g('Game.run._stageBan0=Game.run.bananas;Game.run._stageStar0=Game.run.stars;Game.run._stageElapsed=60;Game.run._stageHurt=false;Game.run.bananas+=10;Game.run.stars+=1;');
   g('Game.stageClear()');
   assert.equal(g('Save.data.bestGrades[0]'), 'S');
-  g('Game.run._stageStar0=Game.run.stars;Game.run._stageHurt=true;Game.t+=600;Game.stageClear()');
+  g('Game.run._stageStar0=Game.run.stars;Game.run._stageHurt=true;Game.run._stageElapsed=660;Game.stageClear()');
   assert.equal(g('Game.clearGrade.grade'), 'C');
   assert.equal(g('Save.data.bestGrades[0]'), 'S', '較差評級不應覆寫最佳');
   g('localStorage.setItem(Save.key, JSON.stringify({bestGrades:{"0":"A","x":"S","2":"Z"},bestTime:95,unlocked:2}))');

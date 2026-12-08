@@ -84,7 +84,7 @@ test('檢查點速度對比：領先／落後最佳時間時浮字正確', () =>
   h.Game.float = (x, y, txt) => floats.push(txt);
   placePlayer(h, 1100, 396);
   h.g('Game.lvl.checkpoints = [{x:1000, y:460, on:false}]; Game.lvl.goal = {x:4000, y:460}');
-  h.g('Save.data.bestTimes[Game.run.stage] = 200; Game.t = 100; Game.run._stageT0 = 60'); /* 用時40s，進度25%配速50s → 領先 */
+  h.g('Save.data.bestTimes[Game.run.stage] = 200; Game.run._stageElapsed = 40'); /* 用時40s，進度25%配速50s → 領先 */
   h.g('Game.updGoal()');
   const pace1 = floats.find(t => t.includes('最佳'));
   assert.ok(pace1 && pace1.includes('領先'), `應顯示領先（floats=${JSON.stringify(floats)}）`);
@@ -94,7 +94,7 @@ test('檢查點速度對比：領先／落後最佳時間時浮字正確', () =>
   h2.Game.float = (x, y, txt) => floats2.push(txt);
   placePlayer(h2, 1100, 396);
   h2.g('Game.lvl.checkpoints = [{x:1000, y:460, on:false}]; Game.lvl.goal = {x:4000, y:460}');
-  h2.g('Save.data.bestTimes[Game.run.stage] = 200; Game.t = 100; Game.run._stageT0 = 30'); /* 用時70s > 配速50s → 落後 */
+  h2.g('Save.data.bestTimes[Game.run.stage] = 200; Game.run._stageElapsed = 70'); /* 用時70s > 配速50s → 落後 */
   h2.g('Game.updGoal()');
   const pace2 = floats2.find(t => t.includes('最佳'));
   assert.ok(pace2 && pace2.includes('落後'), `應顯示落後（floats=${JSON.stringify(floats2)}）`);

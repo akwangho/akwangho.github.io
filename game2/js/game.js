@@ -156,7 +156,7 @@ const Game = {
     const r = this.run || {};
     const bananas = Math.max(0, (r.bananas || 0) - (r._stageBan0 || 0));
     const stars = Math.max(0, (r.stars || 0) - (r._stageStar0 || 0));
-    const time = Math.max(0, this.t - (r._stageT0 || 0));
+    const time = Math.max(0, r._stageElapsed || 0);
     const noHurt = !r._stageHurt;
     let grade = 'C';
     if (noHurt && stars >= 1 && time < 170) grade = 'S';
@@ -206,7 +206,7 @@ const Game = {
     if (this.run.upg.includes('shield')) this.run.shield = true;
     this.banner = this.lvl.name; this.bannerT = 2.4;
     this.run._stageBan0 = this.run.bananas; this.run._stageStar0 = this.run.stars;
-    this.run._stageT0 = this.t; this.run._stageHurt = false; this.run._flawlessPaid = false;
+    this.run._stageElapsed = 0; this.run._stageHurt = false; this.run._flawlessPaid = false;
     if (i > Save.data.unlocked) { Save.data.unlocked = i; Save.save(); }
     A.setTempo(1 + i * 0.05); /* 越後面的關卡音樂越快 */
     this.state = 'play';
@@ -236,7 +236,7 @@ const Game = {
     this.state = 'clear';
   },
   recordBestTime() { /* 每關最佳通關時間（越快越好，只更新紀錄） */
-    const sec = Math.round((this.t - (this.run._stageT0 || 0)) * 10) / 10;
+    const sec = Math.round((this.run._stageElapsed || 0) * 10) / 10;
     const idx = this.run.stage;
     if (!Save.data.bestTimes) Save.data.bestTimes = {};
     const prev = Save.data.bestTimes[idx];
@@ -435,6 +435,7 @@ const Game = {
     if (this.hitstop > 0) { this.hitstop -= dt; this.updIris(dt); return; }
     if (Input.pauseEdge && this.irisDir === 0) { this.state = 'pause'; A.stopMusic(); return; }
     const p = this.player;
+    this.run._stageElapsed = (this.run._stageElapsed || 0) + dt; /* 關卡計時只算遊玩時間（暫停/選強化不灌水） */
     this.updPlats(dt);
     updatePlayer(p, dt, this);
     if (p.ground) this.airStomps = 0;
@@ -712,7 +713,7 @@ const Game = {
           const bt = Save.data.bestTimes ? Save.data.bestTimes[this.run.stage] : 0;
           const goalX = this.lvl.goal ? this.lvl.goal.x : 0;
           if (bt > 0 && goalX > 0) {
-            const elapsed = this.t - (this.run._stageT0 || 0);
+            const elapsed = this.run._stageElapsed || 0;
             const pace = bt * Math.min(1, Math.max(0, cp.x / goalX));
             const diff = elapsed - pace;
             this.float(cp.x, cp.y - 196, (diff <= 0 ? '🟢 領先最佳 ' : '🔴 落後最佳 ') + Math.abs(diff).toFixed(1) + 's', diff <= 0 ? '#7dff9a' : '#ff8f8f');
@@ -1149,7 +1150,7 @@ const Game = {
     text(c, '× ' + this.run.stars, 216, 82, 24, '#ffffff', 'left');
     { /* 計時器：附上本關最佳紀錄 */
       const bt = Save.data.bestTimes ? Save.data.bestTimes[this.run.stage] : 0;
-      text(c, '⏱ ' + this.fmtTime(this.t - (this.run._stageT0 || 0)) + (bt ? '（最佳 ' + this.fmtTime(bt) + '）' : ''), 300, 82, 22, '#ffffff', 'left');
+      text(c, '⏱ ' + this.fmtTime(this.run._stageElapsed || 0) + (bt ? '（最佳 ' + this.fmtTime(bt) + '）' : ''), 300, 82, 22, '#ffffff', 'left');
     }
     if (this.run.upg.includes('dash')) { /* 衝刺冷卻提示 */
       const maxCd = this.run.upg.includes('wind') ? 0.45 : 0.9;
@@ -1160,6 +1161,12 @@ const Game = {
       c.fillStyle = ready ? '#7ee8fa' : 'rgba(126,232,250,0.45)'; rr(c, 302, 97, Math.max(0, 60 * frac), 6, 3); c.fill();
       text(c, ready ? '💨衝刺就緒' : '💨衝刺冷卻', 372, 105, 14, ready ? '#7ee8fa' : 'rgba(255,255,255,0.65)', 'left');
       c.restore();
+    }
+    if ((this.player.starT || 0) > 0) { /* 星星剩餘時間條 */
+      const sfrac = clamp(this.player.starT / 6, 0, 1);
+      rr(c, 52, 100, 90, 12, 6); c.fillStyle = 'rgba(10,18,30,0.5)'; c.fill();
+      rr(c, 54, 103, Math.max(0, 86 * sfrac), 6, 3); c.fillStyle = '#ffd23f'; c.fill();
+      text(c, '⭐星星', 150, 111, 14, '#ffd23f', 'left');
     }
     if (this.run.carryStar) { /* 抱星任務提示 */
       const pu = 1 + Math.sin(this.t * 5) * 0.08;
