@@ -284,8 +284,10 @@ function updatePlayer(p, dt, G) {
     G.shake(0.8, 0.08);
     A.sfx.land();
     if (prevVy > 800 && !p.pounded) G.float(p.x + p.w / 2, p.y - 16, '完美落地！✨', '#ffe066');
+    p._poundSpring = false;
     if (p.pounded) {
       p.pounded = false;
+      p._poundSpring = true;
       const qb = r.plat && r.plat.qb;
       if (qb && !qb.gone) { /* 踐踏落在磚塊：碎磚；落在問號磚：頂出內容 */
         if (qb.content === 'brick') breakBlock(G, qb);
@@ -295,11 +297,13 @@ function updatePlayer(p, dt, G) {
     }
   }
   /* 彈跳蘑菇：重重落下時彈飛 */
-  if (r.ground && r.plat && r.plat.pad && prevVy > 400) {
-    p.vy = -1180; p.ground = false; p.wasGround = false;
+  const padPlatNow = (r.ground && prevVy > 400) ? G.lvl.plats.find(pl => pl.pad && p.x + p.w > pl.x && p.x < pl.x + pl.w && Math.abs((p.y + p.h) - pl.y) < 12) : null; /* 高速同幀跨過彈簧與地面時改主動搜尋 */
+  if (padPlatNow) {
+    p.vy = p._poundSpring ? -1600 : -1180; p.ground = false; p.wasGround = false; /* 踐踏落彈簧：超級彈跳 */
     p.stretch = 0.22; p.jumps = 1;
-    r.plat.padT = 0.25;
+    padPlatNow.padT = 0.25;
     A.sfx.bounce();
+    if (p._poundSpring) G.float(p.x + p.w / 2, p.y - 20, '踐踏超級彈跳！', '#ff6b81');
     G.burst(p.x + p.w / 2, p.y + p.h, 12, '#ff6b81', 'pop');
   } else if (r.ground && r.plat && r.plat.mv) {
     p.x += (r.plat.mvDelta || 0); /* 被移動平台載送（水平） */
@@ -416,7 +420,18 @@ function updateEnemy(e, dt, G) {
         e.vx = e.dir * 440;
         e.vy = Math.min(e.vy + PHYS.grav * dt, PHYS.maxFall);
         const r = moveAndCollide(e, dt, G.lvl.plats);
-        if (r.wall) e.dir = -r.wall;
+        if (r.wall) {
+          e.dir = -r.wall;
+          /* 滑行殼撞到紅磚：直接撞碎（瑪利歐式） */
+          for (const qb of G.lvl.qblocks) {
+            if (qb.gone || qb.content !== 'brick') continue;
+            if (e.y + e.h <= qb.y + 4 || e.y >= qb.y + qb.h - 4) continue;
+            const near = r.wall > 0
+              ? (qb.x >= e.x + e.w - 8 && qb.x - (e.x + e.w) < 16)
+              : (qb.x + qb.w <= e.x + 8 && e.x - (qb.x + qb.w) < 16);
+            if (near) { breakBlock(G, qb); break; }
+          }
+        }
         if (r.ground && !groundAhead(e, G.lvl.plats)) e.dir *= -1;
         e.spin += e.dir * dt * 9;
         for (const o of G.enemies) {
