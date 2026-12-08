@@ -304,6 +304,11 @@ const AudioSys = {
       this._tone({ f: 659.25, d: 0.1, type: 'triangle', v: 0.2 });  /* E5 */
       this._tone({ f: 880, d: 0.18, type: 'triangle', v: 0.2, delay: 0.1 }); /* A5 */
     },
+    thump() { /* 低血量心跳：兩下低音砰砰 */
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 58, d: 0.1, type: 'sine', v: 0.5 });
+      this._tone({ f: 50, d: 0.1, type: 'sine', v: 0.4, delay: 0.16 });
+    },
     power() {
       if (!this.ctx || this.muted) return;
       const seq = [523.25, 659.25, 783.99, 1046.5]; /* C5 E5 G5 C6 */

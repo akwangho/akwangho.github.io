@@ -396,6 +396,10 @@ function generateLevel(idx, seedBase) {
       const q = lvl.qblocks[0];
       lvl.hints.push({ x: q.x - 56, y: q.y - 32, txt: '從下面撞問號磚！' });
     }
+    const bk = lvl.qblocks.find(q => q.content === 'brick');
+    if (bk) lvl.hints.push({ x: bk.x - 56, y: bk.y - 32, txt: '紅磚：頭撞或 ↓ 踩踏都會碎！' });
+    const st = (lvl.items || []).find(it => it.type === 'star');
+    if (st) lvl.hints.push({ x: st.x - 80, y: st.y - 40, txt: '星星：6 秒無敵衝刺！' });
   } else if (idx === 2) {
     lvl.hints = [{ x: 700, y: 290, txt: '企鵝會助跑滑行，跳起來踩牠讓牠滑倒！' }];
   } else if (idx === 3) {

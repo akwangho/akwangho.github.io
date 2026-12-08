@@ -15,6 +15,10 @@ const ENEMY_COLOR = {
 /* ---- AABB 移動 + 碰撞（先水平後垂直） ---- */
 function moveAndCollide(ent, dt, plats) {
   const res = { ground: false, wall: 0, ceil: false, plat: null };
+  if (ent.isEnemy && ent.standPlat && ent.standPlat.mv) { /* 敵人站在移動平台上要被載送（與玩家相同） */
+    ent.x += ent.standPlat.mvDelta || 0;
+    ent.y += ent.standPlat.mvDeltaY || 0;
+  }
   ent.x += ent.vx * dt;
   for (const p of plats) {
     if (p.oneWay || !overlap(ent, p)) continue;
@@ -359,7 +363,7 @@ function damagePlayer(G, srcX) {
 }
 /* ---- 敵人 ---- */
 function makeEnemy(type, x, y) {
-  const base = { type, x, y, vx: 0, vy: 0, dir: -1, t: rand(0, 9), alive: true, flash: 0, stompable: true, ground: false };
+  const base = { type, x, y, vx: 0, vy: 0, dir: -1, t: rand(0, 9), alive: true, flash: 0, stompable: true, ground: false, isEnemy: true };
   switch (type) {
     case 'snail': return Object.assign(base, { w: 52, h: 38, speed: 34 });
     case 'spiky': return Object.assign(base, { w: 46, h: 46, stompable: false, speed: 66, spin: 0 });
@@ -712,9 +716,18 @@ function updateProj(pr, dt, G) {
       pr.life = 0; G.burst(pr.x, pr.y, 8, '#ff9f43', 'pop');
       break;
     }
-    if (pr.life > 0) for (const it of G.items) { /* 火球引爆木桶 */
+    if (pr.life > 0) for (const it of G.items) { /* 火球引爆木桶、戳破汽球 */
       if (it.type === 'barrel' && !it.taken && !it.boom && Math.abs(it.x - (pr.x + 10)) < 36 && Math.abs(it.y - (pr.y + 10)) < 42) {
         G.explodeBarrel(it); pr.life = 0; break;
+      }
+      if (it.type === 'balloon' && !it.taken && Math.abs(it.x - (pr.x + 10)) < 36 && Math.abs(it.y - (pr.y + 10)) < 42) {
+        it.taken = true;
+        const v = G.run.upg.includes('lucky') ? 6 : 3;
+        G.run.bananas += v;
+        A.sfx.pop();
+        G.float(it.x, it.y - 18, '啪！+' + v, '#ff6b9d');
+        G.burst(it.x, it.y, 10, '#ff6b9d', 'pop');
+        pr.life = 0; break;
       }
     }
     for (const pl of G.lvl.plats) {
@@ -734,6 +747,9 @@ function updateProj(pr, dt, G) {
       }
     }
     if (pr.life > 0 && overlap(pr, p) && damagePlayer(G, pr.x)) pr.life = 0;
+    else if (pr.life > 0 && overlap(pr, p) && p.dashT > 0) { /* 衝刺撞碎敵方投射物 */
+      pr.life = 0; G.burst(pr.x + 13, pr.y + 13, 8, '#ffffff', 'pop'); A.sfx.pop();
+    }
   } else if (pr.kind === 'rain') {
     const prevY = pr.y;
     pr.y += pr.vy * dt;
@@ -746,10 +762,14 @@ function updateProj(pr, dt, G) {
       }
     }
     if (pr.life > 0 && overlap(pr, p) && damagePlayer(G, pr.x)) pr.life = 0;
+    else if (pr.life > 0 && overlap(pr, p) && p.dashT > 0) { /* 衝刺撞碎敵方投射物 */
+      pr.life = 0; G.burst(pr.x + 13, pr.y + 13, 8, '#ffffff', 'pop'); A.sfx.pop();
+    }
   } else if (pr.kind === 'gwave') {
     pr.x += pr.vx * dt;
     if (chance(0.6)) G.parts.push({ kind: 'spark', x: pr.x + 14, y: pr.y + rand(0, 30), vx: 0, vy: rand(-80, -30), life: 0.3, maxLife: 0.3, size: 7, color: '#cbb7e8', rot: 0, vr: 0 });
-    if (!pr.hit && overlap(pr, p)) { pr.hit = true; damagePlayer(G, pr.x); }
+    if (overlap(pr, p) && p.dashT > 0 && pr.life > 0) { pr.life = 0; G.burst(pr.x + 14, pr.y + 20, 10, '#cbb7e8', 'pop'); A.sfx.pop(); } /* 衝刺也能撞碎魔王波 */
+    else if (!pr.hit && overlap(pr, p)) { pr.hit = true; damagePlayer(G, pr.x); }
   }
   return pr.life > 0;
 }

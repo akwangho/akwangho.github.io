@@ -440,6 +440,10 @@ const Game = {
     this.updItems(dt);
     this.updGoal();
     this.updFx(dt);
+    if (this.run && this.run.hearts === 1) { /* 只剩 1 顆心：心跳聲提醒 */
+      this._hbT = (this._hbT || 0) - dt;
+      if (this._hbT <= 0) { this._hbT = 0.85; A.sfx.thump(); }
+    }
     this.updAmbient(dt);
     this.updIris(dt);
     this.bannerT -= dt;
