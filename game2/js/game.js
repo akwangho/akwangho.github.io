@@ -482,18 +482,19 @@ const Game = {
         else killEnemy(this, e);
         continue;
       }
-      const stomping = p.vy > 120 && (p.y + p.h) - e.y < e.h * 0.62;
+      const stomping = p.vy > 120 && ((p.y + p.h) - e.y < e.h * 0.62 || p.pounded); /* 踐踏中側撞也算踩頭 */
       if (p.dashT > 0 && !stomping) { /* 衝刺撞擊：衝刺中側面撞倒敵人（魔王扣 1 血） */
         if (e.type === 'boss') damageBoss(this, e);
         else killEnemy(this, e);
         continue;
       }
+      const bounce = (Input.jump ? -PHYS.stompBounceHold : -PHYS.stompBounce) * (1 + Math.min(this.airStomps || 0, 4) * 0.08); /* 連擊越高彈越高 */
       if (e.type === 'boss') {
         if (stomping) {
           const hit = damageBoss(this, e);
           /* 即使魔王在無敵時間內，踩頭也要彈起，避免卡在身上被判定受傷 */
           if (hit || e.invT > 0) {
-            p.vy = Input.jump ? -PHYS.stompBounceHold : -PHYS.stompBounce;
+            p.vy = bounce;
             p.ground = false;
           }
         } else damagePlayer(this, e.x + e.w / 2);
@@ -502,7 +503,7 @@ const Game = {
       if (e.type === 'turtle') {
         /* 烏龜：踩一下變殼、再踩踢飛滑行；靜止殼碰到不扣血，滑行殼會撞到玩家 */
         if (stomping) {
-          p.vy = Input.jump ? -PHYS.stompBounceHold : -PHYS.stompBounce;
+          p.vy = bounce;
           p.ground = false; p.squash = 0.1;
           const kickDir = (p.x + p.w / 2 < e.x + e.w / 2) ? 1 : -1;
           if (!e.shell) {
@@ -526,7 +527,7 @@ const Game = {
       if (e.type === 'penguin') {
         /* 企鵝：滑行/助跑時踩下去會滑倒暈眩（側邊碰到會受傷）；散步或累了踩下去直接消滅 */
         if (stomping) {
-          p.vy = Input.jump ? -PHYS.stompBounceHold : -PHYS.stompBounce;
+          p.vy = bounce;
           p.ground = false; p.squash = 0.1;
           if (e.state === 'slide' || e.state === 'wind') {
             e.state = 'dizzy'; e.st = 1.4; e.vx = 0;
@@ -552,7 +553,7 @@ const Game = {
           this.run.bananas += bonus;
           this.float(e.x + e.w / 2, e.y - 34, `連擊 x${this.airStomps}！+${bonus}`, '#ff9f43');
         }
-        p.vy = Input.jump ? -PHYS.stompBounceHold : -PHYS.stompBounce;
+        p.vy = bounce;
         p.ground = false; p.squash = 0.1;
         this.hitstop = Math.max(this.hitstop, 0.045);
         this.shake(5, 0.18);

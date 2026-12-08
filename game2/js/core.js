@@ -80,7 +80,7 @@ const Input = {
         case 'ArrowDown': case 'KeyS': this.down = true; this._kbDown = true; break;
         case 'Space': case 'ArrowUp': case 'KeyW': this.jump = true; this._kbJump = true; this.jp = true; break;
         case 'KeyX': case 'KeyJ': this.fire = true; this._kbFire = true; this.fireEdge = true; break;
-        case 'KeyC': case 'KeyK': case 'ShiftLeft': this.dash = true; this._kbDash = true; this.dashEdge = true; break;
+        case 'KeyK': case 'ShiftLeft': this.dash = true; this._kbDash = true; this.dashEdge = true; break; /* C 鍵保留給截圖 */
         case 'KeyP': case 'Escape': this.pauseEdge = true; break;
         case 'KeyM': this.muteEdge = true; break;
         case 'Enter': this.jump = true; this._kbJump = true; this.jp = true; break;
@@ -96,7 +96,7 @@ const Input = {
         case 'ArrowDown': case 'KeyS': this.down = false; this._kbDown = false; break;
         case 'Space': case 'ArrowUp': case 'KeyW': case 'Enter': this.jump = false; this._kbJump = false; this.jr = true; break;
         case 'KeyX': case 'KeyJ': this.fire = false; this._kbFire = false; break;
-        case 'KeyC': case 'KeyK': case 'ShiftLeft': this.dash = false; this._kbDash = false; break;
+        case 'KeyK': case 'ShiftLeft': this.dash = false; this._kbDash = false; break;
       }
     });
     window.addEventListener('blur', () => this.reset());
