@@ -312,9 +312,11 @@ function updateEnemy(e, dt, G) {
     }
     case 'crab': {
       /* 螃蟹：慢行與橫行衝刺交替，衝刺時舉起大鉗 */
+      const wasWalk = e.st > 0;
       e.st -= dt;
       if (e.st <= -0.3) e.st = rand(0.6, 1.2);
       const dashing = e.st <= 0;
+      if (wasWalk && dashing && dist2(e.x, e.y, p.x, p.y) < 520 * 520) A.sfx.snap();
       e.vx = e.dir * (dashing ? 175 : e.speed);
       e.vy = Math.min(e.vy + PHYS.grav * dt, PHYS.maxFall);
       const r = moveAndCollide(e, dt, G.lvl.plats);

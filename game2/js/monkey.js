@@ -67,7 +67,7 @@ const FRAME_SCALE = {
 const POSE_FRAMES = {
   /* walk 只用 side 側面幀（run 幀是蹲跑姿勢，交替播放會一高一矮脈衝） */
   idle: ['idle1', 'idle2'], walk: ['side'], run: ['run'],
-  jump: ['jump'], fall: ['shock'], skid: ['crouch'], hurt: ['shock'],
+  jump: ['jump'], fall: ['shock'], skid: ['crouch'], crouch: ['crouch'], hurt: ['shock'],
   dead: ['lie'], win: ['cheer'], climb: ['climb'], carry: ['carry'],
   carryWalk: ['carryWalk'], shoot: ['wave'], sit: ['sit'], sleep: ['sleep'], hang: ['hang']
 };
@@ -80,6 +80,7 @@ const POSE_DYN = {
   jump: () => ({ rot: -0.06, lean: -0.04 }),
   fall: (t) => ({ rot: Math.sin(t * 9) * 0.05, bob: Math.sin(t * 7) * 5 }),
   skid: () => ({ rot: -0.16, lean: -0.14 }),
+  crouch: t => ({ bob: Math.sin(t * 2.1) * 2.5 }),
   hurt: (t) => ({ rot: Math.sin(t * 22) * 0.09, bob: Math.sin(t * 18) * 6 }),
   dead: (t) => ({ bob: Math.sin(t * 3) * 4 }),
   win: (t) => ({ bob: Math.abs(Math.sin(t * 6.2)) * -14, rot: Math.sin(t * 6.2) * 0.05 }),

@@ -207,6 +207,14 @@ test('汽球：戳破 +3 香蕉，幸運香蕉時 +6', () => {
   assert.equal(g('Game.run.bananas'), b0 + 9);
 });
 
+test('香蕉磁鐵：星星也會被吸向玩家，汽球不會被吸走', () => {
+  const h = fixture(), g = h.g;
+  g('Game.run.upg=["magnet"];sx=Game.player.x+200;sy=Game.player.y+20;Game.items=[makeItem("star",sx,sy),makeItem("balloon",sx+60,sy)]');
+  g('Game.updItems(1/60)');
+  assert.ok(g('Game.items[0].x') < g('sx'), '星星應被磁鐵吸向玩家');
+  assert.equal(g('Game.items[1].x'), g('sx') + 60, '汽球不應被磁鐵拉走');
+});
+
 test('新內容生成：沙灘有螃蟹、浮空段有汽球、塔段有高柱平台', () => {
   const h = createGame(), g = h.g;
   let crabs = 0, balloons = 0, towers = 0;
@@ -222,4 +230,34 @@ test('新內容生成：沙灘有螃蟹、浮空段有汽球、塔段有高柱�
   assert.ok(crabs > 0, '沙灘關應生成螃蟹');
   assert.ok(balloons > 0, '浮空段應生成汽球');
   assert.ok(towers > 0, '應生成高塔柱形平台');
+});
+
+test('道具淨化：沒有道具卡在實體裡、香蕉不互相重疊', () => {
+  const h = createGame(), g = h.g;
+  for (let stage = 0; stage < 4; stage++) for (let seed = 1; seed <= 20; seed++) {
+    g(`lv=generateLevel(${stage},${seed * 7777 + stage})`);
+    const bad = g('lv.items.filter(it=>lv.plats.some(p=>!p.oneWay&&it.x>=p.x&&it.x<=p.x+p.w&&it.y>=p.y&&it.y<=p.y+p.h)||lv.qblocks.some(q=>it.x>=q.x&&it.x<=q.x+q.w&&it.y>=q.y&&it.y<=q.y+q.h)).length');
+    assert.equal(bad, 0, `stage ${stage} seed ${seed} 有道具卡在實體平台裡`);
+    const close = g('(()=>{const bs=lv.items.filter(i=>i.type==="banana");let n=0;for(let a=0;a<bs.length;a++)for(let b=a+1;b<bs.length;b++){const dx=bs[a].x-bs[b].x,dy=bs[a].y-bs[b].y;if(dx*dx+dy*dy<30*30)n++}return n})()');
+    assert.equal(close, 0, `stage ${stage} seed ${seed} 有香蕉重疊`);
+  }
+});
+
+test('綠色水管是可站立實體：每根水管都有對應平台並能踩上去', () => {
+  const h = createGame(), g = h.g;
+  h.reset(0);
+  let found = 0;
+  for (let seed = 1; seed <= 10; seed++) {
+    g(`lv=generateLevel(0,${seed * 31337})`);
+    const pipes = g('lv.decos.filter(d=>d.kind==="pipe")');
+    for (const d of pipes) {
+      found++;
+      const pp = g(`lv.plats.find(p=>p.pipe&&${d.x}>=p.x&&${d.x}<=p.x+p.w&&Math.abs(p.y+p.h-${d.y})<2)`);
+      assert.ok(pp, `水管 ${Math.round(d.x)} 應有對應的可站平台`);
+    }
+  }
+  assert.ok(found > 0, '應生成水管');
+  g('lv=generateLevel(0,31337);pp=lv.plats.find(p=>p.pipe);sp=lv.plats.filter(p=>!p.oneWay);p2=makePlayer(0,0,Game.run);p2.x=pp.x+pp.w/2-p2.w/2;p2.y=pp.y-90;p2.vy=0;rr={ground:false};for(let i=0;i<60&&!rr.ground;i++){p2.vy=Math.min(p2.vy+2300/60,920);rr=moveAndCollide(p2,1/60,sp)}');
+  assert.equal(g('rr.ground'), true);
+  assert.ok(Math.abs(g('p2.y+p2.h') - g('pp.y')) < 2, '玩家應站上水管頂部');
 });

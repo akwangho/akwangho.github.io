@@ -269,10 +269,31 @@ function generateLevel(idx, seedBase) {
       lvl.items.push(makeItem('bigstar', starSpot.x, starSpot.y - 46));
     }
   }
-  /* 水管裝飾（官方形象表的水管） */
+  /* 綠水管：可站立的實體（貼圖＋碰撞平台），並吸附到實際地面避免懸空 */
   if (cfg.biome === 'jungle' || cfg.biome === 'cave') {
-    deco('pipe', cfg.len * 0.18, GROUND_Y, 1);
-    if (RC(0.7)) deco('pipe', cfg.len * 0.62, GROUND_Y, 0.9);
+    const pipeAt = (dx, s) => {
+      const pw = 60 * s, ph = 88 * s;
+      /* 找不被柱形平台遮住的位置：與其他平台重疊就往旁邊挪 */
+      for (const off of [0, -140, 140, -280, 280, -420, 420]) {
+        const spot = nearestSurfaceX(lvl.plats.filter(p => p.ground), dx + off, 52)
+          || nearestSurfaceX(lvl.plats, dx + off, 52);
+        if (!spot) continue;
+        const rect = { x: spot.x - pw / 2, y: spot.y - ph, w: pw, h: ph };
+        const clash = lvl.plats.some(p => !p.ground && !p.pipe
+          && rect.x < p.x + p.w - 4 && rect.x + rect.w > p.x + 4
+          && rect.y < p.y + p.h - 4 && rect.y + rect.h > p.y + 4);
+        if (clash) continue;
+        deco('pipe', spot.x, spot.y, s);
+        lvl.plats.push({ ...rect, pipe: true, seed: n++ });
+        /* 原本站在水管位置的敵人移到管頂，避免卡進管身 */
+        for (const e of lvl.enemies) {
+          if (e.x + e.w > rect.x && e.x < rect.x + rect.w && e.y + e.h > rect.y && e.y < rect.y + rect.h) e.y = rect.y - e.h;
+        }
+        return;
+      }
+    };
+    pipeAt(cfg.len * 0.18, 1);
+    if (RC(0.7)) pipeAt(cfg.len * 0.62, 0.9);
   }
   /* 補血與檢查點（檢查點放在實際可站立的表面上） */
   const heartAt = (desiredX) => {
@@ -292,6 +313,28 @@ function generateLevel(idx, seedBase) {
     || nearestSurfaceX(lvl.plats, cfg.len - 140, 48)
     || { x: lvl.spawn.x, y: GROUND_Y };
   lvl.goal = { x: goalSpot.x, y: goalSpot.y };
+  /* 道具淨化：移出實體平台/問號磚（香蕉常卡在塔柱與水管裡）；間距太近的道具去重疊，優先保留星星/愛心 */
+  {
+    const boxes = lvl.plats.filter(p => !p.oneWay).concat(lvl.qblocks);
+    for (const it of lvl.items) {
+      const lift = it.type === 'bigstar' ? 46 : 26;
+      for (let k = 0; k < 8; k++) {
+        const hit = boxes.find(p => it.x >= p.x && it.x <= p.x + p.w && it.y >= p.y && it.y <= p.y + p.h);
+        if (!hit) break;
+        it.y = hit.y - lift;
+      }
+    }
+    const prio = { bigstar: 0, star: 1, heart: 2, balloon: 3, banana: 4 };
+    const sorted = lvl.items.slice().sort((a, b) => (prio[a.type] ?? 5) - (prio[b.type] ?? 5));
+    const kept = [];
+    for (const it of sorted) {
+      if (it.type === 'bigstar' || it.type === 'star') { kept.push(it); continue; } /* 保證數量，不去重 */
+      const minD = it.type === 'banana' ? 30 : 22;
+      const clash = kept.some(k => { const dx = k.x - it.x, dy = k.y - it.y; return dx * dx + dy * dy < minD * minD; });
+      if (!clash) kept.push(it);
+    }
+    lvl.items = lvl.items.filter(it => kept.includes(it));
+  }
   if (idx === 0) {
     lvl.hints = [
       { x: 150, y: 320, txt: '← → 移動' },
@@ -308,6 +351,8 @@ function generateLevel(idx, seedBase) {
       const q = lvl.qblocks[0];
       lvl.hints.push({ x: q.x - 56, y: q.y - 32, txt: '從下面撞問號磚！' });
     }
+  } else if (idx === 3) {
+    lvl.hints = [{ x: 700, y: 290, txt: '螃蟹舉起爪子時要衝刺了，跳起來踩牠！' }];
   }
   return lvl;
 }

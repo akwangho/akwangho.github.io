@@ -246,3 +246,20 @@ test('螃蟹：平時慢走、計時歸零後橫行衝刺，可被踩死', () =>
   g('Object.assign(Game.player,{x:c.x+2,y:c.y-50,vy:300,vx:0,inv:0,dashT:0});Game.touchEnemies()');
   assert.equal(g('c.alive'), false, '螃蟹應可被踩死');
 });
+
+test('蹲下：站著按住 ↓ 顯示 crouch 姿態，放開回復 idle', () => {
+  const h = fixture(), g = h.g;
+  g('__pose=null;drawMonkey=(c,o)=>{__pose=o.pose};Object.assign(Game.player,{vx:0,vy:0,ground:true,onVine:null,inv:0,fireCd:0,idleT:0,dashT:0})');
+  g('Input.down=true;Game.drawPlayer(CTX)');
+  assert.equal(g('__pose'), 'crouch');
+  g('Input.down=false;Game.drawPlayer(CTX)');
+  assert.equal(g('__pose'), 'idle');
+});
+
+test('螃蟹衝刺前發出鉗子聲（snap）', () => {
+  const h = fixture(), g = h.g;
+  g('__snaps=0;A.sfx.snap=()=>{__snaps++};c=makeEnemy("crab",400,424);Game.enemies=[c];c.st=0.01;c.dir=1;updateEnemy(c,0.1,Game)');
+  assert.equal(g('__snaps'), 1, '進入衝刺瞬間應播放 snap');
+  g('updateEnemy(c,0.1,Game)');
+  assert.equal(g('__snaps'), 1, '衝刺中不應重複播放');
+});

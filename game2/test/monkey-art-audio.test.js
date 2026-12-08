@@ -26,12 +26,12 @@ test('角色來源圖與 30 個透明 PNG 幀皆存在且尺寸吻合', () => {
   }
 });
 
-test('全部 16 姿態、左右向、貼圖與向量備援都能繪製', () => {
+test('全部 17 姿態、左右向、貼圖與向量備援都能繪製', () => {
   const h = createGame(), g = h.g;
   const ctx = makeCtx(makeCanvas());
   h.context.__ctx = ctx;
   assert.equal(g('MonkeyArt.ready'), true);
-  assert.equal(g('MONKEY_POSES.length'), 16);
+  assert.equal(g('MONKEY_POSES.length'), 17);
   for (const pose of g('MONKEY_POSES')) {
     for (const dir of [-1, 1]) {
       assert.doesNotThrow(() => g(`drawMonkey(__ctx,{x:100,y:300,size:118,dir:${dir},pose:'${pose}',t:1.2,phase:0.4,vineX:100})`));

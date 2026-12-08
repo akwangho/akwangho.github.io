@@ -4,7 +4,7 @@ const UPGRADES = [
   { id: 'djump', icon: '🌀', name: '二段跳', desc: '空中可以再跳一次！' },
   { id: 'spring', icon: '👟', name: '彈簧鞋', desc: '跳躍高度大大提升！' },
   { id: 'boots', icon: '💨', name: '疾風之靴', desc: '跑得更快更靈活！' },
-  { id: 'magnet', icon: '🧲', name: '香蕉磁鐵', desc: '香蕉會自動飛過來' },
+  { id: 'magnet', icon: '🧲', name: '香蕉磁鐵', desc: '香蕉與星星會自動飛過來' },
   { id: 'heart', icon: '❤️', name: '愛心背包', desc: '愛心上限 +1 並補滿' },
   { id: 'shield', icon: '🛡️', name: '星星護盾', desc: '每關開始自動有護盾' },
   { id: 'shock', icon: '📢', name: '踩擊波', desc: '踩敵人時發出衝擊波' },
@@ -380,7 +380,7 @@ const Game = {
     for (const it of this.items) {
       if (it.taken) continue;
       it.t += dt;
-      if (magnet && it.type === 'banana') {
+      if (magnet && (it.type === 'banana' || it.type === 'star')) {
         const d2v = dist2(it.x, it.y, pcx, pcy);
         if (d2v < 190 * 190) {
           const d = Math.sqrt(d2v) || 1;
@@ -651,6 +651,7 @@ const Game = {
     for (const pd of this.lvl.props || []) if (pd.kind === 'pedestal') drawPedestal(c, pd, this.t);
     for (const p of this.lvl.plats) {
       if (p.x + p.w < this.cam.x - 60 || p.x > this.cam.x + W + 60) continue;
+      if (p.pipe) continue; /* 水管由 deco 圖案繪製，不畫土塊 */
       drawPlatform(c, p, th, this.t);
     }
     this.drawEdgeCue(c);
@@ -755,6 +756,7 @@ const Game = {
       else if (p.inv > 1.25) pose = 'hurt';
       else if (!p.ground) { pose = p.vy < -40 ? 'jump' : 'fall'; }
       else if (Math.abs(p.vx) > 130 && ((Input.left && p.vx > 60) || (Input.right && p.vx < -60))) { pose = 'skid'; }
+      else if (Input.down && Math.abs(p.vx) <= 30) { pose = 'crouch'; }
       else if (Math.abs(p.vx) > 30) {
         pose = Math.abs(p.vx) > p.maxSpeed * 0.72 ? 'run' : 'walk';
         phase = (p.runT * 2.4) % 1;
@@ -1009,7 +1011,7 @@ const Game = {
     c.save(); c.translate(W / 2 - 90, 350); c.scale(pu, pu);
     this.drawBtn(c, '🌟 開始冒險！', -110, -30, 220, 60, true);
     c.restore();
-    text(c, '點擊畫面或按空白鍵開始　·　← → 移動　·　空白鍵跳躍', W / 2 - 90, 424, 19, 'rgba(255,255,255,0.9)');
+    text(c, '點擊畫面或按空白鍵開始　·　← → 移動　·　空白鍵跳躍　·　空中 ↓ 大地踐踏', W / 2 - 90, 424, 19, 'rgba(255,255,255,0.9)');
     const d = Save.data;
     text(c, `🏆 最佳紀錄　香蕉 ${d.bestBananas}　星星 ${d.bestStars}　通關 ${d.wins} 次`, W / 2 - 90, 502, 20, 'rgba(255,255,255,0.85)');
     for (const pt of this.parts) {

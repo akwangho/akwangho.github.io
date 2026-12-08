@@ -218,6 +218,11 @@ const AudioSys = {
       this._tone({ f: 700, f2: 1400, d: 0.1, type: 'sine', v: 0.22 });
       this._noise({ d: 0.05, v: 0.12, hp: 1500 });
     },
+    snap() {
+      if (!this.ctx || this.muted) return;
+      this._noise({ d: 0.06, v: 0.16, hp: 2500 });
+      this._tone({ f: 1800, f2: 900, d: 0.05, type: 'square', v: 0.07 });
+    },
     hurt() {
       if (!this.ctx || this.muted) return;
       this._tone({ f: 300, f2: 90, d: 0.25, type: 'sawtooth', v: 0.2 });
