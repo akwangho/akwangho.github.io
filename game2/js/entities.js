@@ -10,7 +10,7 @@ const PHYS = {
 };
 const ENEMY_COLOR = {
   snail: '#ff9f43', bee: '#ffd32a', frog: '#2ed573', spiky: '#747d8c',
-  bat: '#a55eea', ghost: '#dfe4ea', cloud: '#a4b0be', crab: '#ff6b5e', turtle: '#3f9e4d', penguin: '#5a6b8a', chameleon: '#4fb286', boss: '#8854d0'
+  bat: '#a55eea', ghost: '#dfe4ea', cloud: '#a4b0be', crab: '#ff6b5e', turtle: '#3f9e4d', penguin: '#5a6b8a', chameleon: '#4fb286', owl: '#9c7b4f', boss: '#8854d0'
 };
 /* ---- AABB 移動 + 碰撞（先水平後垂直） ---- */
 function moveAndCollide(ent, dt, plats) {
@@ -315,6 +315,7 @@ function makeEnemy(type, x, y) {
     case 'turtle': return Object.assign(base, { w: 44, h: 42, speed: 26, shell: false, slide: false, st: 0, spin: 0 });
     case 'penguin': return Object.assign(base, { w: 48, h: 44, speed: 38, state: 'walk', st: 0, cd: 0 });
     case 'chameleon': return Object.assign(base, { w: 54, h: 42, speed: 26, state: 'walk', st: 0, cd: 0, didHit: false });
+    case 'owl': return Object.assign(base, { w: 50, h: 46, speed: 205, state: 'perch', st: 0, homeX: x, homeY: y });
     case 'boss': return Object.assign(base, { w: 150, h: 170, hp: 6, maxHp: 6, state: 'wait', st: 0, crouch: 0, invT: 0 });
   }
 }
@@ -375,6 +376,34 @@ function updateEnemy(e, dt, G) {
       const r = moveAndCollide(e, dt, G.lvl.plats);
       if (r.wall) e.dir = -r.wall;
       if (r.ground && !groundAhead(e, G.lvl.plats)) e.dir *= -1;
+      break;
+    }
+    case 'owl': {
+      /* 貓頭鷹：棲息不動 → 玩家到下方時無聲俯衝 → 盤旋回到棲點 */
+      const ecx2 = e.x + e.w / 2;
+      if (e.state === 'swoop') {
+        e.st += dt;
+        e.vx = e.dir * e.speed;
+        e.vy = clamp((G.player.y + 24) - e.y, -110, 320) * 0.9 + Math.sin(e.st * 7) * 24;
+        moveAndCollide(e, dt, G.lvl.plats);
+        if (e.st > 1.7 || e.y > G.player.y + 280) e.state = 'return';
+      } else if (e.state === 'return') {
+        const dx = e.homeX - e.x, dy = e.homeY - e.y;
+        e.dir = dx < 0 ? -1 : 1;
+        e.vx = e.dir * 165;
+        e.vy = dy * 2.2;
+        moveAndCollide(e, dt, G.lvl.plats);
+        if (Math.abs(dx) < 16 && Math.abs(dy) < 18) { e.state = 'perch'; e.vx = 0; e.vy = 0; }
+      } else { /* perch 棲息 */
+        e.vy = Math.min(e.vy + PHYS.grav * dt, PHYS.maxFall);
+        e.vx = 0;
+        moveAndCollide(e, dt, G.lvl.plats);
+        const dx = pcx - ecx2;
+        if (Math.abs(dx) < 270 && G.player.y > e.y + 26) {
+          e.state = 'swoop'; e.st = 0; e.dir = dx < 0 ? -1 : 1;
+          A.sfx.glide();
+        }
+      }
       break;
     }
     case 'chameleon': {
@@ -624,6 +653,11 @@ function updateProj(pr, dt, G) {
       if (e.type === 'boss') damageBoss(G, e); else killEnemy(G, e);
       pr.life = 0; G.burst(pr.x, pr.y, 8, '#ff9f43', 'pop');
       break;
+    }
+    if (pr.life > 0) for (const it of G.items) { /* 火球引爆木桶 */
+      if (it.type === 'barrel' && !it.taken && !it.boom && Math.abs(it.x - (pr.x + 10)) < 36 && Math.abs(it.y - (pr.y + 10)) < 42) {
+        G.explodeBarrel(it); pr.life = 0; break;
+      }
     }
     for (const pl of G.lvl.plats) {
       if (pr.x > pl.x && pr.x < pl.x + pl.w && pr.y > pl.y && pr.y < pl.y + pl.h) {

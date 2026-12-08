@@ -1530,6 +1530,85 @@ function drawEnemy(ctx, e, t) {
       }
     }
     ctx.restore();
+  } else if (e.type === 'owl') {
+    /* 貓頭鷹：棲息時翅膀收起、俯衝時展翅；腳底原點 */
+    const st2 = e.state || 'perch';
+    const swooping = st2 === 'swoop', returning = st2 === 'return';
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(e.dir || 1, 1);
+    ctx.lineCap = 'round';
+    /* 腳 */
+    ctx.strokeStyle = '#e08a3c';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-6, -2); ctx.lineTo(-6, -8);
+    ctx.moveTo(6, -2); ctx.lineTo(6, -8);
+    ctx.stroke();
+    /* 翅膀 */
+    ctx.fillStyle = '#7a5a38';
+    ctx.strokeStyle = OUT;
+    ctx.lineWidth = 2.4;
+    const flap = swooping ? Math.sin(t * 16) * 0.5 : returning ? Math.sin(t * 10) * 0.35 : 0;
+    for (const sgn of [-1, 1]) {
+      ctx.save();
+      ctx.translate(sgn * 17, -26);
+      ctx.rotate(sgn * (swooping ? -0.9 - flap : returning ? -0.5 - flap : 0.25));
+      ctx.beginPath();
+      ctx.ellipse(sgn * 13, 0, 16, 7, 0, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    /* 身體 */
+    ctx.fillStyle = '#9c7b4f';
+    ctx.beginPath();
+    ctx.ellipse(0, -22, 22, 19, 0, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = OUT;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#e8d5ae';
+    ctx.beginPath();
+    ctx.ellipse(2, -17, 13, 12, 0, 0, TAU);
+    ctx.fill();
+    /* 頭部 */
+    ctx.fillStyle = '#9c7b4f';
+    ctx.beginPath();
+    ctx.ellipse(0, -40, 19, 16, 0, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = OUT;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    /* 耳羽 */
+    ctx.fillStyle = '#7a5a38';
+    for (const sgn of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(sgn * 13, -52);
+      ctx.lineTo(sgn * 18, -62);
+      ctx.lineTo(sgn * 8, -54);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    /* 臉盤 + 大眼睛 */
+    ctx.fillStyle = '#f2e3c2';
+    ctx.beginPath(); ctx.ellipse(-8, -41, 8.5, 9.5, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(8, -41, 8.5, 9.5, 0, 0, TAU); ctx.fill();
+    eye(-8, -41, 6, 0.15);
+    eye(8, -41, 6, 0.15);
+    /* 喙 */
+    ctx.fillStyle = '#ff9f43';
+    ctx.beginPath();
+    ctx.moveTo(-4, -35);
+    ctx.lineTo(4, -35);
+    ctx.lineTo(0, -29);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = OUT;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.restore();
   } else if (e.type === 'chameleon') {
     /* 變色龍：捲尾、背刺、炮塔眼；瞄準抖動❗、吐舌伸長 */
     const st2 = e.state || 'walk';
@@ -1963,6 +2042,62 @@ function drawItem(ctx, it, t) {
     ctx.beginPath();
     ctx.ellipse(-sz * 0.36, -sz * 0.36, sz * 0.24, sz * 0.16, -0.6, 0, TAU);
     ctx.fill();
+  } else if (it.type === 'barrel') {
+    /* TNT 木桶：木板圓桶 + 紅色 TNT 標籤；點火後閃爍冒煙 */
+    const lit = it.fuse != null;
+    ctx.save();
+    ctx.translate(x, y);
+    if (lit) ctx.rotate(Math.sin(t * 40) * 0.035);
+    /* 主體 */
+    ctx.fillStyle = '#b07a45';
+    rr(ctx, -21, -26, 42, 52, 9);
+    ctx.fill();
+    ctx.strokeStyle = OUT;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    /* 垂直木板紋 */
+    ctx.strokeStyle = 'rgba(90,55,25,0.5)';
+    ctx.lineWidth = 2;
+    for (const vx of [-10.5, 0, 10.5]) {
+      ctx.beginPath();
+      ctx.moveTo(vx, -24);
+      ctx.lineTo(vx, 24);
+      ctx.stroke();
+    }
+    /* 金屬箍 */
+    ctx.fillStyle = '#5d4a68';
+    ctx.fillRect(-21, -15, 42, 7);
+    ctx.fillRect(-21, 12, 42, 7);
+    ctx.strokeStyle = OUT;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-21, -15, 42, 7);
+    ctx.strokeRect(-21, 12, 42, 7);
+    /* TNT 標籤 */
+    ctx.fillStyle = lit ? (Math.sin(t * 30) > 0 ? '#ff4757' : '#ff6b81') : '#e63b3b';
+    rr(ctx, -16, -7, 32, 15, 3);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('TNT', 0, 4);
+    /* 頂部引信 */
+    ctx.strokeStyle = '#8a5a2b';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, -26);
+    ctx.quadraticCurveTo(5, -34, 11, -33);
+    ctx.stroke();
+    if (lit) { /* 火花 */
+      ctx.fillStyle = '#ffd23f';
+      for (let i = 0; i < 3; i++) {
+        const a2 = Math.sin(t * 37 + i * 2.1) * 9, b2 = -33 + Math.cos(t * 43 + i * 1.7) * 6;
+        ctx.beginPath();
+        ctx.arc(11 + a2 * 0.5, b2, 2.6, 0, TAU);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
   } else if (it.type === 'balloon') {
     /* 汽球：碰到就 pop，多彩色＋小繩子（不由 tt 的共同浮動外加搖擺） */
     ctx.save();

@@ -38,6 +38,11 @@ const Game = {
         document.addEventListener('visibilitychange', () => { if (document.hidden) this.autoPause(); });
       }
       if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('blur', () => this.autoPause());
+      if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('keydown', e => { /* 按 C 把目前畫面存成 PNG 截圖 */
+          if ((e.key === 'c' || e.key === 'C') && (this.state === 'play' || this.state === 'pause')) this.snapshot();
+        });
+      }
     } catch (e) { /* 測試環境沒有這些事件也無所謂 */ }
     if (!window.__SMOKE__) requestAnimationFrame(ts => this.frame(ts));
   },
@@ -221,9 +226,36 @@ const Game = {
     this.irisTo(() => this.beginStage(this.run.stage + 1));
     this.state = 'clear';
   },
+  recordBestTime() { /* 每關最佳通關時間（越快越好，只更新紀錄） */
+    const sec = Math.round((this.t - (this.run._stageT0 || 0)) * 10) / 10;
+    const idx = this.run.stage;
+    if (!Save.data.bestTimes) Save.data.bestTimes = {};
+    const prev = Save.data.bestTimes[idx];
+    if (sec > 0 && (!prev || sec < prev)) {
+      Save.data.bestTimes[idx] = sec;
+      Save.save();
+      this.float(this.player.x + 23, this.player.y - 78, '⏱ 新紀錄！' + this.fmtTime(sec), '#7ee8fa');
+      return true;
+    }
+    return false;
+  },
+  snapshot() { /* C 鍵截圖：匯出目前畫布為 PNG */
+    try {
+      if (!CV || !CV.toBlob) return;
+      CV.toBlob(blob => {
+        if (!blob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'monkey-star-' + Date.now() + '.png';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }, 'image/png');
+    } catch (e) { /* 截圖失敗不影響遊戲 */ }
+  },
   stageClear() {
     this.state = 'clear'; this.clearT = 0;
     this.recordGrade();
+    this.recordBestTime();
     A.stopMusic(); A.sfx.flag();
     this.confetti(60);
     this.float(this.player.x + 23, this.player.y - 30, '過關！', '#ffd23f');
@@ -232,6 +264,7 @@ const Game = {
     if (this.state !== 'play') return; /* 與玩家死亡同幀時不搶狀態 */
     this.bossWin = true; this.state = 'clear'; this.clearT = 0;
     this.recordGrade();
+    this.recordBestTime();
     A.stopMusic(); A.sfx.win();
     this.confetti(120); this.shake(8, 0.5);
     if (this.boss) this.burst(this.boss.x + 75, this.boss.y + 60, 30, '#ffd23f', 'pop');
@@ -507,11 +540,49 @@ const Game = {
       }
     }
   },
+  explodeBarrel(it) { /* TNT 木桶爆炸：範圍擊殺敵人、連鎖引爆、誤傷玩家 */
+    if (!it || it.boom) return;
+    it.boom = true; it.taken = true;
+    const cx = it.x, cy = it.y - 8;
+    A.sfx.boom();
+    this.shake(12, 0.4);
+    this.flash('#ffb03a', 0.3);
+    this.burst(cx, cy, 22, '#ff9f43', 'pop');
+    this.burst(cx, cy, 14, '#ffd23f', 'spark');
+    this.burst(cx, cy + 16, 12, '#b9a68f', 'dust');
+    for (const e of this.enemies) {
+      if (!e.alive) continue;
+      const ex = e.x + e.w / 2, ey = e.y + e.h / 2;
+      if (Math.hypot(ex - cx, ey - cy) < 205) {
+        if (e.type === 'boss') damageBoss(this, e);
+        else killEnemy(this, e);
+      }
+    }
+    for (const o of this.items) { /* 連鎖：附近的木桶馬上跟著引爆 */
+      if (o.type === 'barrel' && o !== it && !o.taken && !o.boom && Math.hypot(o.x - cx, o.y - cy) < 230) {
+        o.fuse = Math.min(o.fuse == null ? 9 : o.fuse, 0.18);
+      }
+    }
+    const p = this.player;
+    if (Math.hypot(p.x + p.w / 2 - cx, p.y + p.h / 2 - cy) < 135) damagePlayer(this, cx);
+  },
   updItems(dt) {
     const p = this.player, pcx = p.x + p.w / 2, pcy = p.y + p.h / 2;
     const magnet = this.run.upg.includes('magnet');
     for (const it of this.items) {
       if (it.taken) continue;
+      if (it.type === 'barrel') { /* 木桶：碰到點火（0.45 秒引信），之後爆炸 */
+        it.t += dt;
+        if (it.fuse != null) {
+          it.fuse -= dt;
+          if (it.fuse <= 0) this.explodeBarrel(it);
+        } else if (overlap(p, { x: it.x - 23, y: it.y - 27, w: 46, h: 54 })) {
+          it.fuse = 0.45;
+          A.sfx.pop();
+          this.float(it.x, it.y - 44, '點火了！快跑！💥', '#ff9f43');
+        }
+        continue;
+      }
       it.t += dt;
       if (magnet && (it.type === 'banana' || it.type === 'goldbanana' || it.type === 'star')) {
         const d2v = dist2(it.x, it.y, pcx, pcy);
@@ -639,6 +710,12 @@ const Game = {
       this.parts.push({ kind: 'firefly', x: cx + rand(0, W), y: cy + rand(60, H - 60), vx: rand(-30, 30), vy: rand(-30, 30), life: rand(2.5, 4), maxLife: 4, size: rand(3, 5), color: '#7ee8fa', rot: 0, vr: 0 });
     } else if (b === 'sky' && chance(0.06)) {
       this.parts.push({ kind: 'wind', x: cx + W + 30, y: cy + rand(30, H - 80), vx: rand(-420, -300), vy: 0, life: 1.6, maxLife: 1.6, size: rand(40, 90), color: 'rgba(255,255,255,0.8)', rot: 0, vr: 0 });
+    } else if (b === 'night' && chance(0.3)) { /* 夜晚雨勢：斜落雨絲 */
+      for (let i = 0; i < 3; i++) {
+        this.parts.push({ kind: 'rain', x: cx + rand(0, W + 160), y: cy - 16, vx: -150, vy: rand(760, 880), life: 0.85, maxLife: 0.85, size: rand(12, 20), color: 'rgba(190,220,255,0.85)', rot: 0, vr: 0 });
+      }
+    } else if (b === 'night' && chance(0.05)) { /* 夜晚螢火蟲 */
+      this.parts.push({ kind: 'firefly', x: cx + rand(0, W), y: cy + rand(60, H - 60), vx: rand(-26, 26), vy: rand(-26, 26), life: rand(2.5, 4), maxLife: 4, size: rand(3, 5), color: '#c8ffb0', rot: 0, vr: 0 });
     } else if (b === 'boss' && chance(0.12)) {
       this.parts.push({ kind: 'ember', x: cx + rand(0, W), y: cy + H + 10, vx: rand(-16, 16), vy: rand(-90, -50), life: rand(1.5, 3), maxLife: 3, size: rand(3, 6), color: pick(['#ff9f43', '#ff7a3d', '#ffd23f']), rot: 0, vr: 0 });
     }
@@ -695,6 +772,14 @@ const Game = {
     if (this.state === 'upgrade') this.drawUpgrade(c);
     if (this.state === 'over') this.drawOver(c);
     if (this.state === 'win') this.drawWin(c);
+    if (this.state === 'play' && this.run.hearts === 1) { /* 只剩一顆愛心：紅色警示脈衝 */
+      const grd = c.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, H * 0.85);
+      const pul = 0.16 + Math.sin(this.t * 4.5) * 0.07;
+      grd.addColorStop(0, 'rgba(255,40,60,0)');
+      grd.addColorStop(1, `rgba(255,40,60,${pul})`);
+      c.fillStyle = grd;
+      c.fillRect(0, 0, W, H);
+    }
     if (this.flashA > 0) {
       c.save(); c.globalAlpha = this.flashA; c.fillStyle = this.flashCol;
       c.fillRect(0, 0, W, H); c.restore();
@@ -994,7 +1079,10 @@ const Game = {
     text(c, '× ' + this.run.bananas, 56, 82, 24, '#ffffff', 'left');
     starIcon(c, 196, 76, 11, '#ffd23f');
     text(c, '× ' + this.run.stars, 216, 82, 24, '#ffffff', 'left');
-    text(c, '⏱ ' + this.fmtTime(this.t - (this.run._stageT0 || 0)), 300, 82, 22, '#ffffff', 'left');
+    { /* 計時器：附上本關最佳紀錄 */
+      const bt = Save.data.bestTimes ? Save.data.bestTimes[this.run.stage] : 0;
+      text(c, '⏱ ' + this.fmtTime(this.t - (this.run._stageT0 || 0)) + (bt ? '（最佳 ' + this.fmtTime(bt) + '）' : ''), 300, 82, 22, '#ffffff', 'left');
+    }
     if (this.run.carryStar) { /* 抱星任務提示 */
       const pu = 1 + Math.sin(this.t * 5) * 0.08;
       c.save();
@@ -1083,7 +1171,7 @@ const Game = {
         if (u) text(c, u.icon, W / 2 + (i - (owned.length - 1) / 2) * 42, 218, 23, '#ffffff');
       });
     }
-    text(c, '按 P 或點擊按鈕繼續', W / 2, 512, 18, 'rgba(255,255,255,0.7)');
+    text(c, '按 P 或點擊按鈕繼續・按 C 截圖存 PNG', W / 2, 512, 18, 'rgba(255,255,255,0.7)');
     c.restore();
   },
   drawClear(c) {

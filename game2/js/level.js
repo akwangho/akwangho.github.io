@@ -13,8 +13,8 @@ const GROUND_Y = 460;
 const ENEMY_SETS = {
   jungle: ['snail', 'snail', 'bee', 'frog', 'spiky', 'turtle', 'chameleon'],
   cave: ['snail', 'bat', 'ghost', 'spiky', 'frog', 'chameleon'],
-  sky: ['bee', 'cloud', 'frog', 'bee', 'spiky', 'penguin'],
-  night: ['bee', 'cloud', 'bat', 'ghost', 'spiky'],
+  sky: ['bee', 'cloud', 'frog', 'bee', 'spiky', 'penguin', 'owl'],
+  night: ['bee', 'cloud', 'bat', 'ghost', 'spiky', 'owl'],
   beach: ['crab', 'crab', 'bee', 'frog', 'cloud', 'turtle', 'penguin']
 };
 function groundAt(lvl, x) {
@@ -292,6 +292,15 @@ function generateLevel(idx, seedBase) {
     if (highs.length) {
       const gp = highs[(rng() * highs.length) | 0];
       lvl.items.push(makeItem('goldbanana', clamp(gp.x + gp.w / 2 + (rng() < 0.5 ? -30 : 30), gp.x + 24, gp.x + gp.w - 24), gp.y - 84));
+    }
+  }
+  /* TNT 木桶：放在寬地面上，碰到點火、火球可引爆，爆炸可清附近敵人（也會傷到自己） */
+  if (RC(0.65)) {
+    const grounds = lvl.plats.filter(p => p.ground && p.w >= 180 && p.x > 400);
+    if (grounds.length) {
+      const gp = grounds[(rng() * grounds.length) | 0];
+      const bx = gp.x + 60 + rng() * Math.max(10, gp.w - 120);
+      if (!lvl.qblocks.some(q => Math.abs(q.x - bx) < 90)) lvl.items.push(makeItem('barrel', bx, gp.y - 26));
     }
   }
   /* 綠水管：可站立的實體（貼圖＋碰撞平台），並吸附到實際地面避免懸空 */

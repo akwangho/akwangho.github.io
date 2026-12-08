@@ -251,6 +251,15 @@ const AudioSys = {
       if (!this.ctx || this.muted) return;
       this._tone({ f: 300, f2: 950, d: 0.09, type: 'square', v: 0.13 });
     },
+    boom() { /* 木桶爆炸：低沉爆鳴 + 噪音衝擊 */
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 170, f2: 38, d: 0.45, type: 'sine', v: 0.5 });
+      this._noise({ d: 0.4, v: 0.3, lp: 500 });
+    },
+    glide() { /* 貓頭鷹俯衝呼嘯 */
+      if (!this.ctx || this.muted) return;
+      this._noise({ d: 0.32, v: 0.12, hp: 900 });
+    },
     coin(n) {
       if (!this.ctx || this.muted) return;
       const b = 880 * Math.pow(1.06, Math.min(n || 0, 12));
