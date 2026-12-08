@@ -238,7 +238,9 @@ const Game = {
     const idx = this.run.stage;
     if (!Save.data.bestTimes) Save.data.bestTimes = {};
     const prev = Save.data.bestTimes[idx];
+    this._newBest = 0;
     if (sec > 0 && (!prev || sec < prev)) {
+      this._newBest = sec;
       Save.data.bestTimes[idx] = sec;
       Save.save();
       this.float(this.player.x + 23, this.player.y - 78, '⏱ 新紀錄！' + this.fmtTime(sec), '#7ee8fa');
@@ -481,6 +483,11 @@ const Game = {
         continue;
       }
       const stomping = p.vy > 120 && (p.y + p.h) - e.y < e.h * 0.62;
+      if (p.dashT > 0 && !stomping) { /* 衝刺撞擊：衝刺中側面撞倒敵人（魔王扣 1 血） */
+        if (e.type === 'boss') damageBoss(this, e);
+        else killEnemy(this, e);
+        continue;
+      }
       if (e.type === 'boss') {
         if (stomping) {
           const hit = damageBoss(this, e);
@@ -1251,7 +1258,7 @@ const Game = {
     text(c, this.bossWin ? '🎉 打倒香蕉大王！' : '⭐ 關卡完成！', 0, 0, 52, '#ffd23f');
     c.restore();
     const g = this.clearGrade;
-    if (g) text(c, `評級 ${g.grade}　⏱ ${this.fmtTime(g.time)}　🍌 +${g.bananas}　⭐ +${g.stars}` + (g.noHurt ? '　✨ 無傷通關！' : ''), W / 2, 252, 24, '#ffffff');
+    if (g) text(c, `評級 ${g.grade}　⏱ ${this.fmtTime(g.time)}　🍌 +${g.bananas}　⭐ +${g.stars}` + (g.noHurt ? '　✨ 無傷通關！' : '') + (this._newBest ? '　⏱ 新紀錄！' : ''), W / 2, 252, 24, '#ffffff');
     if (!this.bossWin) text(c, '接下來…選擇一個強化！', W / 2, 292, 26, '#ffffff');
     c.restore();
   },

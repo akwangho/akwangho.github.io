@@ -48,7 +48,7 @@ function generateLevel(idx, seedBase) {
   const qblock = (x, y) => {
     const r = rng();
     const content = r < 0.32 ? 'brick' : r < 0.78 ? 'banana' : r < 0.96 ? 'heart' : 'star';
-    const qb = { x: x - 26, y, w: 52, h: 52, used: false, t: 0, content };
+    const qb = { x: x - 26, y, w: 52, h: 52, used: false, t: 0, content, cache: content === 'brick' && rng() < 0.22 }; /* 藏寶磚：碎裂時噴出香蕉 */
     lvl.qblocks.push(qb);
     plats.push({ x: qb.x, y: qb.y, w: qb.w, h: qb.h, seed: n++, qb }); /* 實體：可站立、頭撞、側撞（瑪利歐式） */
   };

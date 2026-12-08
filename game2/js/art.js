@@ -2633,6 +2633,17 @@ function drawQBlock(ctx, qb, t) {
     ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.22)';
     rr(ctx, 4, 4, w - 8, 9, 4); ctx.fill();
+    if (qb.cache) { /* 藏寶磚：角落金色閃光 */
+      const gl = (Math.sin(t * 4 + qb.x * 0.01) + 1) / 2;
+      ctx.save();
+      ctx.globalAlpha = 0.35 + gl * 0.65;
+      ctx.fillStyle = '#ffd23f';
+      const gx = w - 13, gy = 12, s = 4 + gl * 3;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy - s); ctx.lineTo(gx + s * 0.35, gy - s * 0.35); ctx.lineTo(gx + s, gy); ctx.lineTo(gx + s * 0.35, gy + s * 0.35); ctx.lineTo(gx, gy + s); ctx.lineTo(gx - s * 0.35, gy + s * 0.35); ctx.lineTo(gx - s, gy); ctx.lineTo(gx - s * 0.35, gy - s * 0.35);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
     ctx.restore();
     return;
   }

@@ -97,6 +97,11 @@ function breakBlock(G, qb) {
   const cx = qb.x + qb.w / 2, cy = qb.y + qb.h / 2;
   A.sfx.pop();
   G.burst(cx, cy, 8, '#c96f4a', 'dust');
+  if (qb.cache) { /* 藏寶磚：碎裂時噴出香蕉 */
+    G.run.bananas += 5;
+    G.float(cx, cy - 24, '藏寶磚！+5🍌', '#ffd23f');
+    G.burst(cx, cy, 12, '#ffd23f', 'pop');
+  }
   for (let i = 0; i < 4; i++) {
     G.parts.push({ kind: 'chunk', x: cx + rand(-16, 16), y: cy + rand(-16, 16), vx: rand(-170, 170), vy: rand(-400, -140), life: 0.9, maxLife: 0.9, size: rand(9, 15), color: i % 2 ? '#c96f4a' : '#a5522f', rot: rand(0, 3), vr: rand(-9, 9) });
   }
@@ -223,7 +228,7 @@ function updatePlayer(p, dt, G) {
   if (Input.jr && p.vy < -PHYS.jumpCut) p.vy = -PHYS.jumpCut; /* 可變跳高，短按仍保留最小跳躍 */
   if (p.flipT > 0) p.flipT = Math.max(0, p.flipT - dt);
   /* 火球 */
-  if (u.includes('fire') && Input.fireEdge && p.fireCd <= 0) {
+  if (u.includes('fire') && (Input.fireEdge || Input.fire) && p.fireCd <= 0) { /* 按住也能連發 */
     p.fireCd = 0.38;
     G.projs.push({ kind: 'fire', x: p.x + p.w / 2 + p.face * 30, y: p.y + 24, vx: p.face * 560, vy: -30, w: 20, h: 20, life: 1.15, t: 0 });
     A.sfx.shoot();
