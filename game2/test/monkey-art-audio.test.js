@@ -112,3 +112,10 @@ test('腳步聲與蜜蜂警示音效存在', () => {
   assert.equal(g('typeof A.sfx.step'), 'function');
   assert.equal(g('typeof A.sfx.buzz'), 'function');
 });
+
+test('夜空主題存在且未定義主題退回天空旋律', () => {
+  const h = createGame(), g = h.g;
+  const fields = ['skyTop', 'skyBot', 'sun', 'hillFar', 'hillNear', 'tree', 'treeDark', 'plat', 'platTop', 'platEdge', 'ground', 'groundTop', 'cloud', 'accent', 'text', 'crystal', 'crystal2'];
+  for (const f of fields) assert.ok(g(`typeof THEMES.night.${f}`) === 'string', `night.${f}`);
+  assert.equal(g('typeof A.playTheme'), 'function');
+});

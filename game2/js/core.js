@@ -124,10 +124,33 @@ const Input = {
     this.leftEdge = this.rightEdge = this.pauseEdge = this.muteEdge = false;
     this.click.edge = false; this.digitEdge = 0;
   },
+  pollPad() { /* 遊戲手把：A=跳、B=衝刺、X=火球、方向鍵/搖桿=移動、Start=暫停 */
+    if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
+    let gp = null;
+    for (const g2 of navigator.getGamepads()) { if (g2) { gp = g2; break; } }
+    if (!gp) return;
+    const b = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
+    const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+    if (b(14) || ax < -0.45) this.left = true;
+    if (b(15) || ax > 0.45) this.right = true;
+    if (b(13) || ay > 0.6) this.down = true;
+    const jump = b(0) || b(7);
+    if (jump && !this._padJump) this.jp = true;
+    if (!jump && this._padJump) this.jr = true;
+    this._padJump = jump;
+    this.jump = this.jump || jump;
+    if (b(2) && !this._padFire) this.fireEdge = true;
+    this._padFire = b(2);
+    if (b(1) && !this._padDash) this.dashEdge = true;
+    this._padDash = b(1);
+    if (b(9) && !this._padPause) this.pauseEdge = true;
+    this._padPause = b(9);
+  },
   endFrame() {
     this.jp = false; this.jr = false; this.fireEdge = false; this.dashEdge = false;
     this.leftEdge = this.rightEdge = false;
     this.pauseEdge = false; this.muteEdge = false; this.click.edge = false; this.digitEdge = 0;
+    this.pollPad(); /* 清除後再輪詢手把：本幀的新邊緣留給下一幀使用 */
   }
 };
 const CV = document.getElementById('game');

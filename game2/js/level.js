@@ -6,14 +6,16 @@ const STAGES = [
   { biome: 'sky', name: '第 3 關・彩虹雲端', len: 4200, density: 1.15 },
   { biome: 'beach', name: '第 4 關・陽光沙灘', len: 4400, density: 1.25 },
   { biome: 'sky', name: '第 5 關・雲端激戰', len: 4700, density: 1.35 },
+  { biome: 'night', name: '第 6 關・星空雲端', len: 4900, density: 1.45 },
   { biome: 'boss', name: '最終關・香蕉大王城堡', len: 1500, boss: true }
 ];
 const GROUND_Y = 460;
 const ENEMY_SETS = {
-  jungle: ['snail', 'snail', 'bee', 'frog', 'spiky'],
+  jungle: ['snail', 'snail', 'bee', 'frog', 'spiky', 'turtle'],
   cave: ['snail', 'bat', 'ghost', 'spiky', 'frog'],
   sky: ['bee', 'cloud', 'frog', 'bee', 'spiky'],
-  beach: ['crab', 'crab', 'bee', 'frog', 'cloud']
+  night: ['bee', 'cloud', 'bat', 'ghost', 'spiky'],
+  beach: ['crab', 'crab', 'bee', 'frog', 'cloud', 'turtle']
 };
 function groundAt(lvl, x) {
   for (const p of lvl.plats) {
@@ -356,6 +358,8 @@ function generateLevel(idx, seedBase) {
     lvl.hints = [{ x: 700, y: 290, txt: '螃蟹舉起爪子時要衝刺了，跳起來踩牠！' }];
   } else if (idx === 4) {
     lvl.hints = [{ x: 700, y: 290, txt: '雲端激戰！蜜蜂與烏雲比較多，善用衝刺躲開牠們！' }];
+  } else if (idx === 5) {
+    lvl.hints = [{ x: 700, y: 290, txt: '星空雲端！螢火蟲在飛，小心俯衝的蜜蜂與蝙蝠！' }, { x: 2100, y: 290, txt: '踩一下烏龜變成殼，再踩一次把殼踢飛消滅敵人！' }];
   }
   return lvl;
 }

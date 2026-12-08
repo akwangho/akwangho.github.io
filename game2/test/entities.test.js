@@ -174,7 +174,7 @@ test('地面、飛行與特殊敵人更新不脫離合理範圍', () => {
 });
 
 test('魔王招式、二階段、無敵與死亡流程', () => {
-  const h = fixture(5), g = h.g;
+  const h = fixture(6), g = h.g;
   g('e=Game.boss;e.state="jumpPrep";e.st=1;e.crouch=0;updateBoss(e,1/60,Game)');
   assert.equal(g('e.state'), 'jump'); assert.ok(g('e.vy') < 0);
   g('e.y=Game.lvl.groundY-e.h-2;e.vy=100;updateBoss(e,1/60,Game)');
@@ -314,4 +314,40 @@ test('蜜蜂俯衝：玩家靠近時蓄勢 0.45 秒後朝玩家俯衝，之後�
   g('Game.player.x=2500'); /* 玩家離開：俯衝結束後應回到巡邏 */
   for (let i = 0; i < 60; i++) g('updateEnemy(bee,1/60,Game)');
   assert.equal(g('bee.mode'), '');
+});
+
+test('烏龜：踩成殼 → 再踩踢飛滑行撞死敵人 → 靜止殼可安全觸碰', () => {
+  const h = fixture(0), g = h.g;
+  noFx(h.Game);
+  g('Game.lvl.plats=[{x:0,y:460,w:1200,h:140,ground:true,seed:1}]');
+  g('t=makeEnemy("turtle",400,418); s=makeEnemy("snail",520,422); Game.enemies=[t,s]');
+  g('p=Game.player;p.x=410;p.y=380;p.vy=300;p.vx=0'); /* 從上方踩 */
+  g('Game.touchEnemies()');
+  assert.equal(g('t.shell'), true, '踩一下應縮成殼');
+  assert.equal(g('t.slide'), false);
+  assert.equal(g('t.alive'), true, '變殼不應死亡');
+  /* 靜止殼：從側邊碰到不扣血 */
+  g('p.x=380;p.y=418;p.vy=0;Game.run.hearts=3;Game.touchEnemies()');
+  assert.equal(g('Game.run.hearts'), 3, '靜止殼側碰不應扣血');
+  /* 再踩踢飛：朝右滑行 */
+  g('p.x=395;p.y=380;p.vy=300;Game.touchEnemies()');
+  assert.equal(g('t.slide'), true, '再踩應踢飛滑行');
+  assert.equal(g('t.dir'), 1);
+  for (let i = 0; i < 40; i++) g('updateEnemy(t,1/60,Game)');
+  assert.equal(g('s.alive'), false, '滑行殼應撞死前方敵人');
+});
+
+test('遊戲手把：A 鍵邊緣轉成 jp、方向轉成移動輸入，無手把時不影響', () => {
+  const h = createGame(), g = h.g;
+  g('Input.endFrame()'); /* 無 navigator.getGamepads 不應拋錯 */
+  g('__btns=Array.from({length:16},()=>({pressed:false}));__pad={axes:[0,0],buttons:__btns};navigator={getGamepads:()=>[__pad]}');
+  g('__btns[0].pressed=true;Input.endFrame()');
+  assert.equal(g('Input.jp'), true, '按下 A 應產生跳躍邊緣');
+  assert.equal(g('Input.jump'), true);
+  g('Input.endFrame()');
+  assert.equal(g('Input.jp'), false, '持續按住不應重複觸發邊緣');
+  g('__btns[0].pressed=false;Input.endFrame()');
+  assert.equal(g('Input.jr'), true, '放開 A 應產生跳躍放開邊緣');
+  g('__pad.axes[0]=0.9;Input.endFrame()');
+  assert.equal(g('Input.right'), true, '右搖桿應轉成向右');
 });

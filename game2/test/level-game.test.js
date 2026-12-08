@@ -17,13 +17,13 @@ function advance(h, seconds, stop) {
   return frames;
 }
 
-test('六關配置與魔王競技場完整', () => {
+test('七關配置與魔王競技場完整', () => {
   const h = createGame(), g = h.g;
-  for (let stage = 0; stage < 6; stage++) {
+  for (let stage = 0; stage < 7; stage++) {
     const lvl = g(`generateLevel(${stage},12345)`);
-    assert.equal(lvl.idx, stage); assert.equal(lvl.biome, ['jungle','cave','sky','beach','sky','boss'][stage]);
+    assert.equal(lvl.idx, stage); assert.equal(lvl.biome, ['jungle','cave','sky','beach','sky','night','boss'][stage]);
     assert.ok(lvl.plats.length >= 5); assert.ok(lvl.items.length >= 10);
-    if (stage === 5) {
+    if (stage === 6) {
       assert.equal(lvl.goal, null); assert.equal(lvl.boss, true);
       assert.equal(lvl.enemies.filter(e => e.type === 'boss').length, 1);
       assert.equal(lvl.arenaL, 0); assert.equal(lvl.arenaR, 1500);

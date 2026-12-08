@@ -407,6 +407,30 @@ const Game = {
         } else damagePlayer(this, e.x + e.w / 2);
         continue;
       }
+      if (e.type === 'turtle') {
+        /* 烏龜：踩一下變殼、再踩踢飛滑行；靜止殼碰到不扣血，滑行殼會撞到玩家 */
+        if (stomping) {
+          p.vy = Input.jump ? -PHYS.stompBounceHold : -PHYS.stompBounce;
+          p.ground = false; p.squash = 0.1;
+          const kickDir = (p.x + p.w / 2 < e.x + e.w / 2) ? 1 : -1;
+          if (!e.shell) {
+            e.shell = true; e.slide = false; e.st = 0; e.vx = 0;
+            A.sfx.stomp();
+            this.float(e.x + e.w / 2, e.y - 30, '縮成殼了！再踩一次踢飛！', '#7ee8a3');
+          } else if (!e.slide) {
+            e.slide = true; e.st = 6; e.dir = kickDir;
+            A.sfx.pop();
+            this.float(e.x + e.w / 2, e.y - 34, '踢飛！', '#7ee8fa');
+          } else {
+            e.dir = -e.dir; e.st = 6;
+            A.sfx.pop();
+          }
+          this.burst(e.x + e.w / 2, e.y + e.h, 5, '#ffffff', 'dust');
+        } else if (!e.shell || e.slide) {
+          damagePlayer(this, e.x + e.w / 2);
+        }
+        continue;
+      }
       if (stomping && e.stompable) {
         killEnemy(this, e);
         this.airStomps = (this.airStomps || 0) + 1;
@@ -1067,7 +1091,7 @@ const Game = {
     c.rotate(Math.sin(this.titleT * 1.8) * 0.02);
     text(c, '星星猴子大冒險', 0, 0, 64, '#ffd23f');
     c.restore();
-    text(c, '叢林 → 洞窟 → 雲端 → 沙灘 → 雲端激戰 → 打倒香蕉大王！', W / 2 - 90, 210, 23, '#ffffff');
+    text(c, '叢林 → 洞窟 → 雲端 → 沙灘 → 雲端激戰 → 星空雲端 → 打倒香蕉大王！', W / 2 - 90, 210, 22, '#ffffff');
     text(c, '跳到敵人頭上！收集香蕉與星星！', W / 2 - 90, 250, 22, 'rgba(255,255,255,0.92)');
     const pu = 1 + Math.sin(this.titleT * 4) * 0.05;
     c.save(); c.translate(W / 2 - 90, 350); c.scale(pu, pu);
@@ -1076,7 +1100,7 @@ const Game = {
     text(c, '點擊畫面或按空白鍵開始　·　← → 移動　·　空白鍵跳躍　·　空中 ↓ 大地踐踏', W / 2 - 90, 424, 19, 'rgba(255,255,255,0.9)');
     const d = Save.data;
     const allS = STAGES.every((s, i) => d.bestGrades[i] === 'S');
-    text(c, '選擇關卡直接開局（或按數字鍵 1–6）' + (allS ? '　👑 全關 S 評級達成！' : ''), W / 2 - 90, 448, 17, 'rgba(255,255,255,0.8)');
+    text(c, '選擇關卡直接開局（或按數字鍵 1–7）' + (allS ? '　👑 全關 S 評級達成！' : ''), W / 2 - 90, 448, 17, 'rgba(255,255,255,0.8)');
     for (let i = 0; i < STAGES.length; i++) {
       const bx = W / 2 - 90 + (i - (STAGES.length - 1) / 2) * 56;
       this.drawBtn(c, i <= d.unlocked ? (i + 1) + (d.bestGrades[i] ? '·' + d.bestGrades[i] : '') : '🔒', bx - 24, 458, 48, 34, i === d.unlocked);

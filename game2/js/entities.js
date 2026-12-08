@@ -10,7 +10,7 @@ const PHYS = {
 };
 const ENEMY_COLOR = {
   snail: '#ff9f43', bee: '#ffd32a', frog: '#2ed573', spiky: '#747d8c',
-  bat: '#a55eea', ghost: '#dfe4ea', cloud: '#a4b0be', crab: '#ff6b5e', boss: '#8854d0'
+  bat: '#a55eea', ghost: '#dfe4ea', cloud: '#a4b0be', crab: '#ff6b5e', turtle: '#3f9e4d', boss: '#8854d0'
 };
 /* ---- AABB 移動 + 碰撞（先水平後垂直） ---- */
 function moveAndCollide(ent, dt, plats) {
@@ -303,6 +303,7 @@ function makeEnemy(type, x, y) {
     case 'ghost': return Object.assign(base, { w: 44, h: 52, fly: true });
     case 'cloud': return Object.assign(base, { w: 68, h: 42, ax: x, ay: y, dropT: rand(1.2, 2.4), fly: true });
     case 'crab': return Object.assign(base, { w: 48, h: 36, speed: 52, st: rand(0.4, 1.1) });
+    case 'turtle': return Object.assign(base, { w: 44, h: 42, speed: 26, shell: false, slide: false, st: 0, spin: 0 });
     case 'boss': return Object.assign(base, { w: 150, h: 170, hp: 6, maxHp: 6, state: 'wait', st: 0, crouch: 0, invT: 0 });
   }
 }
@@ -317,6 +318,38 @@ function updateEnemy(e, dt, G) {
       if (r.wall) e.dir = -r.wall;
       if (r.ground && !groundAhead(e, G.lvl.plats)) e.dir *= -1;
       if (e.type === 'spiky') e.spin += e.dir * dt * 7;
+      break;
+    }
+    case 'turtle': {
+      /* 烏龜：清醒慢行；變殼後靜止（可安全觸碰）；滑行殼會撞飛其他敵人、碰到禦邊轉向 */
+      if (e.shell && e.slide) {
+        e.st -= dt;
+        e.vx = e.dir * 440;
+        e.vy = Math.min(e.vy + PHYS.grav * dt, PHYS.maxFall);
+        const r = moveAndCollide(e, dt, G.lvl.plats);
+        if (r.wall) e.dir = -r.wall;
+        if (r.ground && !groundAhead(e, G.lvl.plats)) e.dir *= -1;
+        e.spin += e.dir * dt * 9;
+        for (const o of G.enemies) {
+          if (o.alive && o !== e && o.type !== 'boss' && overlap(e, o)) {
+            killEnemy(G, o);
+            G.burst(o.x + o.w / 2, o.y + o.h / 2, 6, '#7ee8fa', 'spark');
+          }
+        }
+        if (e.st <= 0) { e.slide = false; e.vx = 0; }
+      } else if (e.shell) {
+        e.vx = 0;
+        e.vy = Math.min(e.vy + PHYS.grav * dt, PHYS.maxFall);
+        moveAndCollide(e, dt, G.lvl.plats);
+        e.st += dt;
+        if (e.st > 7) { e.shell = false; e.st = 0; e.dir = pcx < e.x + e.w / 2 ? -1 : 1; } /* 躲久了會醒來 */
+      } else {
+        e.vx = e.dir * e.speed;
+        e.vy = Math.min(e.vy + PHYS.grav * dt, PHYS.maxFall);
+        const r = moveAndCollide(e, dt, G.lvl.plats);
+        if (r.wall) e.dir = -r.wall;
+        if (r.ground && !groundAhead(e, G.lvl.plats)) e.dir *= -1;
+      }
       break;
     }
     case 'crab': {

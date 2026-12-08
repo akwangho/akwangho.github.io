@@ -127,13 +127,13 @@ for (let f = 0; f < 200 && Game.state !== 'play'; f++) Game.tick(1 / 60);
 ok(Game.state === 'play' && Game.run.stage === 1, '進入第 2 關');
 
 console.log('== 魔王戰 ==');
-Game.beginStage(5);
+Game.beginStage(6);
 Game.run.hearts = Game.run.maxHearts;
 ok(Game.boss && Game.boss.alive, '魔王存在 hp=' + Game.boss.hp);
 for (let f = 0; f < 240; f++) Game.tick(1 / 60); /* 讓魔王表演招式 */
 ok(true, '魔王招式模擬完成（狀態=' + Game.boss.state + ' hp=' + Game.boss.hp + '）');
 while (Game.boss && Game.boss.alive) {
-  if (Game.state === 'over') { Game.startRun(); Game.beginStage(5); }
+  if (Game.state === 'over') { Game.startRun(); Game.beginStage(6); }
   Game.run.hearts = Game.run.maxHearts;
   Game.boss.invT = 0;
   damageBoss(Game, Game.boss);
@@ -323,10 +323,10 @@ console.log('== 平台連通性 BFS（終點一定走得到） ==');
     if (!goalOK) msgs.push(`s${i} 終點不可達`);
     else if (pct < 85) msgs.push(`s${i} 僅 ${pct}% 平台可達`);
   }
-  ok(msgs.length === 0, '六關連通、終點可達 ' + (msgs.length ? '→ ' + msgs.join('、') : ''));
+  ok(msgs.length === 0, '七關連通、終點可達 ' + (msgs.length ? '→ ' + msgs.join('、') : ''));
 }
 
-console.log('== 完整試玩機器人（六關打到結局） ==');
+console.log('== 完整試玩機器人（七關打到結局） ==');
 {
   Game.startRun();
   const PREF = ['djump', 'spring', 'heart', 'boots', 'magnet', 'lucky'];

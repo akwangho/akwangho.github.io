@@ -48,6 +48,15 @@ const THEMES = {
     cloud: '#ffffff', accent: '#ff8fb8', text: '#6b4a8a',
     crystal: '#ffd6ea', crystal2: '#cbb8ff'
   },
+  night: {
+    skyTop: '#1b2450', skyBot: '#4a3f78', sun: '#f4f1de',
+    hillFar: '#55528f', hillNear: '#6f6aa8',
+    tree: '#7d79b8', treeDark: '#5d5896',
+    plat: '#cfd3ff', platTop: '#eef0ff', platEdge: '#5a5496',
+    ground: '#b9bde8', groundTop: '#e6e8ff',
+    cloud: '#c9cdf5', accent: '#ffd98e', text: '#ffeef8',
+    crystal: '#aee9ff', crystal2: '#ffd98e'
+  },
   beach: {
     skyTop: '#5ec8f2', skyBot: '#d9f7e9', sun: '#ffe066',
     hillFar: '#2fa8bc', hillNear: '#f2d492',
@@ -263,8 +272,8 @@ function buildBackground(biome) {
       }
       layers.push({ cv: c, fx: 0.85 });
     }
-  } else if (kind === 'sky') {
-    /* 遠景淡雲 fx .15 */
+  } else if (kind === 'sky' || kind === 'night') {
+    /* 遠景淡雲 fx .15（夜空雲端共用同一套雲層，由主題色決定晝夜） */
     {
       const c = mk(520, 240), g = c.getContext('2d');
       for (let i = 0; i < 5; i++) {
@@ -455,7 +464,7 @@ function buildBackground(biome) {
     const c = mk(900, 620), g = c.getContext('2d');
     const dark = {
       jungle: 'rgba(22,58,34,0.9)', cave: 'rgba(10,12,26,0.92)',
-      sky: 'rgba(255,255,255,0.85)', beach: 'rgba(255,255,255,0.85)', boss: 'rgba(16,8,24,0.92)'
+      sky: 'rgba(255,255,255,0.85)', night: 'rgba(30,28,72,0.85)', beach: 'rgba(255,255,255,0.85)', boss: 'rgba(16,8,24,0.92)'
     }[kind];
     if (kind === 'jungle') {
       for (let i = 0; i < 7; i++) {
@@ -486,7 +495,7 @@ function buildBackground(biome) {
           g.fill();
         }
       }
-    } else if (kind === 'sky') {
+    } else if (kind === 'sky' || kind === 'night') {
       for (let i = 0; i < 5; i++) {
         const cx2 = 80 + i * 190 + h32(i * 5 + 1) * 60;
         const cy2 = 500 + h32(i * 3 + 2) * 60;
@@ -526,6 +535,7 @@ function buildBackground(biome) {
     jungle: { 0.3: 446, 0.55: 486, 0.85: 540 },
     cave: { 0.15: 452, 0.55: 493, 0.85: 520 },
     sky: { 0.15: 300, 0.3: 380, 0.55: 470, 0.85: 540 },
+    night: { 0.15: 300, 0.3: 380, 0.55: 470, 0.85: 540 },
     beach: { 0.15: 450, 0.3: 480, 0.55: 500, 0.85: 540 },
     boss: { 0.15: 470, 0.3: 487, 0.55: 512 }
   };
@@ -533,7 +543,7 @@ function buildBackground(biome) {
     const m = BY[kind];
     if (m && m[L.fx] !== undefined) L.by = m[L.fx];
   }
-  const ambientMap = { jungle: 'leaves', cave: 'fireflies', sky: 'wind', beach: 'leaves', boss: 'embers' };
+  const ambientMap = { jungle: 'leaves', cave: 'fireflies', sky: 'wind', night: 'fireflies', beach: 'leaves', boss: 'embers' };
   return { layers: layers, fg: fgOut, ambient: ambientMap[kind] };
 }
 
@@ -596,7 +606,7 @@ function drawPlatform(ctx, p, th, t) {
   }
 
   /* sky：整塊蓬鬆雲朵 */
-  if (p.biome === 'sky') {
+  if (p.biome === 'sky' || p.biome === 'night') {
     const top = y + Math.min(h * 0.32, 14);
     const yB = y + h;
     const nb = Math.max(2, Math.round(w / 52));
@@ -1363,6 +1373,44 @@ function drawEnemy(ctx, e, t) {
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  } else if (e.type === 'turtle') {
+    const bw = e.w / 2, bh = e.h / 2;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(e.dir || 1, 1);
+    if (e.slide) { /* 滑行速度線 */
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      for (const ly of [-bh * 0.4, 0, bh * 0.4]) {
+        ctx.beginPath(); ctx.moveTo(-bw - 4, ly); ctx.lineTo(-bw - 18 - Math.sin(t * 30) * 3, ly); ctx.stroke();
+      }
+    }
+    if (!e.shell) { /* 腳與小尾巴 */
+      ctx.fillStyle = '#79c47e';
+      ctx.beginPath(); ctx.ellipse(-bw * 0.38, bh - 3, 7, 4, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(bw * 0.3, bh - 3, 7, 4, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-bw * 0.95, bh * 0.3); ctx.lineTo(-bw * 1.25, bh * 0.05); ctx.lineTo(-bw * 0.9, bh * 0.55); ctx.closePath(); ctx.fill();
+    }
+    /* 龜殼 */
+    ctx.fillStyle = '#3f9e4d';
+    ctx.beginPath(); ctx.ellipse(0, bh * 0.18, bw * 0.98, bh * 0.72, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2.5;
+    for (const [px2, py2, pr] of [[-bw * 0.35, -bh * 0.05, bh * 0.3], [bw * 0.3, -bh * 0.3, bh * 0.24], [bw * 0.05, bh * 0.35, bh * 0.2]]) {
+      ctx.beginPath(); ctx.arc(px2, py2, pr, 0, TAU); ctx.stroke();
+    }
+    rr(ctx, -bw * 0.9, bh * 0.52, bw * 1.8, bh * 0.34, 3);
+    ctx.fillStyle = '#c97e3f'; ctx.fill();
+    if (!e.shell) { /* 頭 */
+      ctx.fillStyle = '#8fd694';
+      ctx.beginPath(); ctx.arc(bw * 0.88, bh * 0.28, bh * 0.42, 0, TAU); ctx.fill();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke();
+      eye(bw * 0.98, bh * 0.18, bh * 0.15, 0.5);
+    } else if (e.slide) { /* 滑行中生氣的眼睛 */
+      eye(bw * 0.5, bh * 0.02, bh * 0.17, 0.5);
+      ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(bw * 0.3, -bh * 0.3); ctx.lineTo(bw * 0.68, -bh * 0.12); ctx.stroke();
     }
     ctx.restore();
   } else if (e.type === 'crab') {
