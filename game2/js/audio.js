@@ -13,6 +13,8 @@ const AudioSys = {
   mgain: null,   /* 音樂增益 0.32 */
   sgain: null,   /* 音效增益 0.9 */
   muted: (typeof Save !== 'undefined' && Save.data && Save.data.muted) || false,
+  musicOn: (typeof Save !== 'undefined' && Save.data) ? (typeof Save.data.music === 'boolean' ? Save.data.music : !Save.data.muted) : true,
+  sfxOn: (typeof Save !== 'undefined' && Save.data) ? (typeof Save.data.sfx === 'boolean' ? Save.data.sfx : !Save.data.muted) : true,
 
   /* --- 內部狀態 --- */
   _timer: 0,        /* 音樂排程器，只啟動一次 */
@@ -61,10 +63,10 @@ const AudioSys = {
       this.master.gain.value = this.muted ? 0 : 0.85;
       this.master.connect(this.ctx.destination);
       this.mgain = this.ctx.createGain();
-      this.mgain.gain.value = 0.32;
+      this.mgain.gain.value = this.musicOn ? 0.32 : 0;
       this.mgain.connect(this.master);
       this.sgain = this.ctx.createGain();
-      this.sgain.gain.value = 0.9;
+      this.sgain.gain.value = this.sfxOn ? 0.9 : 0;
       this.sgain.connect(this.master);
       this._i = 0;
       this._t = this.ctx.currentTime + 0.06;
@@ -73,14 +75,43 @@ const AudioSys = {
     if (this.ctx.state === 'suspended') this.ctx.resume();
   },
 
-  toggleMute() {
-    this.muted = !this.muted;
+  _saveFlags() {
     try {
       Save.data.muted = this.muted;
+      Save.data.music = this.musicOn;
+      Save.data.sfx = this.sfxOn;
       Save.save();
     } catch (e) { /* 忽略儲存失敗 */ }
+  },
+
+  _applyGains() {
     if (this.master) this.master.gain.value = this.muted ? 0 : 0.85;
+    if (this.mgain) this.mgain.gain.value = this.musicOn ? 0.32 : 0;
+    if (this.sgain) this.sgain.gain.value = this.sfxOn ? 0.9 : 0;
+  },
+
+  toggleMute() {
+    this.muted = !this.muted;
+    this.musicOn = this.sfxOn = !this.muted; /* 喇叭鍵：全部靜音 / 全部恢復並存設定 */
+    this._saveFlags();
+    this._applyGains();
     return this.muted;
+  },
+
+  setMusic(on) {
+    this.musicOn = !!on;
+    if (this.musicOn) this.muted = false; /* 在暫停選單打開音樂時順便解除全靜音 */
+    this._saveFlags();
+    this._applyGains();
+    return this.musicOn;
+  },
+
+  setSfx(on) {
+    this.sfxOn = !!on;
+    if (this.sfxOn) this.muted = false;
+    this._saveFlags();
+    this._applyGains();
+    return this.sfxOn;
   },
 
   playTheme(name) {
@@ -105,7 +136,7 @@ const AudioSys = {
   /* --- 音樂排程器：lookahead 0.18 秒的 16 分音符步進音序器 --- */
   _sched() {
     if (!this.ctx) return;
-    if (!this._theme || this.muted) { this._t = this.ctx.currentTime + 0.06; return; }
+    if (!this._theme || this.muted || !this.musicOn) { this._t = this.ctx.currentTime + 0.06; return; }
     const th = this._theme;
     const step = 15 / (th.bpm * (this._tempoMul || 1)); /* 16 分音符長度 = 60/bpm/4 */
     const now = this.ctx.currentTime;
@@ -127,6 +158,7 @@ const AudioSys = {
   /* --- 基礎音：attack/decay 指數包絡 --- */
   _tone(o) {
     if (!this.ctx || this.muted) return;
+    if (o.music ? !this.musicOn : !this.sfxOn) return;
     const c = this.ctx;
     const t0 = c.currentTime + (o.delay || 0);
     const d = o.d || 0.1;
@@ -149,6 +181,7 @@ const AudioSys = {
   /* --- 白噪音（打擊樂 / 噴射聲） --- */
   _noise(o) {
     if (!this.ctx || this.muted) return;
+    if (o.music ? !this.musicOn : !this.sfxOn) return;
     const c = this.ctx;
     const t0 = c.currentTime + (o.delay || 0);
     const d = o.d || 0.1;

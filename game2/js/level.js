@@ -13,9 +13,9 @@ const GROUND_Y = 460;
 const ENEMY_SETS = {
   jungle: ['snail', 'snail', 'bee', 'frog', 'spiky', 'turtle'],
   cave: ['snail', 'bat', 'ghost', 'spiky', 'frog'],
-  sky: ['bee', 'cloud', 'frog', 'bee', 'spiky'],
+  sky: ['bee', 'cloud', 'frog', 'bee', 'spiky', 'penguin'],
   night: ['bee', 'cloud', 'bat', 'ghost', 'spiky'],
-  beach: ['crab', 'crab', 'bee', 'frog', 'cloud', 'turtle']
+  beach: ['crab', 'crab', 'bee', 'frog', 'cloud', 'turtle', 'penguin']
 };
 function groundAt(lvl, x) {
   for (const p of lvl.plats) {
@@ -146,6 +146,17 @@ function generateLevel(idx, seedBase) {
     if (RC(0.6)) deco(cfg.biome === 'cave' ? 'mushroom' : cfg.biome === 'beach' ? 'shell' : 'flower', x + R(40, w - 40), GROUND_Y, R(0.8, 1.2));
     return w;
   };
+  const islandSeg = () => { /* 跳島：深坑上的三連浮島（上升 ≤ 70px、間距 30px，單跳可達） */
+    const y1 = GROUND_Y - 95, y2 = GROUND_Y - 165;
+    const spots = [[x + 30, y1], [x + 170, y2], [x + 310, y1]];
+    for (const [ix, iy] of spots) plats.push({ x: ix, y: iy, w: 110, h: 18, oneWay: true, seed: n++ });
+    spots.forEach(([ix, iy], i) => {
+      for (let j = 0; j < 2; j++) banana(ix + 35 + j * 40, iy - 42);
+      if (i === 1 && RC(0.4)) star(ix + 55, iy - 82);
+    });
+    if (RC(0.35)) airEnemy('bee', x + 220);
+    return 450;
+  };
   const campSeg = () => {
     const w = R(320, 470);
     ground(x, w);
@@ -200,7 +211,8 @@ function generateLevel(idx, seedBase) {
   while (x < cfg.len - 620) {
     const r = rng();
     let w;
-    if (r < 0.15) w = gapSeg();
+    if (r < 0.13) w = gapSeg();
+    else if (r < 0.21) w = islandSeg();
     else if (r < 0.34) w = stepSeg();
     else if (r < 0.50) w = floatSeg();
     else if (r < 0.63) w = padSeg();
@@ -272,6 +284,14 @@ function generateLevel(idx, seedBase) {
       lvl.items.push(makeItem('bigstar', starSpot.x, starSpot.y - 46));
     }
   }
+  /* 金香蕉（稀有獎勵）：放在夠高的浮台上，+5 隻（幸運加倍變 +10） */
+  if (RC(0.8)) {
+    const highs = lvl.plats.filter(p => p.oneWay && !p.pad && p.y < GROUND_Y - 150 && p.w >= 100);
+    if (highs.length) {
+      const gp = highs[(rng() * highs.length) | 0];
+      lvl.items.push(makeItem('goldbanana', clamp(gp.x + gp.w / 2 + (rng() < 0.5 ? -30 : 30), gp.x + 24, gp.x + gp.w - 24), gp.y - 84));
+    }
+  }
   /* 綠水管：可站立的實體（貼圖＋碰撞平台），並吸附到實際地面避免懸空 */
   if (cfg.biome === 'jungle' || cfg.biome === 'cave') {
     const pipeAt = (dx, s) => {
@@ -327,11 +347,11 @@ function generateLevel(idx, seedBase) {
         it.y = hit.y - lift;
       }
     }
-    const prio = { bigstar: 0, star: 1, heart: 2, balloon: 3, banana: 4 };
+    const prio = { bigstar: 0, star: 1, goldbanana: 1, heart: 2, balloon: 3, banana: 4 };
     const sorted = lvl.items.slice().sort((a, b) => (prio[a.type] ?? 5) - (prio[b.type] ?? 5));
     const kept = [];
     for (const it of sorted) {
-      if (it.type === 'bigstar' || it.type === 'star') { kept.push(it); continue; } /* 保證數量，不去重 */
+      if (it.type === 'bigstar' || it.type === 'star' || it.type === 'goldbanana') { kept.push(it); continue; } /* 保證數量，不去重 */
       const minD = it.type === 'banana' ? 30 : 22;
       const clash = kept.some(k => { const dx = k.x - it.x, dy = k.y - it.y; return dx * dx + dy * dy < minD * minD; });
       if (!clash) kept.push(it);
@@ -354,8 +374,11 @@ function generateLevel(idx, seedBase) {
       const q = lvl.qblocks[0];
       lvl.hints.push({ x: q.x - 56, y: q.y - 32, txt: '從下面撞問號磚！' });
     }
+  } else if (idx === 2) {
+    lvl.hints = [{ x: 700, y: 290, txt: '企鵝會助跑滑行，跳起來踩牠讓牠滑倒！' }];
   } else if (idx === 3) {
-    lvl.hints = [{ x: 700, y: 290, txt: '螃蟹舉起爪子時要衝刺了，跳起來踩牠！' }];
+    lvl.hints = [{ x: 700, y: 290, txt: '螃蟹舉起爪子時要衝刺了，跳起來踩牠！' },
+      { x: 2100, y: 290, txt: '企鵝肚皮滑行好快，踩牠的頭讓牠暈倒！' }];
   } else if (idx === 4) {
     lvl.hints = [{ x: 700, y: 290, txt: '雲端激戰！蜜蜂與烏雲比較多，善用衝刺躲開牠們！' }];
   } else if (idx === 5) {

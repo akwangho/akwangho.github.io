@@ -10,7 +10,7 @@ const PHYS = {
 };
 const ENEMY_COLOR = {
   snail: '#ff9f43', bee: '#ffd32a', frog: '#2ed573', spiky: '#747d8c',
-  bat: '#a55eea', ghost: '#dfe4ea', cloud: '#a4b0be', crab: '#ff6b5e', turtle: '#3f9e4d', boss: '#8854d0'
+  bat: '#a55eea', ghost: '#dfe4ea', cloud: '#a4b0be', crab: '#ff6b5e', turtle: '#3f9e4d', penguin: '#5a6b8a', boss: '#8854d0'
 };
 /* ---- AABB 移動 + 碰撞（先水平後垂直） ---- */
 function moveAndCollide(ent, dt, plats) {
@@ -304,6 +304,7 @@ function makeEnemy(type, x, y) {
     case 'cloud': return Object.assign(base, { w: 68, h: 42, ax: x, ay: y, dropT: rand(1.2, 2.4), fly: true });
     case 'crab': return Object.assign(base, { w: 48, h: 36, speed: 52, st: rand(0.4, 1.1) });
     case 'turtle': return Object.assign(base, { w: 44, h: 42, speed: 26, shell: false, slide: false, st: 0, spin: 0 });
+    case 'penguin': return Object.assign(base, { w: 48, h: 44, speed: 38, state: 'walk', st: 0, cd: 0 });
     case 'boss': return Object.assign(base, { w: 150, h: 170, hp: 6, maxHp: 6, state: 'wait', st: 0, crouch: 0, invT: 0 });
   }
 }
@@ -364,6 +365,36 @@ function updateEnemy(e, dt, G) {
       const r = moveAndCollide(e, dt, G.lvl.plats);
       if (r.wall) e.dir = -r.wall;
       if (r.ground && !groundAhead(e, G.lvl.plats)) e.dir *= -1;
+      break;
+    }
+    case 'penguin': {
+      /* 企鵝：搖擺散步 → 看到玩家原地助跑 → 肚皮滑行 → 累了/暈了停下來喘氣 */
+      e.vy = Math.min(e.vy + PHYS.grav * dt, PHYS.maxFall);
+      if (e.state === 'slide') {
+        e.st -= dt;
+        e.vx = e.dir * 235;
+        const r = moveAndCollide(e, dt, G.lvl.plats);
+        if (r.wall || (r.ground && !groundAhead(e, G.lvl.plats)) || e.st <= 0) { e.state = 'tired'; e.st = 0.9; e.vx = 0; }
+      } else if (e.state === 'wind') {
+        e.st -= dt;
+        e.vx = 0;
+        moveAndCollide(e, dt, G.lvl.plats);
+        if (e.st <= 0) { e.state = 'slide'; e.st = 0.95; e.dir = pcx < e.x + e.w / 2 ? -1 : 1; }
+      } else if (e.state === 'tired' || e.state === 'dizzy') {
+        e.st -= dt;
+        e.vx = 0;
+        moveAndCollide(e, dt, G.lvl.plats);
+        if (e.st <= 0) { e.state = 'walk'; e.cd = 1.6; }
+      } else { /* walk */
+        e.vx = e.dir * e.speed;
+        const r = moveAndCollide(e, dt, G.lvl.plats);
+        if (r.wall) e.dir = -r.wall;
+        if (r.ground && !groundAhead(e, G.lvl.plats)) e.dir *= -1;
+        e.cd -= dt;
+        if (r.ground && e.cd <= 0 && Math.abs(pcx - (e.x + e.w / 2)) < 280 && Math.abs((p.y + p.h) - (e.y + e.h)) < 70) {
+          e.state = 'wind'; e.st = 0.35; e.vx = 0;
+        }
+      }
       break;
     }
     case 'frog': {

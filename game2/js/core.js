@@ -22,7 +22,7 @@ function mulberry32(seed) {
 /* ---- 進度存檔（最佳紀錄） ---- */
 const Save = {
   key: 'monkey_star_best_v1',
-  data: { bestBananas: 0, bestStars: 0, wins: 0, unlocked: 0, bestGrades: {}, bestTime: 0, muted: false },
+  data: { bestBananas: 0, bestStars: 0, wins: 0, unlocked: 0, bestGrades: {}, bestTime: 0, muted: false, music: true, sfx: true, shake: true, flash: true },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(this.key));
@@ -39,6 +39,14 @@ const Save = {
         this.data.bestGrades = bg;
       }
       if (typeof d.muted === 'boolean') this.data.muted = d.muted;
+      /* 音樂/音效可分別開關；舊存檔只有 muted 時，兩者一起繼承 */
+      for (const k of ['music', 'sfx']) {
+        if (typeof d[k] === 'boolean') this.data[k] = d[k];
+        else if (typeof d.muted === 'boolean') this.data[k] = !d.muted;
+      }
+      for (const k of ['shake', 'flash']) {
+        if (typeof d[k] === 'boolean') this.data[k] = d[k];
+      }
     } catch (e) { /* 隱私模式或壞資料時使用預設值 */ }
   },
   save() { try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) { } }

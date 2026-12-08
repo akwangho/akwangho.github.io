@@ -1380,6 +1380,7 @@ function drawEnemy(ctx, e, t) {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(e.dir || 1, 1);
+    ctx.translate(0, -bh); /* cy 是腳底位置，轉到中心原點再畫（修正烏龜沉入地面） */
     if (e.slide) { /* 滑行速度線 */
       ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
       for (const ly of [-bh * 0.4, 0, bh * 0.4]) {
@@ -1411,6 +1412,104 @@ function drawEnemy(ctx, e, t) {
       eye(bw * 0.5, bh * 0.02, bh * 0.17, 0.5);
       ctx.strokeStyle = OUT; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(bw * 0.3, -bh * 0.3); ctx.lineTo(bw * 0.68, -bh * 0.12); ctx.stroke();
+    }
+    ctx.restore();
+  } else if (e.type === 'penguin') {
+    const bw = e.w / 2, bh = e.h / 2;
+    const st2 = e.state || 'walk';
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(e.dir || 1, 1);
+    ctx.translate(0, -bh); /* cy 是腳底位置，轉到中心原點再畫 */
+    if (st2 === 'slide') { /* 肚皮滑行：壓平、速度線、雪屑 */
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      for (const ly of [-bh * 0.5, -bh * 0.1, bh * 0.3]) {
+        ctx.beginPath(); ctx.moveTo(-bw - 2, ly); ctx.lineTo(-bw - 16 - Math.sin(t * 30) * 3, ly); ctx.stroke();
+      }
+      ctx.fillStyle = '#ffffff';
+      for (const [px2, py2] of [[-bw * 1.15, bh * 0.75], [-bw * 0.9, bh * 0.9], [-bw * 1.3, bh * 0.45]]) {
+        ctx.beginPath(); ctx.arc(px2, py2, 3.2, 0, TAU); ctx.fill();
+      }
+      /* 身體（水平橢圓）＋白肚 */
+      ctx.fillStyle = '#2f3542';
+      ctx.beginPath(); ctx.ellipse(-bw * 0.08, bh * 0.42, bw * 1.15, bh * 0.58, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#f5f6fa';
+      ctx.beginPath(); ctx.ellipse(bw * 0.18, bh * 0.62, bw * 0.78, bh * 0.36, 0, 0, TAU); ctx.fill();
+      /* 腳在後方蹬 */
+      ctx.fillStyle = '#ff9f43';
+      ctx.beginPath(); ctx.ellipse(-bw * 1.22, bh * 0.82, 8, 4.5, -0.5, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-bw * 1.05, bh * 0.98, 8, 4.5, -0.3, 0, TAU); ctx.fill();
+      /* 頭在前上方 */
+      ctx.fillStyle = '#2f3542';
+      ctx.beginPath(); ctx.arc(bw * 0.72, -bh * 0.18, bh * 0.52, 0, TAU); ctx.fill();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#f5f6fa';
+      ctx.beginPath(); ctx.ellipse(bw * 0.78, bh * 0.02, bh * 0.34, bh * 0.3, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#ff9f43'; /* 鳥喙 */
+      ctx.beginPath(); ctx.moveTo(bw * 1.05, -bh * 0.28); ctx.lineTo(bw * 1.42, -bh * 0.12); ctx.lineTo(bw * 1.05, bh * 0.02); ctx.closePath(); ctx.fill();
+      eye(bw * 0.82, -bh * 0.3, bh * 0.13, 0.5);
+      /* 翅膀貼在背上 */
+      ctx.fillStyle = '#57606f';
+      ctx.beginPath(); ctx.ellipse(-bw * 0.25, -bh * 0.05, bw * 0.55, bh * 0.2, -0.5, 0, TAU); ctx.fill();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 2.5; ctx.stroke();
+    } else {
+      /* 站立：搖擺散步 / 助跑預備（下蹲抖動）/ 累了垂頭 / 暈眩冒星星 */
+      const waddle = st2 === 'walk' ? Math.sin(t * 10 + seed) * 0.09 : st2 === 'wind' ? Math.sin(t * 42) * 0.03 : 0;
+      const squashY = st2 === 'wind' ? 0.82 : 1;
+      ctx.rotate(waddle);
+      ctx.scale(1, squashY);
+      /* 腳 */
+      ctx.fillStyle = '#ff9f43';
+      const step = st2 === 'walk' ? Math.sin(t * 10 + seed) * 4 : 0;
+      ctx.beginPath(); ctx.ellipse(-bw * 0.35 + step, bh * 0.92, 8, 4, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(bw * 0.35 - step, bh * 0.92, 8, 4, 0, 0, TAU); ctx.fill();
+      /* 身體 */
+      ctx.fillStyle = '#2f3542';
+      ctx.beginPath(); ctx.ellipse(0, bh * 0.1, bw * 0.9, bh * 0.92, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#f5f6fa'; /* 白肚 */
+      ctx.beginPath(); ctx.ellipse(0, bh * 0.38, bw * 0.58, bh * 0.62, 0, 0, TAU); ctx.fill();
+      /* 翅膀 */
+      ctx.fillStyle = '#57606f';
+      const flap = st2 === 'wind' ? Math.sin(t * 30) * 4 : 0;
+      ctx.beginPath(); ctx.ellipse(-bw * 0.92, bh * 0.25 + flap, bw * 0.24, bh * 0.5, 0.35, 0, TAU); ctx.fill();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(bw * 0.92, bh * 0.25 - flap, bw * 0.24, bh * 0.5, -0.35, 0, TAU); ctx.fill();
+      ctx.stroke();
+      /* 臉 */
+      const fy = st2 === 'tired' || st2 === 'dizzy' ? bh * 0.18 : 0;
+      ctx.fillStyle = '#2f3542';
+      ctx.beginPath(); ctx.arc(0, -bh * 0.55 + fy, bh * 0.5, 0, TAU); ctx.fill();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#ff9f43';
+      ctx.beginPath(); ctx.moveTo(-5, -bh * 0.42 + fy); ctx.lineTo(5, -bh * 0.42 + fy); ctx.lineTo(0, -bh * 0.22 + fy); ctx.closePath(); ctx.fill();
+      if (st2 === 'tired') { /* 閉眼喘氣 */
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+        for (const sgn of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sgn * bh * 0.3 - 4, -bh * 0.62 + fy); ctx.lineTo(sgn * bh * 0.3 + 4, -bh * 0.62 + fy); ctx.stroke(); }
+        ctx.fillStyle = '#ff8fab';
+        ctx.beginPath(); ctx.ellipse(0, -bh * 0.1 + fy, 5, 7, 0, 0, TAU); ctx.fill();
+      } else if (st2 === 'dizzy') { /* 暈眩：X X 眼＋旋轉星星 */
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+        for (const sgn of [-1, 1]) {
+          const ex2 = sgn * bh * 0.28, ey2 = -bh * 0.66 + fy;
+          ctx.beginPath(); ctx.moveTo(ex2 - 4, ey2 - 4); ctx.lineTo(ex2 + 4, ey2 + 4); ctx.moveTo(ex2 + 4, ey2 - 4); ctx.lineTo(ex2 - 4, ey2 + 4); ctx.stroke();
+        }
+        ctx.fillStyle = '#ffd23f';
+        for (let i = 0; i < 3; i++) {
+          const a = t * 3.2 + i * TAU / 3, sx = Math.cos(a) * bw * 0.85, sy = -bh * 1.15 + Math.sin(a) * bh * 0.22;
+          ctx.beginPath(); ctx.arc(sx, sy, 4, 0, TAU); ctx.fill();
+        }
+      } else {
+        eye(-bh * 0.26, -bh * 0.66 + fy, bh * 0.12, 0.5);
+        eye(bh * 0.26, -bh * 0.66 + fy, bh * 0.12, 0.5);
+      }
+      if (st2 === 'wind') { /* 助跑前兆：紅色驚嘆號 */
+        ctx.fillStyle = '#ff5e5e';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('!', bw * 0.9, -bh * 1.35);
+      }
     }
     ctx.restore();
   } else if (e.type === 'crab') {
@@ -1640,10 +1739,19 @@ function drawItem(ctx, it, t) {
   ctx.save();
   ctx.lineJoin = 'round';
 
-  if (it.type === 'banana') {
+  if (it.type === 'banana' || it.type === 'goldbanana') {
+    const gold = it.type === 'goldbanana';
+    if (gold) { /* 金香蕉：脈動光暈＋旋轉閃光，讓玩家遠遠就注意到 */
+      const R = 30 + Math.sin(tt * 4) * 4;
+      const glow = ctx.createRadialGradient(x, y, 2, x, y, R * 1.8);
+      glow.addColorStop(0, 'rgba(255,214,64,0.55)');
+      glow.addColorStop(1, 'rgba(255,214,64,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(x - R * 1.8, y - R * 1.8, R * 3.6, R * 3.6);
+    }
     ctx.translate(x, y);
     ctx.rotate(Math.sin(tt * 2) * 0.25);
-    ctx.fillStyle = '#ffd93d';
+    ctx.fillStyle = gold ? '#ffb923' : '#ffd93d';
     ctx.beginPath();
     ctx.arc(0, -sz * 0.55, sz * 1.25, Math.PI * 0.2, Math.PI * 0.8);
     ctx.arc(0, -sz * 0.9, sz, Math.PI * 0.8, Math.PI * 0.2, true);
@@ -1665,6 +1773,22 @@ function drawItem(ctx, it, t) {
     ctx.beginPath();
     ctx.arc(0, -sz * 0.9, sz * 1.08, Math.PI * 0.38, Math.PI * 0.62);
     ctx.stroke();
+    if (gold) { /* 金身＋小星星閃光 */
+      ctx.strokeStyle = 'rgba(255,165,0,0.85)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, -sz * 0.9, sz * 1.08, Math.PI * 0.38, Math.PI * 0.62);
+      ctx.stroke();
+      ctx.fillStyle = '#fff3b0';
+      for (let i = 0; i < 3; i++) {
+        const a = tt * 2.4 + i * TAU / 3, sx = Math.cos(a) * sz * 1.7, sy = -sz * 0.5 + Math.sin(a) * sz * 0.9;
+        const s2 = Math.max(2, 5 * (0.5 + 0.5 * Math.sin(tt * 5 + i * 2)));
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - s2); ctx.lineTo(sx + s2 * 0.35, sy - s2 * 0.35); ctx.lineTo(sx + s2, sy); ctx.lineTo(sx + s2 * 0.35, sy + s2 * 0.35);
+        ctx.lineTo(sx, sy + s2); ctx.lineTo(sx - s2 * 0.35, sy + s2 * 0.35); ctx.lineTo(sx - s2, sy); ctx.lineTo(sx - s2 * 0.35, sy - s2 * 0.35);
+        ctx.closePath(); ctx.fill();
+      }
+    }
   } else if (it.type === 'heart') {
     const pu = 1 + Math.sin(tt * 4) * 0.08;
     ctx.translate(x, y);

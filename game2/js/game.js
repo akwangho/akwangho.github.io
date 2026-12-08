@@ -32,6 +32,13 @@ const Game = {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     if (dpr > 1) { CV.width = W * dpr; CV.height = H * dpr; CTX.scale(dpr, dpr); }
     MonkeyArt.load(); /* 載入官方形象表切割幀（載入完成前用向量小猴備援） */
+    /* 切到背景分頁或視窗失去焦點時自動暫停，避免回到遊戲時被敵人偷襲 */
+    try {
+      if (typeof document !== 'undefined' && document.addEventListener) {
+        document.addEventListener('visibilitychange', () => { if (document.hidden) this.autoPause(); });
+      }
+      if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('blur', () => this.autoPause());
+    } catch (e) { /* 測試環境沒有這些事件也無所謂 */ }
     if (!window.__SMOKE__) requestAnimationFrame(ts => this.frame(ts));
   },
   frame(ts) {
@@ -87,11 +94,31 @@ const Game = {
     this.texts.push({ x, y, txt, color, life: 0.95, maxLife: 0.95 });
   },
   shake(mag, dur) {
+    if (Save.data.shake === false) return; /* 暫停選單的「震動」開關 */
     this.cam.shakeMag = Math.max(this.cam.shakeMag, mag);
     this.cam.shakeT = Math.max(this.cam.shakeT, dur);
     this.cam.shakeDur = Math.max(this.cam.shakeDur, dur);
   },
-  flash(col, a) { this.flashCol = col; this.flashA = Math.max(this.flashA, a); },
+  flash(col, a) {
+    if (Save.data.flash === false) return; /* 暫停選單的「閃光」開關 */
+    this.flashCol = col; this.flashA = Math.max(this.flashA, a);
+  },
+  autoPause() {
+    if (this.state !== 'play' || this.irisDir !== 0) return false;
+    this.state = 'pause';
+    if (typeof A !== 'undefined') A.stopMusic();
+    return true;
+  },
+  toggleSetting(kind) {
+    if (kind === 'music') { A.sfx.click(); A.setMusic(!A.musicOn); }
+    else if (kind === 'sfx') { A.setSfx(!A.sfxOn); if (A.sfxOn) A.sfx.click(); }
+    else if (kind === 'shake' || kind === 'flash') {
+      A.sfx.click();
+      Save.data[kind] = !(Save.data[kind] !== false);
+      Save.save();
+    }
+    return kind === 'music' ? A.musicOn : kind === 'sfx' ? A.sfxOn : Save.data[kind] !== false;
+  },
   irisTo(cb) { if (this.irisDir === 1) return; this.irisDir = 1; this.irisCb = cb; },
   updIris(dt) {
     if (this.irisDir === 1) {
@@ -290,9 +317,13 @@ const Game = {
     if (Input.pauseEdge) { this.state = 'play'; A.playTheme(this.lvl.biome); return; }
     if (!Input.click.edge) return;
     const c = Input.click;
-    if (this.btnHit(c, W / 2 - 110, 300, 220, 52)) { this.state = 'play'; A.sfx.click(); A.playTheme(this.lvl.biome); }
-    else if (this.btnHit(c, W / 2 - 110, 366, 220, 52)) { A.sfx.click(); this.irisTo(() => this.startRun()); }
-    else if (this.btnHit(c, W / 2 - 110, 432, 220, 52)) { A.sfx.click(); this.irisTo(() => { this.state = 'title'; this.bg = buildBackground('jungle'); }); }
+    if (this.btnHit(c, W / 2 - 110, 232, 220, 44)) { this.state = 'play'; A.sfx.click(); A.playTheme(this.lvl.biome); }
+    else if (this.btnHit(c, W / 2 - 110, 282, 220, 44)) { A.sfx.click(); this.irisTo(() => this.startRun()); }
+    else if (this.btnHit(c, W / 2 - 110, 332, 220, 44)) { A.sfx.click(); this.irisTo(() => { this.state = 'title'; this.bg = buildBackground('jungle'); }); }
+    else if (this.btnHit(c, W / 2 - 205, 392, 190, 40)) this.toggleSetting('music');
+    else if (this.btnHit(c, W / 2 + 15, 392, 190, 40)) this.toggleSetting('sfx');
+    else if (this.btnHit(c, W / 2 - 205, 442, 190, 40)) this.toggleSetting('shake');
+    else if (this.btnHit(c, W / 2 + 15, 442, 190, 40)) this.toggleSetting('flash');
   },
   updClear(dt) {
     this.clearT += dt;
@@ -431,6 +462,27 @@ const Game = {
         }
         continue;
       }
+      if (e.type === 'penguin') {
+        /* 企鵝：滑行/助跑時踩下去會滑倒暈眩（側邊碰到會受傷）；散步或累了踩下去直接消滅 */
+        if (stomping) {
+          p.vy = Input.jump ? -PHYS.stompBounceHold : -PHYS.stompBounce;
+          p.ground = false; p.squash = 0.1;
+          if (e.state === 'slide' || e.state === 'wind') {
+            e.state = 'dizzy'; e.st = 1.4; e.vx = 0;
+            A.sfx.stomp();
+            this.float(e.x + e.w / 2, e.y - 30, '滑倒了！🐧💫', '#7ee8fa');
+            this.burst(e.x + e.w / 2, e.y + e.h, 6, '#ffffff', 'dust');
+          } else {
+            killEnemy(this, e);
+            this.airStomps = (this.airStomps || 0) + 1;
+            this.hitstop = Math.max(this.hitstop, 0.045);
+            this.shake(5, 0.18);
+          }
+        } else if (e.state !== 'tired' && e.state !== 'dizzy') {
+          damagePlayer(this, e.x + e.w / 2);
+        }
+        continue;
+      }
       if (stomping && e.stompable) {
         killEnemy(this, e);
         this.airStomps = (this.airStomps || 0) + 1;
@@ -461,7 +513,7 @@ const Game = {
     for (const it of this.items) {
       if (it.taken) continue;
       it.t += dt;
-      if (magnet && (it.type === 'banana' || it.type === 'star')) {
+      if (magnet && (it.type === 'banana' || it.type === 'goldbanana' || it.type === 'star')) {
         const d2v = dist2(it.x, it.y, pcx, pcy);
         if (d2v < 190 * 190) {
           const d = Math.sqrt(d2v) || 1;
@@ -480,6 +532,15 @@ const Game = {
         A.sfx.coin(this.comboN);
         this.float(it.x, it.y - 14, '+' + v, '#ffd23f');
         this.burst(it.x, it.y, 5, '#ffd23f', 'spark');
+      } else if (it.type === 'goldbanana') {
+        /* 金香蕉：稀有獎勵，價值 5 隻（幸運香蕉加倍變 10 隻） */
+        const v = this.run.upg.includes('lucky') ? 10 : 5;
+        this.run.bananas += v;
+        this.comboT = 0.8; this.comboN++;
+        A.sfx.power();
+        this.flash('#ffe066', 0.18);
+        this.float(it.x, it.y - 16, '金香蕉！+' + v, '#ffe066');
+        this.burst(it.x, it.y, 14, '#ffe066', 'spark');
       } else if (it.type === 'heart') {
         if (this.run.hearts < this.run.maxHearts) { this.run.hearts++; this.float(it.x, it.y - 14, '愛心 +1', '#ff7eb0'); }
         else { this.run.bananas += 5; this.float(it.x, it.y - 14, '+5 香蕉', '#ff7eb0'); }
@@ -655,6 +716,39 @@ const Game = {
     }
     text(c, A.muted ? '🔇' : '🔊', this.muteBtn.x, this.muteBtn.y, 22, '#ffffff');
   },
+  /* 地面投影：幫忙判斷落點（找腳下最近的站立面，距離越遠影子越小越淡） */
+  surfaceBelow(x, feetY) {
+    let best = null;
+    for (const p of this.lvl.plats) {
+      if (p.pad) continue;
+      if (x < p.x || x > p.x + p.w) continue;
+      const d = p.y - feetY;
+      if (d < -6 || d > 280) continue;
+      if (!best || d < best.d) best = { y: p.y, d };
+    }
+    return best;
+  },
+  drawShadows(c) {
+    const shadow = (cx, feetY, w) => {
+      const s = this.surfaceBelow(cx, feetY);
+      if (!s) return;
+      const shrink = clamp(1 - s.d / 320, 0.45, 1);
+      c.save();
+      c.globalAlpha = clamp(0.30 - s.d / 900, 0.06, 0.3);
+      c.fillStyle = '#1d1430';
+      c.beginPath();
+      c.ellipse(cx, s.y + 4, w * 0.52 * shrink + 4, 7 * shrink + 2, 0, 0, TAU);
+      c.fill();
+      c.restore();
+    };
+    const p = this.player;
+    if (p && this.state !== 'title') shadow(p.x + p.w / 2, p.y + p.h, p.w);
+    for (const e of this.enemies) {
+      if (!e.alive) continue;
+      if (e.x + e.w < this.cam.x - 90 || e.x > this.cam.x + W + 90) continue;
+      shadow(e.x + e.w / 2, e.y + e.h, e.w);
+    }
+  },
   drawEdgeCue(c) {
     const a = this.edgeAlert;
     if (!a || this.state !== 'play') return;
@@ -735,6 +829,7 @@ const Game = {
       if (p.pipe) continue; /* 水管由 deco 圖案繪製，不畫土塊 */
       drawPlatform(c, p, th, this.t);
     }
+    this.drawShadows(c);
     this.drawEdgeCue(c);
     for (const cp of this.lvl.checkpoints) drawFlag(c, { x: cp.x, y: cp.y }, this.t, cp.on ? 1 : 0.12);
     if (this.lvl.goal) drawFlag(c, { x: this.lvl.goal.x, y: this.lvl.goal.y }, this.t, 1);
@@ -962,22 +1057,27 @@ const Game = {
   drawPause(c) {
     c.save();
     c.fillStyle = 'rgba(8,10,20,0.62)'; c.fillRect(0, 0, W, H);
-    text(c, '⏸ 暫停', W / 2, 190, 48, '#ffd23f');
+    text(c, '⏸ 暫停', W / 2, 150, 48, '#ffd23f');
     if (MonkeyArt.ready) { /* 掛在磚塊上休息的小猴 */
       drawMonkey(c, { x: W - 130, y: 236, size: 108, dir: -1, pose: 'hang', t: this.t });
     }
-    this.drawBtn(c, '▶ 繼續遊戲', W / 2 - 110, 300, 220, 52);
-    this.drawBtn(c, '↻ 重新開始', W / 2 - 110, 366, 220, 52);
-    this.drawBtn(c, '🏠 回到標題', W / 2 - 110, 432, 220, 52);
+    this.drawBtn(c, '▶ 繼續遊戲', W / 2 - 110, 232, 220, 44);
+    this.drawBtn(c, '↻ 重新開始', W / 2 - 110, 282, 220, 44);
+    this.drawBtn(c, '🏠 回到標題', W / 2 - 110, 332, 220, 44);
+    const onoff = b => b ? '開' : '關';
+    this.drawBtn(c, `♪ 音樂：${onoff(A.musicOn)}`, W / 2 - 205, 392, 190, 40, A.musicOn);
+    this.drawBtn(c, `🔊 音效：${onoff(A.sfxOn)}`, W / 2 + 15, 392, 190, 40, A.sfxOn);
+    this.drawBtn(c, `📳 震動：${onoff(Save.data.shake !== false)}`, W / 2 - 205, 442, 190, 40, Save.data.shake !== false);
+    this.drawBtn(c, `✨ 閃光：${onoff(Save.data.flash !== false)}`, W / 2 + 15, 442, 190, 40, Save.data.flash !== false);
     const owned = this.run.upg;
     if (owned.length) {
-      text(c, '目前強化', W / 2, 262, 17, 'rgba(255,255,255,0.75)');
+      text(c, '目前強化', W / 2, 192, 17, 'rgba(255,255,255,0.75)');
       owned.forEach((id, i) => {
         const u = UPGRADES.find(q => q.id === id);
-        if (u) text(c, u.icon, W / 2 + (i - (owned.length - 1) / 2) * 42, 292, 23, '#ffffff');
+        if (u) text(c, u.icon, W / 2 + (i - (owned.length - 1) / 2) * 42, 218, 23, '#ffffff');
       });
     }
-    text(c, '按 P 或點擊按鈕繼續', W / 2, 516, 18, 'rgba(255,255,255,0.7)');
+    text(c, '按 P 或點擊按鈕繼續', W / 2, 512, 18, 'rgba(255,255,255,0.7)');
     c.restore();
   },
   drawClear(c) {
