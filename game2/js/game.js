@@ -1138,6 +1138,15 @@ const Game = {
       c.restore();
     }
     text(c, this.lvl.name, W / 2, 36, 24, '#ffffff');
+    if (this.boss && this.boss.alive) { /* 魔王血條 */
+      const bw = 280, bx = W / 2 - bw / 2;
+      const frac = Math.max(0, this.boss.hp / (this.boss.maxHp || 6));
+      c.save();
+      c.fillStyle = 'rgba(10,10,20,0.45)'; rr(c, bx - 4, 56, bw + 8, 18, 9); c.fill();
+      c.fillStyle = '#ff5e6c'; rr(c, bx, 60, bw * frac, 10, 5); c.fill();
+      text(c, '👑 香蕉大王', W / 2, 86, 15, '#ffb3ba');
+      c.restore();
+    }
     if (!this.lvl.boss && this.lvl.goal) { /* 關卡進度條 */
       const bw = 300, bx = W / 2 - bw / 2, by = 50;
       c.fillStyle = 'rgba(10,12,24,0.35)';
@@ -1204,7 +1213,12 @@ const Game = {
         if (u) text(c, u.icon, W / 2 + (i - (owned.length - 1) / 2) * 42, 218, 23, '#ffffff');
       });
     }
-    text(c, '按 P 或點擊按鈕繼續・按 C 截圖存 PNG', W / 2, 512, 18, 'rgba(255,255,255,0.7)');
+    { /* 本關紀錄 */
+      const gr = Save.data.bestGrades ? Save.data.bestGrades[this.run.stage] : 0;
+      const bt = Save.data.bestTimes ? Save.data.bestTimes[this.run.stage] : 0;
+      if (gr || bt) text(c, `本關紀錄${gr ? '　評級 ' + gr : ''}${bt ? '　最佳 ' + this.fmtTime(bt) : ''}`, W / 2, 504, 16, 'rgba(255,255,255,0.85)');
+    }
+    text(c, '按 P 或點擊按鈕繼續・按 C 截圖存 PNG', W / 2, 528, 18, 'rgba(255,255,255,0.7)');
     c.restore();
   },
   drawClear(c) {

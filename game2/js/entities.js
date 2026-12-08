@@ -762,7 +762,7 @@ function updateProj(pr, dt, G) {
       }
     }
     if (pr.life > 0 && overlap(pr, p) && damagePlayer(G, pr.x)) pr.life = 0;
-    else if (pr.life > 0 && overlap(pr, p) && p.dashT > 0) { /* 衝刺撞碎敵方投射物 */
+    else if (pr.life > 0 && overlap(pr, p) && (p.dashT > 0 || p.starT > 0)) { /* 衝刺或星星無敵撞碎敵方投射物 */
       pr.life = 0; G.burst(pr.x + 13, pr.y + 13, 8, '#ffffff', 'pop'); A.sfx.pop();
     }
   } else if (pr.kind === 'rain') {
@@ -777,13 +777,13 @@ function updateProj(pr, dt, G) {
       }
     }
     if (pr.life > 0 && overlap(pr, p) && damagePlayer(G, pr.x)) pr.life = 0;
-    else if (pr.life > 0 && overlap(pr, p) && p.dashT > 0) { /* 衝刺撞碎敵方投射物 */
+    else if (pr.life > 0 && overlap(pr, p) && (p.dashT > 0 || p.starT > 0)) { /* 衝刺或星星無敵撞碎敵方投射物 */
       pr.life = 0; G.burst(pr.x + 13, pr.y + 13, 8, '#ffffff', 'pop'); A.sfx.pop();
     }
   } else if (pr.kind === 'gwave') {
     pr.x += pr.vx * dt;
     if (chance(0.6)) G.parts.push({ kind: 'spark', x: pr.x + 14, y: pr.y + rand(0, 30), vx: 0, vy: rand(-80, -30), life: 0.3, maxLife: 0.3, size: 7, color: '#cbb7e8', rot: 0, vr: 0 });
-    if (overlap(pr, p) && p.dashT > 0 && pr.life > 0) { pr.life = 0; G.burst(pr.x + 14, pr.y + 20, 10, '#cbb7e8', 'pop'); A.sfx.pop(); } /* 衝刺也能撞碎魔王波 */
+    if (overlap(pr, p) && (p.dashT > 0 || p.starT > 0) && pr.life > 0) { pr.life = 0; G.burst(pr.x + 14, pr.y + 20, 10, '#cbb7e8', 'pop'); A.sfx.pop(); } /* 衝刺或星星無敵也能撞碎魔王波 */
     else if (!pr.hit && overlap(pr, p)) { pr.hit = true; damagePlayer(G, pr.x); }
   }
   return pr.life > 0;

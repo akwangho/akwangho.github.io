@@ -75,15 +75,15 @@ const Input = {
       if (typeof A !== 'undefined') A.ensure(); /* 必須在手勢事件內啟動音訊（Safari 限制） */
       if (e.repeat) return;
       switch (e.code) {
-        case 'ArrowLeft': case 'KeyA': this.left = true; this.leftEdge = true; break;
-        case 'ArrowRight': case 'KeyD': this.right = true; this.rightEdge = true; break;
-        case 'ArrowDown': case 'KeyS': this.down = true; break;
-        case 'Space': case 'ArrowUp': case 'KeyW': this.jump = true; this.jp = true; break;
-        case 'KeyX': case 'KeyJ': this.fire = true; this.fireEdge = true; break;
-        case 'KeyC': case 'KeyK': case 'ShiftLeft': this.dash = true; this.dashEdge = true; break;
+        case 'ArrowLeft': case 'KeyA': this.left = true; this._kbLeft = true; this.leftEdge = true; break;
+        case 'ArrowRight': case 'KeyD': this.right = true; this._kbRight = true; this.rightEdge = true; break;
+        case 'ArrowDown': case 'KeyS': this.down = true; this._kbDown = true; break;
+        case 'Space': case 'ArrowUp': case 'KeyW': this.jump = true; this._kbJump = true; this.jp = true; break;
+        case 'KeyX': case 'KeyJ': this.fire = true; this._kbFire = true; this.fireEdge = true; break;
+        case 'KeyC': case 'KeyK': case 'ShiftLeft': this.dash = true; this._kbDash = true; this.dashEdge = true; break;
         case 'KeyP': case 'Escape': this.pauseEdge = true; break;
         case 'KeyM': this.muteEdge = true; break;
-        case 'Enter': this.jump = true; this.jp = true; break;
+        case 'Enter': this.jump = true; this._kbJump = true; this.jp = true; break;
         case 'Digit1': case 'Numpad1': this.digitEdge = 1; break;
         case 'Digit2': case 'Numpad2': this.digitEdge = 2; break;
         case 'Digit3': case 'Numpad3': this.digitEdge = 3; break;
@@ -91,12 +91,12 @@ const Input = {
     });
     window.addEventListener('keyup', e => {
       switch (e.code) {
-        case 'ArrowLeft': case 'KeyA': this.left = false; break;
-        case 'ArrowRight': case 'KeyD': this.right = false; break;
-        case 'ArrowDown': case 'KeyS': this.down = false; break;
-        case 'Space': case 'ArrowUp': case 'KeyW': case 'Enter': this.jump = false; this.jr = true; break;
-        case 'KeyX': case 'KeyJ': this.fire = false; break;
-        case 'KeyC': case 'KeyK': case 'ShiftLeft': this.dash = false; break;
+        case 'ArrowLeft': case 'KeyA': this.left = false; this._kbLeft = false; break;
+        case 'ArrowRight': case 'KeyD': this.right = false; this._kbRight = false; break;
+        case 'ArrowDown': case 'KeyS': this.down = false; this._kbDown = false; break;
+        case 'Space': case 'ArrowUp': case 'KeyW': case 'Enter': this.jump = false; this._kbJump = false; this.jr = true; break;
+        case 'KeyX': case 'KeyJ': this.fire = false; this._kbFire = false; break;
+        case 'KeyC': case 'KeyK': case 'ShiftLeft': this.dash = false; this._kbDash = false; break;
       }
     });
     window.addEventListener('blur', () => this.reset());
@@ -117,17 +117,18 @@ const Input = {
           try { b.setPointerCapture(e.pointerId); } catch (_) { /* 舊瀏覽器無需捕捉 */ }
         }
         if (typeof A !== 'undefined') A.ensure();
-        if (k === 'jump') { this.jump = true; this.jp = true; }
+        if (k === 'jump') { this.jump = true; this._kbJump = true; this.jp = true; }
         else if (k === 'pause') { this.pauseEdge = true; }
         else {
           this[k] = true;
+          this['_kb' + k[0].toUpperCase() + k.slice(1)] = true;
           if (k === 'fire') this.fireEdge = true;
           if (k === 'dash') this.dashEdge = true;
           if (k === 'left') this.leftEdge = true;
           if (k === 'right') this.rightEdge = true;
         }
       };
-      const off = e => { e.preventDefault(); this[k] = false; if (k === 'jump') this.jr = true; };
+      const off = e => { e.preventDefault(); this[k] = false; this['_kb' + k[0].toUpperCase() + k.slice(1)] = false; if (k === 'jump') this.jr = true; };
       b.addEventListener('pointerdown', on);
       b.addEventListener('pointerup', off);
       b.addEventListener('pointercancel', off);
@@ -139,6 +140,7 @@ const Input = {
     this.jp = this.jr = this.fireEdge = this.dashEdge = false;
     this.leftEdge = this.rightEdge = this.pauseEdge = this.muteEdge = false;
     this.click.edge = false; this.digitEdge = 0;
+    this._kbLeft = this._kbRight = this._kbDown = this._kbJump = this._kbFire = this._kbDash = false;
   },
   pollPad() { /* 遊戲手把：A=跳、B=衝刺、X=火球、方向鍵/搖桿=移動、Start=暫停 */
     if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
@@ -147,14 +149,17 @@ const Input = {
     if (!gp) return;
     const b = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
     const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
-    if (b(14) || ax < -0.45) this.left = true;
-    if (b(15) || ax > 0.45) this.right = true;
-    if (b(13) || ay > 0.6) this.down = true;
+    /* 持續型欄位 = 鍵盤/觸控來源(_kb*) 或 手把，任一放開都不會黏住 */
+    this.left = !!this._kbLeft || b(14) || ax < -0.45;
+    this.right = !!this._kbRight || b(15) || ax > 0.45;
+    this.down = !!this._kbDown || b(13) || ay > 0.6;
     const jump = b(0) || b(7);
     if (jump && !this._padJump) this.jp = true;
     if (!jump && this._padJump) this.jr = true;
     this._padJump = jump;
-    this.jump = this.jump || jump;
+    this.jump = !!this._kbJump || jump;
+    this.fire = !!this._kbFire || b(2);
+    this.dash = !!this._kbDash || b(1);
     if (b(2) && !this._padFire) this.fireEdge = true;
     this._padFire = b(2);
     if (b(1) && !this._padDash) this.dashEdge = true;
