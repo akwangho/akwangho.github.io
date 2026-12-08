@@ -62,6 +62,20 @@ const { chromium } = require('@playwright/test');
     assert.ok(movement.x > x0 + 25, `keyboard movement ${x0} -> ${movement.x}`);
     assert.ok(movement.air, 'Space should jump');
 
+    /* Round 28 實景：真正鍵盤反向會觸發轉向，待機貼圖可眨眼。 */
+    await page.evaluate(() => {
+      Game.beginStage(0); Game.enemies = []; Game.lvl.hints = [];
+      Object.assign(Game.player, { x: 220, y: 396, vx: 0, vy: 0, face: 1, ground: true, idleT: 0 });
+    });
+    await page.keyboard.down('ArrowRight'); await page.waitForTimeout(140);
+    await page.keyboard.up('ArrowRight'); await page.keyboard.down('ArrowLeft'); await page.waitForTimeout(35);
+    assert.ok(await page.evaluate(() => Game.player.face === -1 && Game.player.turnT > 0), 'real keyboard reversal should start turn transition');
+    await page.screenshot({ path: path.join(artifacts, 'round28-turn.png') });
+    await page.keyboard.up('ArrowLeft');
+    await page.evaluate(() => { Game.t = 3.0; Game.player.vx = 0; Game.player.idleT = 0; });
+    await page.waitForTimeout(25);
+    await page.screenshot({ path: path.join(artifacts, 'round28-blink.png') });
+
     await page.keyboard.press('KeyP'); await page.waitForFunction(() => Game.state === 'pause');
     await page.keyboard.press('KeyP'); await page.waitForFunction(() => Game.state === 'play');
 
@@ -110,18 +124,23 @@ const { chromium } = require('@playwright/test');
 
     await page.evaluate(() => {
       Game.beginStage(6); Game.run.hearts = 99;
-      while (Game.boss.alive) { Game.boss.invT = 0; damageBoss(Game, Game.boss); }
+      Game.boss.hp = 3; Game.boss.state = 'stun'; Game.boss.st = 0.2;
+      Game.player.x = 650; Game.player.y = 396; Game.cam.x = 250;
     });
+    await page.waitForTimeout(50);
+    await page.screenshot({ path: path.join(artifacts, 'round27-boss-stun.png') });
+    await page.evaluate(() => { while (Game.boss.alive) { Game.boss.invT = 0; damageBoss(Game, Game.boss); } });
     await page.waitForFunction(() => Game.state === 'win', { timeout: 7000 });
     await page.screenshot({ path: path.join(artifacts, 'win.png') });
     assert.deepEqual(errors, [], errors.join('\n'));
 
     /* 觸控按鈕使用獨立 coarse-pointer context，驗證 pointer capture 流程。 */
-    const touchContext = await browser.newContext({ viewport: { width: 960, height: 540 }, hasTouch: true, isMobile: true });
+    const touchContext = await browser.newContext({ viewport: { width: 960, height: 540 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
     const touchPage = await touchContext.newPage();
     touchPage.on('pageerror', error => errors.push(`touch pageerror: ${error.message}`));
     await touchPage.goto(pathToFileURL(path.join(root, 'index.html')).href);
     await touchPage.waitForFunction(() => typeof Game !== 'undefined' && MonkeyArt.ready);
+    assert.deepEqual(await touchPage.evaluate(() => [CV.width, CV.height]), [1920, 1080], 'DPR=2 must preserve 960×540 logical coordinates');
     const visible = await touchPage.locator('.tbtn[data-k="right"]').isVisible();
     assert.equal(visible, true, 'touch controls should be visible');
     await touchPage.locator('.tbtn[data-k="jump"]').dispatchEvent('pointerdown', { pointerId: 5 });

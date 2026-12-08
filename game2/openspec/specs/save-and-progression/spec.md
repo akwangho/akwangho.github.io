@@ -40,12 +40,17 @@ The game SHALL update best bananas and stars when a run reaches over or win, inc
 - **THEN** 該輪即時分數不被宣稱為已結算最佳紀錄，靜音變更則仍立即保存
 
 ### Requirement: 儲存鍵與容錯
-Persistence SHALL use localStorage key monkey_star_best_v1, merge parsed saved data over defaults, and catch read, parse, and write failures so storage problems do not block gameplay.
+Persistence SHALL use localStorage key monkey_star_best_v1 with a versioned mirrored backup, merge parsed saved data over defaults, and catch read, parse, and write failures so storage problems do not block gameplay.
 
 #### Scenario: 部分資料與壞資料
 - **GIVEN** 儲存中只有部分欄位、無資料或無效 JSON
 - **WHEN** Save.load 執行
-- **THEN** 可用物件覆蓋預設同名欄位、缺少欄位沿用預設，解析失敗被忽略且目前記憶體狀態不被強制清空
+- **THEN** 可用物件覆蓋預設同名欄位、缺少欄位沿用預設，主鍵解析失敗時嘗試備份，兩者皆不可用才沿用目前記憶體狀態
+
+#### Scenario: 版本校驗與舊檔遷移
+- **GIVEN** 目前版本存檔含 checksum，或舊版存檔沒有版本與 checksum
+- **WHEN** 載入與保存紀錄
+- **THEN** 目前版本主鍵校驗失敗可由有效備份恢復並修復主鍵，舊版欄位依白名單遷移，保存時寫入主鍵與備份並將 unlocked 夾在有效關卡範圍
 
 #### Scenario: 儲存空間或權限失敗
 - **GIVEN** localStorage getItem 或 setItem 拋出例外

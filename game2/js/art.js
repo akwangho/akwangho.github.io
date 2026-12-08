@@ -7,6 +7,22 @@
    座標系：Y 向下、x 向右。
    ============================================================ */
 
+/* ---- 螢火蟲光暈快取：預渲染成可重定位 sprite（Gradient 不能跨座標重用） ---- */
+const FIREFLY_SPRITE_CACHE = new Map();
+function getFireflySprite(color) {
+  if (FIREFLY_SPRITE_CACHE.has(color)) return FIREFLY_SPRITE_CACHE.get(color);
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 64;
+  const g = cv.getContext('2d');
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, color);
+  grad.addColorStop(1, /^#[0-9a-f]{6}$/i.test(color) ? color + '00' : 'rgba(0,0,0,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  FIREFLY_SPRITE_CACHE.set(color, cv);
+  return cv;
+}
+
 /* 圓角矩形：只建立 path，不 fill / stroke */
 function rr(ctx, x, y, w, h, r) {
   r = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
@@ -1797,6 +1813,10 @@ function drawEnemy(ctx, e, t) {
     ctx.save();
     ctx.translate(cx, cy + bob);
     ctx.scale(e.dir || 1, 1);
+    /* 招式前搖差異化：衝鋒係前傾壓低、躍擊深蹲蓄力、暈眩搖晃 */
+    const bst = e.state || '';
+    const lean = bst === 'charge' ? 0.3 : bst === 'chargePrep' ? 0.22 : bst === 'stun' ? 0.1 + Math.sin(t * 6) * 0.05 : 0;
+    if (lean) ctx.rotate(lean);
     /* 腳 */
     ctx.fillStyle = FURD;
     for (const sgn of [-1, 1]) {
@@ -1820,11 +1840,16 @@ function drawEnemy(ctx, e, t) {
     ctx.beginPath();
     ctx.ellipse(0, -bh * 0.46, bw * 0.4, bh * 0.3, 0, 0, TAU);
     ctx.fill();
-    /* 手臂：擺動，準備跳躍時舉起 */
+    /* 手臂：依招式前搖變化——躍擊往後甩、投椰前手高舉、衝鋒雙臂後擺 */
     for (const sgn of [-1, 1]) {
       ctx.save();
       ctx.translate(sgn * bw * 0.6, -bh * 0.82);
-      ctx.rotate(-sgn * (0.28 + Math.sin(t * 2.4) * 0.16 + crouch * 0.8));
+      let armA = 0.28 + Math.sin(t * 2.4) * 0.16 + crouch * 0.8;
+      if (bst === 'jumpPrep') armA += 0.75;
+      else if (bst === 'chargePrep' || bst === 'charge') armA += 1.05;
+      else if (bst === 'throwPrep' && sgn === 1) armA = 2.35; /* 前手高舉椰子（local +x 為面向側） */
+      else if (bst === 'stun') armA = 0.15;
+      ctx.rotate(-sgn * armA);
       ctx.fillStyle = FUR;
       rr(ctx, -bw * 0.13, -5, bw * 0.26, bh * 0.7, bw * 0.13);
       ctx.fill();
@@ -1839,6 +1864,14 @@ function drawEnemy(ctx, e, t) {
       ctx.lineWidth = 2.4;
       ctx.stroke();
       ctx.restore();
+    }
+    if (bst === 'throwPrep') { /* 投椰前搖：掌心托著一顆椰子，玩家一看便知該往反方向躲 */
+      const hx2 = bw * 0.66, hy2 = -bh * 1.62 + Math.sin(t * 7) * 2;
+      ctx.fillStyle = '#8a5a2b';
+      ctx.beginPath(); ctx.arc(hx2, hy2, bh * 0.17, 0, TAU); ctx.fill();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.beginPath(); ctx.arc(hx2 - bh * 0.05, hy2 - bh * 0.05, bh * 0.05, 0, TAU); ctx.fill();
     }
     /* 頭與臉 */
     const hy = -bh * 1.32;
@@ -1923,6 +1956,12 @@ function drawEnemy(ctx, e, t) {
     ban(-bw * 0.24, hy - bh * 0.34, 8, Math.PI - 0.45);
     ban(0, hy - bh * 0.4, 10, Math.PI);
     ban(bw * 0.24, hy - bh * 0.34, 8, Math.PI + 0.45);
+    if (bst === 'stun') { /* 撞牆暈眩：星星在頭頂打轉，明確標示可踩頭的破綻窗口 */
+      for (let i = 0; i < 3; i++) {
+        const sa = t * 5 + i * (TAU / 3);
+        starIcon(ctx, Math.cos(sa) * bw * 0.52, hy - bh * 0.52 + Math.sin(sa) * bh * 0.13, 8, '#ffd23f');
+      }
+    }
     ctx.restore();
   } else {
     /* 未知類型：保底小紫球 */
@@ -2353,11 +2392,9 @@ function drawParticle(ctx, p) {
   } else if (p.kind === 'firefly') {
     const tw = 0.5 + 0.5 * Math.sin(life * 18 + x);
     ctx.globalAlpha = a * (0.35 + tw * 0.65);
-    const g = ctx.createRadialGradient(x, y, 0, x, y, size * 2.6);
-    g.addColorStop(0, p.color || 'rgba(126,232,250,0.95)');
-    g.addColorStop(1, 'rgba(126,232,250,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(x - size * 2.6, y - size * 2.6, size * 5.2, size * 5.2);
+    const baseColor = p.color || '#7ee8fa';
+    const r = size * 2.6;
+    ctx.drawImage(getFireflySprite(baseColor), x - r, y - r, r * 2, r * 2);
     ctx.fillStyle = '#eaffff';
     ctx.beginPath();
     ctx.arc(x, y, size * 0.4, 0, TAU);

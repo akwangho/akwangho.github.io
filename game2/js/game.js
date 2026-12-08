@@ -30,8 +30,7 @@ const Game = {
   init() {
     Input.init(CV);
     this.bg = buildBackground('jungle'); /* 標題畫面背景 */
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (dpr > 1) { CV.width = W * dpr; CV.height = H * dpr; CTX.scale(dpr, dpr); }
+    this._setupCanvas(); /* DPR + Resize 監聽 */
     MonkeyArt.load(); /* 載入官方形象表切割幀（載入完成前用向量小猴備援） */
     /* 切到背景分頁或視窗失去焦點時自動暫停，避免回到遊戲時被敵人偷襲 */
     try {
@@ -46,6 +45,23 @@ const Game = {
       }
     } catch (e) { /* 測試環境沒有這些事件也無所謂 */ }
     if (!window.__SMOKE__) requestAnimationFrame(ts => this.frame(ts));
+  },
+  _setupCanvas() {
+    const applyDpr = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      /* backing store 永遠對應 960×540 邏輯座標；CSS 縮放不得改變遊戲座標系 */
+      CV.width = Math.round(W * dpr);
+      CV.height = Math.round(H * dpr);
+      CTX.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (this.bg && this.bg.fg) this.bg.fg._period = 900; /* 觸發前景重繪 */
+    };
+    applyDpr();
+    if (typeof ResizeObserver !== 'undefined') {
+      this._ro = new ResizeObserver(() => applyDpr());
+      this._ro.observe(CV);
+    } else if (typeof window !== 'undefined') {
+      window.addEventListener('resize', applyDpr);
+    }
   },
   frame(ts) {
     if (!this._last) this._last = ts;
@@ -75,6 +91,15 @@ const Game = {
     Input.endFrame();
   },
   /* ---------- 特效輔助 ---------- */
+  /* 粒子上限：防止長時間遊玩記憶體/效能失控 */
+  PART_CAP: 400,
+  _pruneParts() {
+    if (this.parts.length <= Game.PART_CAP) return;
+    /* 依優先序淘汰：環境粒子優先、再按剩餘壽命短者 */
+    const prio = { rain: 0, firefly: 0, leaf: 1, wind: 1, ember: 1, butterfly: 2, dust: 3, spark: 3, pop: 4, chunk: 4, confetti: 5, shock: 5, 'banana-float': 6 };
+    this.parts.sort((a, b) => (prio[b.kind] ?? 3) - (prio[a.kind] ?? 3) || b.life - a.life); /* 高優先、壽命長者保留 */
+    this.parts.length = this.PART_CAP;
+  },
   burst(x, y, n, color, kind) {
     for (let i = 0; i < n; i++) {
       const a = rand(0, TAU), s = rand(50, kind === 'pop' ? 270 : 170);
@@ -84,6 +109,7 @@ const Game = {
         size: rand(4, kind === 'pop' ? 10 : 7), color, rot: rand(0, TAU), vr: rand(-9, 9)
       });
     }
+    this._pruneParts();
   },
   confetti(n) {
     for (let i = 0; i < n; i++) {
@@ -422,10 +448,18 @@ const Game = {
     this.updIris(dt);
     if (this.state !== 'over') return; /* 轉場回呼已切換狀態 */
     if (this.irisDir !== 0 || this.overT < 0.6) return;
-    if (Input.jp || (Input.click.edge && this.btnHit(Input.click, W / 2 - 110, 330, 220, 52))) {
+    const bossRetry = !!(this.lvl && this.lvl.boss); /* 魔王關死亡可只重打本關，不必重打前六關 */
+    const yRun = bossRetry ? 396 : 330, yTitle = bossRetry ? 462 : 396;
+    if (bossRetry && Input.restartEdge) { /* R 鍵：重開本關（沿用本關開始時的快照，升級保留） */
+      A.sfx.click();
+      this.restartStage();
+    } else if (Input.jp || (Input.click.edge && this.btnHit(Input.click, W / 2 - 110, yRun, 220, 52))) {
       A.sfx.click();
       this.irisTo(() => this.startRun());
-    } else if (Input.click.edge && this.btnHit(Input.click, W / 2 - 110, 396, 220, 52)) {
+    } else if (bossRetry && Input.click.edge && this.btnHit(Input.click, W / 2 - 110, 330, 220, 52)) {
+      A.sfx.click();
+      this.restartStage();
+    } else if (Input.click.edge && this.btnHit(Input.click, W / 2 - 110, yTitle, 220, 52)) {
       A.sfx.click();
       this.irisTo(() => { this.state = 'title'; this.bg = buildBackground('jungle'); });
     }
@@ -516,6 +550,9 @@ const Game = {
       }
       const bounce = (Input.jump ? -PHYS.stompBounceHold : -PHYS.stompBounce) * (1 + Math.min(this.airStomps || 0, 4) * 0.08); /* 連擊越高彈越高 */
       if (e.type === 'boss') {
+        if (e.state === 'stun' && !stomping) { /* 撞牆暈眩中：側碰不扣血，讓玩家安心繞到頭頂踩頭 */
+          continue;
+        }
         if (stomping) {
           const hit = damageBoss(this, e);
           /* 即使魔王在無敵時間內，踩頭也要彈起，避免卡在身上被判定受傷 */
@@ -790,6 +827,7 @@ const Game = {
       this.burst(pt.x, pt.y, 8, '#ff9ff3', 'pop');
       A.sfx.coin(1);
     }
+    this._pruneParts(); /* 所有直接 push 的來源（環境/魔王/投射物）都受同一預算限制 */
     this.texts = this.texts.filter(tx => { tx.life -= dt; tx.y -= 42 * dt; return tx.life > 0; });
   },
   updAmbient(dt) {
@@ -802,9 +840,11 @@ const Game = {
       this.parts.push({ kind: 'firefly', x: cx + rand(0, W), y: cy + rand(60, H - 60), vx: rand(-30, 30), vy: rand(-30, 30), life: rand(2.5, 4), maxLife: 4, size: rand(3, 5), color: '#7ee8fa', rot: 0, vr: 0 });
     } else if (b === 'sky' && chance(0.06)) {
       this.parts.push({ kind: 'wind', x: cx + W + 30, y: cy + rand(30, H - 80), vx: rand(-420, -300), vy: 0, life: 1.6, maxLife: 1.6, size: rand(40, 90), color: 'rgba(255,255,255,0.8)', rot: 0, vr: 0 });
-    } else if (b === 'night' && chance(0.3)) { /* 夜晚雨勢：斜落雨絲 */
-      for (let i = 0; i < 3; i++) {
-        this.parts.push({ kind: 'rain', x: cx + rand(0, W + 160), y: cy - 16, vx: -150, vy: rand(760, 880), life: 0.85, maxLife: 0.85, size: rand(12, 20), color: 'rgba(190,220,255,0.85)', rot: 0, vr: 0 });
+    } else if (b === 'night' && chance(0.15)) { /* 夜晚雨勢：斜落雨絲（降低生成率 + 視距剔除） */
+      for (let i = 0; i < 2; i++) { /* 3→2 滴/幀，視野外不生成 */
+        const rx = cx + rand(-40, W + 40);
+        if (rx < cx - 100 || rx > cx + W + 100) continue; /* 視距剔除 */
+        this.parts.push({ kind: 'rain', x: rx, y: cy - 16, vx: -150, vy: rand(760, 880), life: 0.85, maxLife: 0.85, size: rand(12, 20), color: 'rgba(190,220,255,0.85)', rot: 0, vr: 0 });
       }
     } else if (b === 'night' && chance(0.05)) { /* 夜晚螢火蟲 */
       this.parts.push({ kind: 'firefly', x: cx + rand(0, W), y: cy + rand(60, H - 60), vx: rand(-26, 26), vy: rand(-26, 26), life: rand(2.5, 4), maxLife: 4, size: rand(3, 5), color: '#c8ffb0', rot: 0, vr: 0 });
@@ -877,17 +917,7 @@ const Game = {
       c.fillRect(0, 0, W, H); c.restore();
     }
     drawVignette(c, 0.16);
-    /* 低血量警示：紅色脈動邊緣 */
-    if (this.state === 'play' && this.run && this.run.hearts === 1) {
-      c.save();
-      c.globalAlpha = 0.16 + Math.sin(this.t * 5) * 0.09;
-      const g3 = c.createRadialGradient(W / 2, H / 2, H * 0.34, W / 2, H / 2, H * 0.75);
-      g3.addColorStop(0, 'rgba(255,40,70,0)');
-      g3.addColorStop(1, 'rgba(255,40,70,1)');
-      c.fillStyle = g3;
-      c.fillRect(0, 0, W, H);
-      c.restore();
-    }
+    /* 低血量紅色脈衝只在上方統一繪製一次，避免透明度疊加過強 */
     if (this.iris > 0) {
       c.save();
       c.fillStyle = '#0b0d14';
@@ -1140,7 +1170,7 @@ const Game = {
       if (p.starT > 0) { c.save(); c.filter = 'hue-rotate(' + ((this.t * 420) % 360).toFixed(0) + 'deg)'; } /* 無敵星星彩虹色 */
       drawMonkey(c, {
         x: cx, y: bottom, size: 118, dir: p.face,
-        pose, phase, t: this.t,
+        pose, phase, t: this.t, speed: p.vx, turnT: p.turnT,
         vineX: pose === 'climb' && p.onVine ? p.onVine.x : undefined,
         squash: p.squash * 2, stretch: p.stretch * 1.6,
         rot: this.state === 'dying' ? (p.deadRot || 0)
@@ -1222,16 +1252,7 @@ const Game = {
       text(c, `連擊 x${this.airStomps}！`, 0, 0, 30, '#ff9f43');
       c.restore();
     }
-    if (!this.boss) text(c, this.lvl.name, W / 2, 36, 24, '#ffffff'); /* 魔王關改由血條標示，避免頂部疊字 */
-    if (this.boss && this.boss.alive) { /* 魔王血條 */
-      const bw = 280, bx = W / 2 - bw / 2;
-      const frac = Math.max(0, this.boss.hp / (this.boss.maxHp || 6));
-      c.save();
-      c.fillStyle = 'rgba(10,10,20,0.45)'; rr(c, bx - 4, 56, bw + 8, 18, 9); c.fill();
-      c.fillStyle = '#ff5e6c'; rr(c, bx, 60, bw * frac, 10, 5); c.fill();
-      text(c, '👑 香蕉大王', W / 2, 86, 15, '#ffb3ba');
-      c.restore();
-    }
+    if (!this.boss) text(c, this.lvl.name, W / 2, 36, 24, '#ffffff'); /* 魔王關改由血條標示，避免頂部疊字（血條只畫一條，見下方進度條區塊） */
     if (!this.lvl.boss && this.lvl.goal) { /* 關卡進度條 */
       const bw = 300, bx = W / 2 - bw / 2, by = 50;
       c.fillStyle = 'rgba(10,12,24,0.35)';
@@ -1365,8 +1386,14 @@ const Game = {
     text(c, `這次收集了 ${this.run.bananas + (this.run._banSpent || 0)} 根香蕉、${this.run.stars} 顆星星`, W / 2, 232, 26, '#ffffff');
     text(c, `擊敗 ${this.run.kills || 0} 名敵人・用時 ${this.fmtTime(this.run._runElapsed || 0)}`, W / 2, 262, 20, 'rgba(255,255,255,0.8)');
     text(c, '再挑戰一次一定會更厲害！', W / 2, 290, 22, 'rgba(255,255,255,0.85)');
-    this.drawBtn(c, '再挑戰一次（空白鍵）', W / 2 - 125, 330, 250, 52);
-    this.drawBtn(c, '回到標題', W / 2 - 125, 396, 250, 52);
+    if (this.lvl && this.lvl.boss) { /* 魔王關專屬：死亡可直接重打本關（升級保留） */
+      this.drawBtn(c, '↻ 重開魔王關（R鍵）', W / 2 - 125, 330, 250, 52, true);
+      this.drawBtn(c, '再挑戰一次（空白鍵）', W / 2 - 125, 396, 250, 52);
+      this.drawBtn(c, '回到標題', W / 2 - 125, 462, 250, 52);
+    } else {
+      this.drawBtn(c, '再挑戰一次（空白鍵）', W / 2 - 125, 330, 250, 52);
+      this.drawBtn(c, '回到標題', W / 2 - 125, 396, 250, 52);
+    }
     c.restore();
     c.restore();
   },

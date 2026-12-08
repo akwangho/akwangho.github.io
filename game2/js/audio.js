@@ -31,11 +31,6 @@ const AudioSys = {
       mel:  [72, 76, 79, 76, 81, 79, 76, 79, 72, 74, 76, 74, 79, -1, 76, -1],
       bass: [48, -1, 55, -1, 43, -1, 50, -1, 45, -1, 52, -1, 43, -1, 50, -1]
     },
-    boss: { /* D 小調，急促低沉的魔王戰鬥配樂 */
-      bpm: 140, key: 'Dm', vol: 1, kick: true,
-      mel:  [62, -1, 62, 65, -1, 62, -1, 60, 62, -1, 62, 65, 69, -1, 65, 64],
-      bass: [38, -1, 38, -1, 41, -1, 38, -1, 36, -1, 36, -1, 41, -1, 43, -1]
-    },
     cave: { /* A 小調五聲，神秘、音量更柔 */
       bpm: 100, key: 'Am', vol: 0.65,
       mel:  [81, -1, -1, 79, -1, -1, 76, -1, 74, -1, -1, 76, -1, 79, -1, -1],
@@ -51,7 +46,12 @@ const AudioSys = {
       mel:  [74, -1, 78, -1, 81, -1, 78, -1, 76, -1, 74, -1, 71, -1, 74, -1],
       bass: [50, -1, -1, -1, 45, -1, -1, -1, 47, -1, -1, -1, 43, -1, -1, -1]
     },
-    boss: { /* D 小調，緊張，bass 每步都打 */
+    beach: { /* G 大調，海浪輕快的沙灘假日風（原本缺主題，整關誤播上一關音樂） */
+      bpm: 124, key: 'G', vol: 0.95, kick: true,
+      mel:  [79, 83, 86, 83, 88, 86, 83, 86, 79, 81, 83, 81, 86, -1, 83, -1],
+      bass: [43, -1, 50, -1, 40, -1, 47, -1, 42, -1, 49, -1, 40, -1, 47, -1]
+    },
+    boss: { /* D 小調，緊張，bass 每步都打（唯一 boss 主題） */
       bpm: 150, key: 'Dm', vol: 1, kick: true,
       mel:  [74, -1, 74, 77, -1, 74, -1, 72, 74, -1, 74, 77, 81, -1, 79, 76],
       bass: [38, 38, 50, 38, 41, 38, 50, 38, 38, 38, 50, 38, 43, 43, 45, 45]
@@ -73,6 +73,10 @@ const AudioSys = {
       this.sgain = this.ctx.createGain();
       this.sgain.gain.value = this.sfxOn ? 0.9 : 0;
       this.sgain.connect(this.master);
+      /* 共用白噪音 Buffer：避免每次 _noise() 都新建 Buffer 造成 GC 尖峰 */
+      this._noiseBuf = this.ctx.createBuffer(1, this.ctx.sampleRate, this.ctx.sampleRate); /* 1 秒 */
+      const nd = this._noiseBuf.getChannelData(0);
+      for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
       this._i = 0;
       this._t = this.ctx.currentTime + 0.06;
       if (!this._timer) this._timer = setInterval(() => this._sched(), 60);
@@ -183,22 +187,19 @@ const AudioSys = {
     osc.stop(t0 + d + 0.03);
   },
 
-  /* --- 白噪音（打擊樂 / 噴射聲） --- */
+  /* --- 白噪音（打擊樂 / 噴射聲）--- */
   _noise(o) {
     if (!this.ctx || this.muted) return;
     if (o.music ? !this.musicOn : !this.sfxOn) return;
     const c = this.ctx;
     const t0 = c.currentTime + (o.delay || 0);
     const d = o.d || 0.1;
-    const len = Math.max(1, Math.floor(c.sampleRate * d));
-    const buf = c.createBuffer(1, len, c.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
     const src = c.createBufferSource();
-    src.buffer = buf;
+    src.buffer = this._noiseBuf || c.createBuffer(1, c.sampleRate, c.sampleRate); /* fallback */
+    src.loop = true; /* 共用 1 秒 buffer，循環播放所需時長 */
     const f = c.createBiquadFilter();
     f.type = o.hp ? 'highpass' : 'lowpass';
-    f.frequency.value = o.hp || 600;
+    f.frequency.value = o.hp || (o.lp || 600);
     const g = c.createGain();
     g.gain.setValueAtTime(o.v || 0.15, t0);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
@@ -291,10 +292,6 @@ const AudioSys = {
       if (!this.ctx || this.muted) return;
       this._noise({ d: 0.06, v: 0.16, hp: 2500 });
       this._tone({ f: 1800, f2: 900, d: 0.05, type: 'square', v: 0.07 });
-    },
-    step() {
-      if (!this.ctx || this.muted) return;
-      this._noise({ d: 0.05, v: 0.06 });
     },
     buzz() {
       if (!this.ctx || this.muted) return;

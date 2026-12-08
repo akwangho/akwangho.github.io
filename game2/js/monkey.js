@@ -79,7 +79,10 @@ const POSE_DYN = {
   run: (t, ph) => ({ bob: -Math.abs(Math.cos(Math.PI * 2 * ph)) * 13, rot: Math.sin(Math.PI * 2 * ph) * 0.09, lean: 0.10 }),
   jump: () => ({ rot: -0.06, lean: -0.04 }),
   fall: (t) => ({ rot: Math.sin(t * 9) * 0.05, bob: Math.sin(t * 7) * 5 }),
-  skid: () => ({ rot: -0.16, lean: -0.14 }),
+  skid: (t, ph, o) => { /* 煞車速度越快，後仰與壓低越明顯 */
+    const k = clamp(Math.abs((o && o.speed) || 0) / 330, 0, 1);
+    return { rot: -0.10 - k * 0.18, lean: -0.08 - k * 0.12, squash: 0.035 * k };
+  },
   crouch: t => ({ bob: Math.sin(t * 2.1) * 2.5 }),
   hurt: (t) => ({ rot: Math.sin(t * 22) * 0.09, bob: Math.sin(t * 18) * 6 }),
   dead: (t) => ({ bob: Math.sin(t * 3) * 4 }),
@@ -91,6 +94,20 @@ const POSE_DYN = {
   sit: (t) => ({ bob: Math.sin(t * 1.8) * 4 }),
   sleep: (t) => ({ bob: Math.sin(t * 1.1) * 5, rot: Math.sin(t * 1.1) * 0.02 }),
   hang: (t) => ({ bob: Math.sin(t * 2.4) * 8, rot: Math.sin(t * 2.4) * 0.05 })
+};
+/* 轉向：舊方向 → 側身壓扁 → 新方向，0.12 秒完成；不改變碰撞體或輸入方向 */
+function monkeyTurnScale(o) {
+  const dir = (o && o.dir) || 1;
+  const tt = (o && o.turnT) || 0;
+  if (tt <= 0) return dir;
+  const q = clamp(1 - tt / 0.12, 0, 1);
+  return dir * -Math.cos(Math.PI * q);
+}
+/* 貼圖眨眼的眼眶位置（原始 PNG 座標；只覆蓋 0.13 秒，不修改自動生成素材） */
+const SPRITE_BLINK_EYES = {
+  idle1: [[87, 71], [119, 71]],
+  idle2: [[78, 75], [108, 75]],
+  side: [[115, 72]]
 };
 /* ---- 主繪製：貼圖優先，未載入完成時退回向量小猴 ---- */
 function drawMonkey(ctx, o) {
@@ -110,9 +127,9 @@ function drawMonkeySprite(ctx, o) {
   const hurt = pose === 'hurt' || pose === 'dead';
   const use = hurt ? (MonkeyArt.tinted(key, 'rgba(255,70,90,0.42)') || img) : img;
   const s = ((o.size || 118) / MONKEY_REF_H) * (FRAME_SCALE[key] || 1);
-  const dyn = (POSE_DYN[pose] || (() => ({})))((o.t || 0), o.phase || 0);
+  const dyn = (POSE_DYN[pose] || (() => ({})))((o.t || 0), o.phase || 0, o);
   const bob = dyn.bob || 0, rot = (dyn.rot || 0) + (o.rot || 0) + (dyn.lean || 0) * (o.dir || 1);
-  const sq = o.squash || 0, st = o.stretch || 0;
+  const sq = (o.squash || 0) + (dyn.squash || 0), st = o.stretch || 0;
   ctx.save();
   /* climb：把幀內建藤蔓對位到關卡藤蔓（vineX），其餘以腳底中心錨點 */
   let x = o.x;
@@ -121,12 +138,23 @@ function drawMonkeySprite(ctx, o) {
     x = o.vineX - (o.dir || 1) * s * (vineC - m.ax);
   }
   ctx.translate(x, o.y + bob * s);
-  ctx.scale((o.dir || 1) * s, s);
+  ctx.scale(monkeyTurnScale(o) * s, s);
   if (rot) ctx.rotate(rot);
   if (sq || st) ctx.scale(1 + sq * 1.1 - st * 0.45, 1 - sq * 1.6 + st * 1.25);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(use, -m.ax, -m.ay);
+  if (o.blink && SPRITE_BLINK_EYES[key]) { /* 貼圖路徑也眨眼：用同色眼眶與深色笑弧覆蓋 */
+    ctx.fillStyle = '#fff2dc';
+    ctx.strokeStyle = '#4a4f5a';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    for (const [ex, ey] of SPRITE_BLINK_EYES[key]) {
+      const lx = ex - m.ax, ly = ey - m.ay;
+      ctx.beginPath(); ctx.ellipse(lx, ly, 6.5, 8.5, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(lx, ly - 1, 4.2, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    }
+  }
   ctx.restore();
   /* 睡覺時補上 Zzz（ sleep 幀原本的 Zz 已在去背時移除） */
   if (pose === 'sleep' && o.zzz !== false) {
@@ -258,7 +286,7 @@ function drawMonkeyVector(ctx, o) {
   monkeyPatterns(ctx);
   ctx.save();
   ctx.translate(o.x, o.y);
-  ctx.scale((o.dir || 1) * s, s);
+  ctx.scale(monkeyTurnScale(o) * s, s);
   if (o.rot) ctx.rotate(o.rot);
   if (P.lie) ctx.rotate(-1.32);
   const sq = o.squash || 0, st = o.stretch || 0;

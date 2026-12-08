@@ -39,6 +39,11 @@ The game SHALL support title, play, pause, clear, upgrade, dying, over, and win 
 - **WHEN** 玩家暫停、愛心歸零或擊敗魔王
 - **THEN** 暫停停止世界更新且可恢復；歸零依序進入 dying 與 over；魔王死亡只在 play 狀態觸發一次 clear 後轉 win
 
+#### Scenario: 魔王關死亡重開本關
+- **GIVEN** 玩家在魔王關愛心歸零抵達 over，且 overT 已超過輸入寬限
+- **WHEN** 玩家按下 R 鍵或點選「重開魔王關」按鈕
+- **THEN** 以本關開始時的愛心／香蕉／星星快照重新生成魔王關且保留已選升級；一般關卡的 over 畫面不提供此流程
+
 ### Requirement: 場景動作互動
 The game SHALL include airborne vine grabbing and climbing, one-use question blocks, bounce mushrooms, and horizontal moving platforms that carry a standing player.
 

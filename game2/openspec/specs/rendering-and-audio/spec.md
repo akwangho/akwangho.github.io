@@ -10,8 +10,8 @@ The game SHALL load plain scripts from index.html without a build step or runtim
 
 #### Scenario: 直接開啟與高 DPI
 - **GIVEN** 以 file:// 開啟頁面且裝置像素比可能高於一
-- **WHEN** 遊戲初始化
-- **THEN** 本地腳本與貼圖可用，畫布維持 16:9，裝置像素比最高以 2 倍建立 backing store 並縮放繪圖 context，輸入仍使用邏輯座標
+- **WHEN** 遊戲初始化或監聽到畫布尺寸變化
+- **THEN** 本地腳本與貼圖可用，畫布維持 16:9，backing store 始終以 960×540 邏輯尺寸乘最高 2 倍裝置像素比建立並重設繪圖 transform，CSS 尺寸與輸入邏輯座標不互相污染
 
 ### Requirement: 世界繪製與主題
 The renderer SHALL draw jungle, cave, sky, and boss themes with procedural offscreen parallax backgrounds, world-space entities, foreground silhouettes, and biome-specific ambient effects.
@@ -48,10 +48,10 @@ The audio system MUST NOT create or resume an AudioContext before a user gesture
 - **THEN** 支援時只建立一組 master、music 和 sfx 增益節點並恢復 suspended context；不支援時安靜返回且遊戲繼續
 
 ### Requirement: 合成音樂與音效
-The audio system SHALL synthesize four biome themes with a 16-step look-ahead sequencer and provide event sound effects without external audio files.
+The audio system SHALL synthesize six biome themes with a 16-step look-ahead sequencer and provide event sound effects without external audio files.
 
 #### Scenario: 主題切換與排程
-- **GIVEN** 叢林、洞窟、雲端或魔王主題
+- **GIVEN** 叢林、洞窟、雲端、海灘、夜空或魔王主題
 - **WHEN** 進入關卡、重複要求同一主題、暫停或停止音樂
 - **THEN** 主題使用各自節拍、旋律與低音，排程器以 0.18 秒 look-ahead 排音符；同名主題不重啟，停止後不再排新音符，恢復時依關卡重新選曲
 

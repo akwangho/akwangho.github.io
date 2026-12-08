@@ -39,6 +39,11 @@ The renderer SHALL map idle, walk, run, jump, fall, skid, hurt, dead, win, climb
 - **WHEN** 選擇當幀姿態
 - **THEN** 速度與狀態對應 walk/run/skid/jump/fall/hurt/dead/climb/carry/shoot/win，地面靜止逾 4 秒與 9 秒分別進入 sit 與 sleep
 
+#### Scenario: 轉向、煞車與貼圖眨眼
+- **GIVEN** 使用官方貼圖或向量備援的玩家正在移動或待機
+- **WHEN** 方向反轉、高速煞車或眨眼週期到達
+- **THEN** 轉向以 0.12 秒縮放過場且物理方向立即生效，煞車變形幅度隨速度增加，idle 與 walk 貼圖以不修改來源 PNG 的眼眶覆繪眨眼
+
 ### Requirement: 離線載入與備援
 The game SHALL load sprite metadata as a plain generated script without fetch and SHALL retain a vector monkey fallback for loading, missing-frame, or image-failure cases.
 

@@ -127,7 +127,7 @@ function makePlayer(x, y, run) {
     jumpV: u.includes('spring') ? PHYS.springJumpV : PHYS.jumpV,
     maxSpeed: u.includes('boots') ? PHYS.boostSpeed : PHYS.maxSpeed,
     feather: u.includes('feather'), inv: 0,
-    squash: 0, stretch: 0, runT: 0, airT: 0, flipT: 0, dustT: 0, stepT: 0,
+    squash: 0, stretch: 0, runT: 0, airT: 0, flipT: 0, turnT: 0, dustT: 0, stepT: 0,
     dashT: 0, dashCd: 0, dashGhostT: 0, fireCd: 0, trailT: 0,
     onVine: null, vineCd: 0, idleT: 0, pounded: false, stepAcc: 0
   };
@@ -139,6 +139,8 @@ function doJump(p, G) {
 }
 function updatePlayer(p, dt, G) {
   const run = G.run, u = run.upg;
+  const prevFace = p.face;
+  p.turnT = Math.max(0, (p.turnT || 0) - dt); /* 轉向動畫只影響繪製，不改變操控與碰撞 */
   p.inv -= dt; p.dashCd -= dt; p.fireCd -= dt; p.vineCd -= dt;
   p.starT = Math.max(0, (p.starT || 0) - dt); /* 星星無敵倒數 */
   if (p.starT > 0 && chance(dt * 18)) { /* 無敵星星的彩虹火花尾 */
@@ -332,6 +334,7 @@ function updatePlayer(p, dt, G) {
       G.parts.push({ kind: 'dust', x: p.x + p.w / 2 + p.face * 14, y: p.y + p.h - 3, vx: p.face * rand(40, 120), vy: rand(-95, -30), life: 0.35, maxLife: 0.35, size: rand(4, 8), color: 'rgba(255,255,255,0.85)', rot: 0, vr: 0 });
     }
   }
+  if (p.face !== prevFace) p.turnT = 0.12; /* 方向真正改變時播放 0.12 秒翻身過場 */
 }
 /* ---- 大地踐踏衝擊波：落地時震倒附近敵人、重擊魔王 ---- */
 function poundShock(G, p) {
@@ -409,6 +412,17 @@ function makeEnemy(type, x, y) {
 function updateEnemy(e, dt, G) {
   e.t += dt; e.flash = Math.max(0, e.flash - dt * 3);
   const p = G.player, pcx = p.x + p.w / 2;
+  /* 敵人啟動距離：避免畫面外敵人消耗 CPU 與不公平側面撞擊 */
+  const ecx = e.x + e.w / 2, ecy = e.y + e.h / 2;
+  const dist2Player = (pcx - ecx) ** 2 + (p.y + p.h / 2 - ecy) ** 2;
+  const ACTIVATION_RANGE_SQ = 1200 * 1200; /* 1200px ≈ 1.25 螢幕寬 */
+  const DEACTIVATION_RANGE_SQ = 1600 * 1600;
+  const isGlobalEnemy = e.type === 'ghost' || e.type === 'cloud' || e.type === 'bat' || e.type === 'owl';
+  if (isGlobalEnemy) {
+    if (!e._active && dist2Player > ACTIVATION_RANGE_SQ) return; /* 尚未啟動且太遠 */
+    if (e._active && dist2Player > DEACTIVATION_RANGE_SQ) { e._active = false; return; } /* 太遠休眠 */
+    e._active = true;
+  }
   switch (e.type) {
     case 'snail': case 'spiky': {
       e.vx = e.dir * e.speed;
@@ -663,10 +677,16 @@ function updateBoss(e, dt, G) {
   const p = G.player, pcx = p.x + p.w / 2, ecx = e.x + e.w / 2;
   const rage = e.hp <= 3; /* 二階段：血量過半後加速 */
   e.invT -= dt; e.st += dt;
-  e.dir = pcx < ecx ? -1 : 1;
+  /* 衝鋒與暈眩時身體也要保持衝刺方向，避免玩家繞背後出現「倒著衝」 */
+  e.dir = (e.state === 'charge' || e.state === 'stun') && e.chargeDir ? e.chargeDir : (pcx < ecx ? -1 : 1);
   if (e.state === 'wait') {
     e.crouch = lerp(e.crouch, 0, dt * 6);
-    if (e.st > (rage ? 0.55 : 0.9)) { e.state = chance(0.55) ? 'jumpPrep' : 'throwPrep'; e.st = 0; }
+    if (e.st > (rage ? 0.55 : 0.9)) {
+      /* 狂暴階段新增第三招「衝鋒」：跳躍／投椰／衝鋒三選一 */
+      e.state = rage ? (chance(0.34) ? 'chargePrep' : (chance(0.55) ? 'jumpPrep' : 'throwPrep'))
+                     : (chance(0.55) ? 'jumpPrep' : 'throwPrep');
+      e.st = 0;
+    }
   } else if (e.state === 'jumpPrep') {
     e.crouch = lerp(e.crouch, 1, dt * 9);
     if (e.st > (rage ? 0.38 : 0.55)) {
@@ -699,6 +719,32 @@ function updateBoss(e, dt, G) {
       }
       A.sfx.shoot();
     }
+  } else if (e.state === 'chargePrep') {
+    /* 衝鋒前搖：壓低身體、腳後跟刮地揚塵，方向在衝出瞬間鎖定 */
+    e.crouch = lerp(e.crouch, 0.55, dt * 9);
+    if (chance(0.55)) G.parts.push({ kind: 'dust', x: ecx - e.dir * e.w * 0.42, y: G.lvl.groundY - 4, vx: -e.dir * rand(30, 90), vy: rand(-40, -8), life: 0.4, maxLife: 0.4, size: rand(5, 10), color: '#cbb7e8', rot: 0, vr: 0 });
+    if (e.st > 0.45) {
+      e.state = 'charge'; e.st = 0;
+      e.chargeDir = e.dir; /* 鎖定方向：前搖結束後不再追蹤玩家（可往反方向走位閃躲） */
+      e.vx = e.chargeDir * 560;
+      A.sfx.bossRoar();
+    }
+  } else if (e.state === 'charge') {
+    e.crouch = lerp(e.crouch, 0.35, dt * 8);
+    e.x += e.vx * dt;
+    if (chance(0.7)) G.parts.push({ kind: 'dust', x: ecx - e.chargeDir * e.w * 0.4, y: G.lvl.groundY - 4, vx: -e.chargeDir * rand(60, 140), vy: rand(-60, -10), life: 0.45, maxLife: 0.45, size: rand(6, 12), color: '#cbb7e8', rot: 0, vr: 0 });
+    const wallL = G.lvl.arenaL + 10, wallR = G.lvl.arenaR - e.w - 10;
+    const hitWall = (e.vx < 0 && e.x <= wallL + 1) || (e.vx > 0 && e.x >= wallR - 1);
+    if (hitWall || e.st > 1.15) { /* 撞牆（或衝太久）→ 暈眩破綻：給玩家踩頭窗口 */
+      e.state = 'stun'; e.st = 0; e.vx = 0;
+      const hx = e.x + e.w / 2;
+      G.shake(12, 0.35); G.hitstop = 0.04; A.sfx.stomp();
+      G.burst(hx, G.lvl.groundY - 10, 12, '#cbb7e8', 'dust');
+      G.float(hx, e.y - 16, '撞暈了！快踩頭！💫', '#ffd23f');
+    }
+  } else if (e.state === 'stun') {
+    e.crouch = lerp(e.crouch, 0.25, dt * 8);
+    if (e.st > 0.95) { e.state = 'wait'; e.st = 0; }
   }
   if (e.state !== 'jump') {
     e.vy = Math.min(e.vy + 2200 * dt, PHYS.maxFall);

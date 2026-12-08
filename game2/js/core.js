@@ -19,45 +19,83 @@ function mulberry32(seed) {
     return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
   };
 }
-/* ---- 進度存檔（最佳紀錄） ---- */
+/* ---- 進度存檔（最佳紀錄）---- */
 const Save = {
   key: 'monkey_star_best_v1',
-  data: { bestBananas: 0, bestStars: 0, wins: 0, unlocked: 0, bestGrades: {}, bestTimes: {}, bestTime: 0, muted: false, music: true, sfx: true, shake: true, flash: true },
+  backupKey: 'monkey_star_best_v1_backup',
+  version: 2,
+  data: { bestBananas: 0, bestStars: 0, wins: 0, unlocked: 0, bestGrades: {}, bestTimes: {}, bestTime: 0, muted: false, music: true, sfx: true, shake: true, flash: true, totalClears: 0 },
+  _checksum(d) { /* 簡單 checksum：關鍵欄位加總 */
+    const keys = ['bestBananas', 'bestStars', 'wins', 'unlocked', 'bestTime', 'totalClears'];
+    return keys.reduce((s, k) => s + (Number.isFinite(d[k]) ? d[k] : 0), 0) | 0;
+  },
   load() {
     try {
-      const d = JSON.parse(localStorage.getItem(this.key));
-      if (!d || typeof d !== 'object' || Array.isArray(d)) return;
-      for (const k of ['bestBananas', 'bestStars', 'wins', 'unlocked', 'bestTime']) {
-        if (Number.isFinite(d[k]) && d[k] >= 0) this.data[k] = Math.floor(d[k]);
+      /* 嘗試主鍵 */
+      let d = JSON.parse(localStorage.getItem(this.key));
+      if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('invalid main');
+      if (d.version === this.version) { /* 新版本：驗證 checksum */
+        if (!this._validate(d)) throw new Error('checksum fail');
       }
-      if (d.bestGrades && typeof d.bestGrades === 'object' && !Array.isArray(d.bestGrades)) {
-        const bg = {};
-        for (const [k, v] of Object.entries(d.bestGrades)) {
-          const ki = parseInt(k, 10);
-          if (Number.isFinite(ki) && ki >= 0 && ['S', 'A', 'B', 'C'].includes(v)) bg[ki] = v;
+      this._migrate(d);
+      return;
+    } catch (e1) {
+      try {
+        /* 嘗試備份鍵 */
+        let d = JSON.parse(localStorage.getItem(this.backupKey));
+        if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('invalid backup');
+        if (d.version === this.version) {
+          if (!this._validate(d)) throw new Error('backup checksum fail');
         }
-        this.data.bestGrades = bg;
-      }
-      if (d.bestTimes && typeof d.bestTimes === 'object' && !Array.isArray(d.bestTimes)) {
-        const bt = {};
-        for (const [k, v] of Object.entries(d.bestTimes)) {
-          const ki = parseInt(k, 10);
-          if (Number.isFinite(ki) && ki >= 0 && Number.isFinite(v) && v > 0) bt[ki] = v;
-        }
-        this.data.bestTimes = bt;
-      }
-      if (typeof d.muted === 'boolean') this.data.muted = d.muted;
-      /* 音樂/音效可分別開關；舊存檔只有 muted 時，兩者一起繼承 */
-      for (const k of ['music', 'sfx']) {
-        if (typeof d[k] === 'boolean') this.data[k] = d[k];
-        else if (typeof d.muted === 'boolean') this.data[k] = !d.muted;
-      }
-      for (const k of ['shake', 'flash']) {
-        if (typeof d[k] === 'boolean') this.data[k] = d[k];
-      }
-    } catch (e) { /* 隱私模式或壞資料時使用預設值 */ }
+        this._migrate(d);
+        this.save(); /* 修復主鍵 */
+        return;
+      } catch (e2) { /* 兩者都失敗：使用預設值 */ }
+    }
   },
-  save() { try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) { } }
+  _validate(d) {
+    if (d.version !== this.version) return false;
+    return d.checksum === this._checksum(d);
+  },
+  _migrate(d) {
+    for (const k of ['bestBananas', 'bestStars', 'wins', 'unlocked', 'bestTime', 'totalClears']) {
+      if (Number.isFinite(d[k]) && d[k] >= 0) this.data[k] = Math.floor(d[k]);
+    }
+    if (d.bestGrades && typeof d.bestGrades === 'object' && !Array.isArray(d.bestGrades)) {
+      const bg = {};
+      for (const [k, v] of Object.entries(d.bestGrades)) {
+        const ki = parseInt(k, 10);
+        if (Number.isFinite(ki) && ki >= 0 && ['S', 'A', 'B', 'C'].includes(v)) bg[ki] = v;
+      }
+      this.data.bestGrades = bg;
+    }
+    if (d.bestTimes && typeof d.bestTimes === 'object' && !Array.isArray(d.bestTimes)) {
+      const bt = {};
+      for (const [k, v] of Object.entries(d.bestTimes)) {
+        const ki = parseInt(k, 10);
+        if (Number.isFinite(ki) && ki >= 0 && Number.isFinite(v) && v > 0) bt[ki] = v;
+      }
+      this.data.bestTimes = bt;
+    }
+    if (typeof d.muted === 'boolean') this.data.muted = d.muted;
+    for (const k of ['music', 'sfx']) {
+      if (typeof d[k] === 'boolean') this.data[k] = d[k];
+      else if (typeof d.muted === 'boolean') this.data[k] = !d.muted;
+    }
+    for (const k of ['shake', 'flash']) {
+      if (typeof d[k] === 'boolean') this.data[k] = d[k];
+    }
+    /* unlocked 上限 clamp：core 先於 level 載入時，在首次 save 再處理 */
+    if (typeof STAGES !== 'undefined') this.data.unlocked = Math.min(this.data.unlocked, STAGES.length - 1);
+  },
+  save() {
+    try {
+      if (typeof STAGES !== 'undefined') this.data.unlocked = Math.min(this.data.unlocked, STAGES.length - 1);
+      const d = { ...this.data, version: this.version, checksum: this._checksum(this.data) };
+      localStorage.setItem(this.key, JSON.stringify(d));
+      localStorage.setItem(this.backupKey, JSON.stringify(d)); /* 雙備份 */
+    } catch (e) { /* 忽略儲存失敗（隱私模式、配額滿） */ }
+  }
 };
 Save.load();
 /* ---- 輸入（鍵盤 + 觸控按鈕 + 滑鼠點擊） ---- */

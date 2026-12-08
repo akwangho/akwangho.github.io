@@ -58,12 +58,17 @@ Enemies SHALL implement distinct snail and spiky patrols, frog hops, bee pursuit
 - **THEN** 地面敵人巡邏或跳向玩家，飛行敵人依各自追蹤、懸掛俯衝、返回或發射雨滴規則移動，位置與生命值保持有效
 
 ### Requirement: 香蕉大王戰
-The final boss SHALL start with six health, use aimed jumps with two ground waves and thrown nuts, enter a faster three-health rage phase, and honor one-second hit invulnerability.
+The final boss SHALL start with six health, use aimed jumps with two ground waves and thrown nuts, enter a faster three-health rage phase that adds a wall-charge attack ending in a stun punish window, and honor one-second hit invulnerability.
 
 #### Scenario: 兩階段招式
 - **GIVEN** 魔王在競技場中等待、準備跳躍或準備投擲
 - **WHEN** 血量高於三點或降至三點以下
 - **THEN** 一般階段投兩顆椰子，狂暴階段投三顆且縮短等待與準備時間；落地向左右產生震波且魔王不離開競技場
+
+#### Scenario: 狂暴衝鋒與暈眩破綻
+- **GIVEN** 魔王處於狂暴階段並完成衝鋒前搖
+- **WHEN** 玩家在衝鋒期間改變位置，或魔王衝到競技場邊界
+- **THEN** 衝鋒方向在衝出瞬間鎖定不再追蹤，撞牆後進入暈眩且側面接觸不傷害玩家，暈眩結束回到等待；血量高於三點時不出現衝鋒
 
 #### Scenario: 受擊與死亡
 - **GIVEN** 玩家踩魔王頭或火球命中
