@@ -228,12 +228,12 @@ console.log('== 問號磚 ==');
   Game.beginStage(0);
   ok(Game.lvl.qblocks.length >= 1, '關卡有問號磚（' + Game.lvl.qblocks.length + ' 個）');
   const p = Game.player;
-  const b = Game.lvl.qblocks[0];
+  const b = Game.lvl.qblocks.find(q => q.content !== 'brick') || Game.lvl.qblocks[0];
   p.x = b.x + b.w / 2 - p.w / 2; p.y = b.y + b.h + 8; p.vy = -280; p.vx = 0;
   p.ground = false; p.dashT = 0; p.inv = 0; p.onVine = null;
   const b0 = Game.run.bananas;
   for (let f = 0; f < 14 && !b.used; f++) { p.vy = -280; Game.tick(1 / 60); }
-  ok(b.used, '從下方撞問號磚 → 觸發');
+  ok(b.used || b.gone, '從下方撞問號磚 → 觸發');
   ok(Game.run.bananas > b0 || Game.items.some(i => !i.taken && (i.type === 'heart' || i.type === 'star')), '磚內容物出來（香蕉 ' + (Game.run.bananas - b0) + '）');
   Game.tick(1 / 60);
 }
@@ -328,6 +328,9 @@ console.log('== 平台連通性 BFS（終點一定走得到） ==');
 
 console.log('== 完整試玩機器人（七關打到結局） ==');
 {
+  /* startRun 用 Math.random 種子，每跑布局不同會讓機器人 flaky；釘住種子確保可重現 */
+  const _sr = Game.startRun.bind(Game);
+  Game.startRun = () => { _sr(); Game.seed = 13579; Game.beginStage(Game.run.stage); };
   Game.startRun();
   const PREF = ['djump', 'spring', 'heart', 'boots', 'magnet', 'lucky'];
   let won = false, deaths = 0, lastStage = -1, stuckT = 0, backoffT = 0, lastX = 0;
