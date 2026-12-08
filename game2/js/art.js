@@ -48,6 +48,15 @@ const THEMES = {
     cloud: '#ffffff', accent: '#ff8fb8', text: '#6b4a8a',
     crystal: '#ffd6ea', crystal2: '#cbb8ff'
   },
+  beach: {
+    skyTop: '#5ec8f2', skyBot: '#d9f7e9', sun: '#ffe066',
+    hillFar: '#2fa8bc', hillNear: '#f2d492',
+    tree: '#2fae6e', treeDark: '#1f8266',
+    plat: '#e8c877', platTop: '#fff3c4', platEdge: '#a97d3f',
+    ground: '#eed88f', groundTop: '#fff6cf',
+    cloud: '#ffffff', accent: '#ff8fb8', text: '#2d4a3c',
+    crystal: '#ffd6ea', crystal2: '#8be8d8'
+  },
   boss: {
     skyTop: '#251436', skyBot: '#3d2158', sun: '#ff5e7a',
     hillFar: '#2e1a48', hillNear: '#40245f',
@@ -297,6 +306,86 @@ function buildBackground(biome) {
       }
       layers.push({ cv: c, fx: 0.85 });
     }
+  } else if (kind === 'beach') {
+    /* 遠海與日光波光 fx .15 */
+    {
+      const c = mk(520, 240), g = c.getContext('2d');
+      hillBand(g, 520, 240, 150, 10, th.hillFar, 2, 4);
+      g.fillStyle = 'rgba(255,255,255,0.75)';
+      for (let i = 0; i < 14; i++) {
+        const x = h32(i * 5 + 1) * 520, y = 158 + h32(i * 5 + 2) * 66;
+        const w2 = 8 + h32(i * 5 + 3) * 16;
+        for (const off of [-520, 0, 520]) g.fillRect(x + off, y, w2, 3);
+      }
+      layers.push({ cv: c, fx: 0.15 });
+    }
+    /* 沙丘與椰子樹 fx .3 */
+    {
+      const c = mk(560, 260), g = c.getContext('2d');
+      hillBand(g, 560, 260, 185, 18, th.hillNear, 2, 5);
+      const palm = (x, gy, s) => {
+        for (const off of [-560, 0, 560]) {
+          g.strokeStyle = '#a97d3f'; g.lineWidth = 7 * s; g.lineCap = 'round';
+          g.beginPath(); g.moveTo(x + off, gy);
+          g.quadraticCurveTo(x + off + 10 * s, gy - 46 * s, x + off + 26 * s, gy - 82 * s);
+          g.stroke();
+          g.strokeStyle = '#1f9e5f'; g.lineWidth = 5 * s;
+          for (let k = 0; k < 5; k++) {
+            const a = -0.35 - k * 0.55, tx = x + off + 26 * s, ty = gy - 84 * s;
+            g.beginPath(); g.moveTo(tx, ty);
+            g.quadraticCurveTo(tx + Math.cos(a) * 26 * s, ty + Math.sin(a) * 22 * s - 8 * s,
+              tx + Math.cos(a) * 44 * s, ty + Math.sin(a) * 34 * s + 12 * s);
+            g.stroke();
+          }
+          g.fillStyle = '#8a5a2b';
+          g.beginPath(); g.arc(x + off + 22 * s, gy - 78 * s, 5 * s, 0, TAU); g.fill();
+          g.beginPath(); g.arc(x + off + 32 * s, gy - 76 * s, 5 * s, 0, TAU); g.fill();
+        }
+      };
+      palm(90, 262, 1.05); palm(330, 262, 0.85); palm(500, 262, 1.15);
+      layers.push({ cv: c, fx: 0.3 });
+    }
+    /* 近處沙灘與貝殼 fx .55 */
+    {
+      const c = mk(640, 280), g = c.getContext('2d');
+      hillBand(g, 640, 280, 235, 12, '#ffe9b0', 2, 6);
+      for (let i = 0; i < 8; i++) {
+        const x = h32(i * 7 + 2) * 640, y = 246 + h32(i * 7 + 3) * 26;
+        for (const off of [-640, 0, 640]) {
+          if (i % 2) { /* 貝殼 */
+            g.fillStyle = '#ffb7cd';
+            g.beginPath(); g.arc(x + off, y, 8, Math.PI, 0); g.fill();
+            g.strokeStyle = 'rgba(45,32,60,0.5)'; g.lineWidth = 1.5;
+            g.beginPath(); g.moveTo(x + off, y); g.lineTo(x + off, y - 7); g.stroke();
+          } else { /* 海星 */
+            g.fillStyle = '#ff9f43';
+            g.beginPath();
+            for (let k = 0; k < 10; k++) {
+              const a = -Math.PI / 2 + k * Math.PI / 5, rad = k % 2 ? 4 : 10;
+              const px = x + off + Math.cos(a) * rad, py = y + Math.sin(a) * rad;
+              if (k) g.lineTo(px, py); else g.moveTo(px, py);
+            }
+            g.closePath(); g.fill();
+          }
+        }
+      }
+      layers.push({ cv: c, fx: 0.55 });
+    }
+    /* 前景浪花 fx .85 */
+    {
+      const c = mk(420, 160), g = c.getContext('2d');
+      g.fillStyle = 'rgba(46,184,200,0.9)';
+      g.fillRect(0, 122, 420, 38);
+      for (let i = 0; i < 6; i++) {
+        const x = 16 + i * 70 + h32(i * 4 + 1) * 20;
+        for (const off of [-420, 0, 420]) {
+          g.fillStyle = '#ffffff';
+          g.beginPath(); g.arc(x + off, 122, 13, 0, TAU); g.fill();
+          g.beginPath(); g.arc(x + off + 18, 126, 9, 0, TAU); g.fill();
+        }
+      }
+      layers.push({ cv: c, fx: 0.85 });
+    }
   } else {
     /* boss：遠處尖塔 fx .15 */
     {
@@ -366,7 +455,7 @@ function buildBackground(biome) {
     const c = mk(900, 620), g = c.getContext('2d');
     const dark = {
       jungle: 'rgba(22,58,34,0.9)', cave: 'rgba(10,12,26,0.92)',
-      sky: 'rgba(255,255,255,0.85)', boss: 'rgba(16,8,24,0.92)'
+      sky: 'rgba(255,255,255,0.85)', beach: 'rgba(255,255,255,0.85)', boss: 'rgba(16,8,24,0.92)'
     }[kind];
     if (kind === 'jungle') {
       for (let i = 0; i < 7; i++) {
@@ -408,6 +497,16 @@ function buildBackground(biome) {
           }
         }
       }
+    } else if (kind === 'beach') {
+      /* 前景浪花堆（畫面下緣） */
+      for (let i = 0; i < 7; i++) {
+        const cx2 = 40 + i * 140 + h32(i * 7 + 1) * 50;
+        for (const off of [-900, 0, 900]) {
+          g.fillStyle = dark;
+          g.beginPath(); g.arc(cx2 + off, 608, 52, 0, TAU); g.fill();
+          g.beginPath(); g.arc(cx2 + off + 46, 614, 36, 0, TAU); g.fill();
+        }
+      }
     } else {
       for (let i = 0; i < 6; i++) {
         const px2 = 60 + i * 150 + h32(i * 9 + 6) * 40;
@@ -421,7 +520,20 @@ function buildBackground(biome) {
     c._period = 900;
     fgOut = c;
   }
-  const ambientMap = { jungle: 'leaves', cave: 'fireflies', sky: 'wind', boss: 'embers' };
+  /* 圖層垂直錨點（by＝畫面底部 y）：讓每層的「地面線」落在正確的水平位置，
+     而非全部貼齊畫面上方；drawWorld 另以最下行延伸填滿下緣避免接縫。 */
+  const BY = {
+    jungle: { 0.3: 446, 0.55: 486, 0.85: 540 },
+    cave: { 0.15: 452, 0.55: 493, 0.85: 520 },
+    sky: { 0.15: 300, 0.3: 380, 0.55: 470, 0.85: 540 },
+    beach: { 0.15: 450, 0.3: 480, 0.55: 500, 0.85: 540 },
+    boss: { 0.15: 470, 0.3: 487, 0.55: 512 }
+  };
+  for (const L of layers) {
+    const m = BY[kind];
+    if (m && m[L.fx] !== undefined) L.by = m[L.fx];
+  }
+  const ambientMap = { jungle: 'leaves', cave: 'fireflies', sky: 'wind', beach: 'leaves', boss: 'embers' };
   return { layers: layers, fg: fgOut, ambient: ambientMap[kind] };
 }
 
@@ -790,6 +902,31 @@ function drawDeco(ctx, d, th, t) {
       ctx.fillStyle = 'rgba(255,255,255,0.35)';
       ctx.fillRect(-16 * s, -74 * s, 7 * s, 56 * s);
     }
+  } else if (d.kind === 'shell') {
+    /* 貝殼（沙灘） */
+    ctx.fillStyle = '#ffb7cd';
+    ctx.beginPath(); ctx.arc(0, 0, 16 * s, Math.PI, 0); ctx.fill();
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2.5 * s; ctx.stroke();
+    ctx.strokeStyle = 'rgba(45,32,60,0.45)'; ctx.lineWidth = 2 * s;
+    for (const a of [-0.9, -0.4, 0, 0.4, 0.9]) {
+      ctx.beginPath(); ctx.moveTo(0, 0);
+      ctx.lineTo(Math.sin(a) * 15 * s, -Math.cos(a) * 15 * s); ctx.stroke();
+    }
+    ctx.fillStyle = '#fff0f5';
+    ctx.beginPath(); ctx.arc(0, 1 * s, 5 * s, 0, TAU); ctx.fill();
+  } else if (d.kind === 'starfish') {
+    /* 海星（沙灘） */
+    ctx.fillStyle = '#ff9f43';
+    ctx.beginPath();
+    for (let k = 0; k < 10; k++) {
+      const a = -Math.PI / 2 + k * Math.PI / 5, rad = (k % 2 ? 9 : 20) * s;
+      const px = Math.cos(a) * rad, py = -6 * s + Math.sin(a) * rad;
+      if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2.5 * s; ctx.stroke();
+    ctx.fillStyle = '#ffcf8a';
+    ctx.beginPath(); ctx.arc(0, -6 * s, 4.5 * s, 0, TAU); ctx.fill();
   }
   ctx.restore();
 }
@@ -1221,6 +1358,64 @@ function drawEnemy(ctx, e, t) {
       ctx.globalAlpha = 1;
     }
     ctx.restore();
+  } else if (e.type === 'crab') {
+    const hw = e.w / 2, hh = e.h;
+    const dashing = (e.st || 0) <= 0;
+    const wiggle = Math.sin(t * (dashing ? 24 : 10) + seed) * 3;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(e.dir || 1, 1);
+    /* 腿 */
+    ctx.strokeStyle = '#d9453a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    for (const sgn of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const lx = sgn * hw * (0.45 + i * 0.24);
+        ctx.beginPath();
+        ctx.moveTo(lx, -hh * 0.3 + i * 3);
+        ctx.lineTo(lx + sgn * 9, 0);
+        ctx.lineTo(lx + sgn * 15 + (i === 1 ? wiggle : 0), 1);
+        ctx.stroke();
+      }
+    }
+    /* 大鉗：衝刺時高舉 */
+    const clawY = dashing ? -hh * 0.95 + wiggle * 0.5 : -hh * 0.5;
+    for (const sgn of [-1, 1]) {
+      ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(sgn * hw * 0.55, -hh * 0.4);
+      ctx.lineTo(sgn * hw * 0.92, clawY + 6);
+      ctx.stroke();
+      ctx.fillStyle = '#ff8a5e';
+      ctx.beginPath(); ctx.arc(sgn * hw * 0.98, clawY, dashing ? 12 : 9.5, 0, TAU); ctx.fill();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.beginPath(); /* 鉗口缺口 */
+      ctx.moveTo(sgn * hw * 0.98, clawY - (dashing ? 12 : 9.5));
+      ctx.lineTo(sgn * hw * 0.98, clawY - 3);
+      ctx.stroke();
+    }
+    /* 身體 */
+    ctx.fillStyle = '#ff6b5e';
+    rr(ctx, -hw, -hh * 0.78, e.w, hh * 0.78, 15); ctx.fill();
+    ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#ffb199';
+    ctx.beginPath(); ctx.ellipse(0, -hh * 0.52, hw * 0.62, hh * 0.2, 0, 0, TAU); ctx.fill();
+    /* 眼柄 */
+    for (const sgn of [-1, 1]) {
+      ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(sgn * hw * 0.3, -hh * 0.72);
+      ctx.lineTo(sgn * hw * 0.34, -hh * 1.02 + wiggle * 0.3);
+      ctx.stroke();
+    }
+    eye(-hw * 0.34, -hh * 1.06, 6, 0);
+    eye(hw * 0.34, -hh * 1.06, 6, 0);
+    /* 嘴 */
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    if (dashing) { ctx.arc(0, -hh * 0.3, 7, Math.PI * 0.15, Math.PI * 0.85); }
+    else { ctx.arc(0, -hh * 0.42, 6, Math.PI * 1.15, Math.PI * 1.85); }
+    ctx.stroke();
+    ctx.restore();
   } else if (e.type === 'boss') {
     /* 大金剛王：暗紫毛、奶油臉、香蕉皇冠 */
     const crouch = Math.max(0, Math.min(1, e.crouch || 0));
@@ -1433,6 +1628,22 @@ function drawItem(ctx, it, t) {
     ctx.beginPath();
     ctx.ellipse(-sz * 0.36, -sz * 0.36, sz * 0.24, sz * 0.16, -0.6, 0, TAU);
     ctx.fill();
+  } else if (it.type === 'balloon') {
+    /* 汽球：碰到就 pop，多彩色＋小繩子（不由 tt 的共同浮動外加搖擺） */
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.sin(tt * 1.7) * 0.1);
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 16);
+    ctx.quadraticCurveTo(4, 22, 0, 28); ctx.stroke();
+    ctx.fillStyle = '#ff6b9d';
+    ctx.beginPath(); ctx.ellipse(0, -4, 16, 19, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#ffd23f';
+    ctx.beginPath(); ctx.moveTo(-4, 13); ctx.lineTo(4, 13); ctx.lineTo(0, 19); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.beginPath(); ctx.ellipse(-6, -11, 4.5, 7, -0.4, 0, TAU); ctx.fill();
+    ctx.restore();
   } else if (it.type === 'bigstar') {
     /* 幸運大星星：優先用形象表的星星貼圖，光暈＋脈動 */
     const pu = 1 + Math.sin(tt * 2.6) * 0.09;

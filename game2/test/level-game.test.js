@@ -17,13 +17,13 @@ function advance(h, seconds, stop) {
   return frames;
 }
 
-test('四關配置與魔王競技場完整', () => {
+test('五關配置與魔王競技場完整', () => {
   const h = createGame(), g = h.g;
-  for (let stage = 0; stage < 4; stage++) {
+  for (let stage = 0; stage < 5; stage++) {
     const lvl = g(`generateLevel(${stage},12345)`);
-    assert.equal(lvl.idx, stage); assert.equal(lvl.biome, ['jungle','cave','sky','boss'][stage]);
+    assert.equal(lvl.idx, stage); assert.equal(lvl.biome, ['jungle','cave','sky','beach','boss'][stage]);
     assert.ok(lvl.plats.length >= 5); assert.ok(lvl.items.length >= 10);
-    if (stage === 3) {
+    if (stage === 4) {
       assert.equal(lvl.goal, null); assert.equal(lvl.boss, true);
       assert.equal(lvl.enemies.filter(e => e.type === 'boss').length, 1);
       assert.equal(lvl.arenaL, 0); assert.equal(lvl.arenaR, 1500);
@@ -38,7 +38,7 @@ test('四關配置與魔王競技場完整', () => {
 
 test('相同 seed 的平台、敵人種類與道具位置完全一致', () => {
   const h = createGame(), g = h.g;
-  for (let stage = 0; stage < 3; stage++) {
+  for (let stage = 0; stage < 4; stage++) {
     g(`a=generateLevel(${stage},777);b=generateLevel(${stage},777)`);
     assert.deepEqual(g('a.plats.map(p=>[p.x,p.y,p.w,p.h,!!p.oneWay])'), g('b.plats.map(p=>[p.x,p.y,p.w,p.h,!!p.oneWay])'));
     assert.deepEqual(g('a.enemies.map(e=>[e.type,e.x,e.y])'), g('b.enemies.map(e=>[e.type,e.x,e.y])'));
@@ -49,7 +49,7 @@ test('相同 seed 的平台、敵人種類與道具位置完全一致', () => {
 test('多 seed 的終點、檢查點與大星星都有可站立表面', () => {
   const h = createGame(), g = h.g;
   for (let seed = 1; seed <= 20; seed++) {
-    for (let stage = 0; stage < 3; stage++) {
+    for (let stage = 0; stage < 4; stage++) {
       g(`lv=generateLevel(${stage},${seed * 991})`);
       for (const point of g('[lv.goal,...lv.checkpoints]')) {
         assert.ok(g(`lv.plats.some(p=>${point.x}>=p.x&&${point.x}<=p.x+p.w&&Math.abs(p.y-${point.y})<1)`), `seed ${seed} stage ${stage}`);
@@ -64,7 +64,7 @@ test('多 seed 的終點、檢查點與大星星都有可站立表面', () => {
 test('平台連通性：多 seed 終點皆可達', () => {
   const h = createGame(), g = h.g;
   for (let seed = 1; seed <= 12; seed++) {
-    for (let stage = 0; stage < 3; stage++) {
+    for (let stage = 0; stage < 4; stage++) {
       g(`lv=generateLevel(${stage},${seed * 31337});
         seen=new Set();queue=[];
         start=lv.plats.findIndex(p=>p.ground&&lv.spawn.x>=p.x&&lv.spawn.x<=p.x+p.w);
@@ -193,4 +193,33 @@ test('強化選擇左右鍵、數字鍵與按鈕邊界', () => {
   assert.equal(h.Game.btnHit({x:20,y:20},0,0,20,20), false);
   h.Input.endFrame(); h.Input.digitEdge = 2; h.Game.updUpgrade(1/60);
   assert.equal(h.Game.state, 'clear');
+});
+
+test('汽球：戳破 +3 香蕉，幸運香蕉時 +6', () => {
+  const h = fixture(), g = h.g;
+  g('Game.lvl.props=[];Game.player.x=200;Game.player.y=396');
+  g('Game.items=[makeItem("balloon",223,428)]');
+  const b0 = g('Game.run.bananas');
+  g('Game.updItems(1/60)');
+  assert.equal(g('Game.run.bananas'), b0 + 3);
+  g('Game.run.upg=["lucky"];Game.items=[makeItem("balloon",223,428)]');
+  g('Game.updItems(1/60)');
+  assert.equal(g('Game.run.bananas'), b0 + 9);
+});
+
+test('新內容生成：沙灘有螃蟹、浮空段有汽球、塔段有高柱平台', () => {
+  const h = createGame(), g = h.g;
+  let crabs = 0, balloons = 0, towers = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    g(`lv=generateLevel(3,${seed * 7919})`);
+    crabs += g('lv.enemies.filter(e=>e.type==="crab").length');
+    for (let stage = 0; stage < 4; stage++) {
+      g(`lv=generateLevel(${stage},${seed * 104729})`);
+      balloons += g('lv.items.filter(i=>i.type==="balloon").length');
+      towers += g('lv.plats.filter(p=>!p.ground&&p.h>=90).length');
+    }
+  }
+  assert.ok(crabs > 0, '沙灘關應生成螃蟹');
+  assert.ok(balloons > 0, '浮空段應生成汽球');
+  assert.ok(towers > 0, '應生成高塔柱形平台');
 });

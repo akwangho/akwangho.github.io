@@ -55,8 +55,18 @@ const MonkeyArt = {
   }
 };
 const MONKEY_REF_H = 324;            /* idle1 幀高＝遊戲中 size 的基準 */
+/* 每幀尺寸正規化：形象表不同格的猴子大小不一（run/jump/shock 格畫得較小），
+   以 idle1 的頭闊（耳距 184px／臉闊 179px）為基準逐幀量測修正，
+   套在縮放 s 上，腳底錨點 ax/ay 與 climb 藤蔓對位都不受影響。
+   坐／躺／抱坐等姿態本來就矮，只把頭部大小對齊，不拉到站立高度。 */
+const FRAME_SCALE = {
+  idle1: 1.00, idle2: 1.06, side: 1.00, run: 1.18, wave: 1.35, jump: 1.47,
+  sit: 1.20, crouch: 1.38, lie: 1.24, sleep: 1.28, carry: 1.15,
+  carryWalk: 1.18, climb: 1.39, hang: 1.05, cheer: 1.12, shock: 1.72
+};
 const POSE_FRAMES = {
-  idle: ['idle1', 'idle2'], walk: ['side', 'run'], run: ['run'],
+  /* walk 只用 side 側面幀（run 幀是蹲跑姿勢，交替播放會一高一矮脈衝） */
+  idle: ['idle1', 'idle2'], walk: ['side'], run: ['run'],
   jump: ['jump'], fall: ['shock'], skid: ['crouch'], hurt: ['shock'],
   dead: ['lie'], win: ['cheer'], climb: ['climb'], carry: ['carry'],
   carryWalk: ['carryWalk'], shoot: ['wave'], sit: ['sit'], sleep: ['sleep'], hang: ['hang']
@@ -98,7 +108,7 @@ function drawMonkeySprite(ctx, o) {
   if (!m || !img) { drawMonkeyVector(ctx, o); return; }
   const hurt = pose === 'hurt' || pose === 'dead';
   const use = hurt ? (MonkeyArt.tinted(key, 'rgba(255,70,90,0.42)') || img) : img;
-  const s = (o.size || 118) / MONKEY_REF_H;
+  const s = ((o.size || 118) / MONKEY_REF_H) * (FRAME_SCALE[key] || 1);
   const dyn = (POSE_DYN[pose] || (() => ({})))((o.t || 0), o.phase || 0);
   const bob = dyn.bob || 0, rot = (dyn.rot || 0) + (o.rot || 0) + (dyn.lean || 0) * (o.dir || 1);
   const sq = o.squash || 0, st = o.stretch || 0;

@@ -109,7 +109,7 @@ const { chromium } = require('@playwright/test');
     await page.keyboard.up('ArrowDown');
 
     await page.evaluate(() => {
-      Game.beginStage(3); Game.run.hearts = 99;
+      Game.beginStage(4); Game.run.hearts = 99;
       while (Game.boss.alive) { Game.boss.invT = 0; damageBoss(Game, Game.boss); }
     });
     await page.waitForFunction(() => Game.state === 'win', { timeout: 7000 });

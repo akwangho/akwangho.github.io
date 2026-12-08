@@ -208,6 +208,16 @@ const AudioSys = {
       this._tone({ f: 400, f2: 120, d: 0.14, type: 'square', v: 0.2 });
       this._noise({ d: 0.08, v: 0.12 });
     },
+    pound() {
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 150, f2: 45, d: 0.28, type: 'sine', v: 0.35 });
+      this._noise({ d: 0.18, v: 0.22, lp: 700 });
+    },
+    pop() {
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 700, f2: 1400, d: 0.1, type: 'sine', v: 0.22 });
+      this._noise({ d: 0.05, v: 0.12, hp: 1500 });
+    },
     hurt() {
       if (!this.ctx || this.muted) return;
       this._tone({ f: 300, f2: 90, d: 0.25, type: 'sawtooth', v: 0.2 });

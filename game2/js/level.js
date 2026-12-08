@@ -4,13 +4,15 @@ const STAGES = [
   { biome: 'jungle', name: '第 1 關・陽光叢林', len: 3600, density: 0.8 },
   { biome: 'cave', name: '第 2 關・微光洞窟', len: 4000, density: 1.0 },
   { biome: 'sky', name: '第 3 關・彩虹雲端', len: 4200, density: 1.15 },
+  { biome: 'beach', name: '第 4 關・陽光沙灘', len: 4400, density: 1.25 },
   { biome: 'boss', name: '最終關・香蕉大王城堡', len: 1500, boss: true }
 ];
 const GROUND_Y = 460;
 const ENEMY_SETS = {
   jungle: ['snail', 'snail', 'bee', 'frog', 'spiky'],
   cave: ['snail', 'bat', 'ghost', 'spiky', 'frog'],
-  sky: ['bee', 'cloud', 'frog', 'bee', 'spiky']
+  sky: ['bee', 'cloud', 'frog', 'bee', 'spiky'],
+  beach: ['crab', 'crab', 'bee', 'frog', 'cloud']
 };
 function groundAt(lvl, x) {
   for (const p of lvl.plats) {
@@ -37,6 +39,7 @@ function generateLevel(idx, seedBase) {
   const banana = (x, y) => lvl.items.push(makeItem('banana', x, y));
   const heart = (x, y) => lvl.items.push(makeItem('heart', x, y));
   const star = (x, y) => lvl.items.push(makeItem('star', x, y));
+  const balloon = (x, y) => lvl.items.push(makeItem('balloon', x, y));
   const enemy = (t, x, y) => lvl.enemies.push(makeEnemy(t, x, y));
   const deco = (kind, x, y, s) => lvl.decos.push({ kind, x, y, s });
   const qblock = (x, y) => {
@@ -132,11 +135,12 @@ function generateLevel(idx, seedBase) {
       for (let j = 0; j < 3; j++) banana(fx + pw / 2 - 40 + j * 40, fy - 42);
       if (RC(0.4)) star(fx + pw / 2, fy - 78);
       if (i === 0 && RC(0.55)) qblock(fx + pw / 2, fy - 112);
+      if (i === cnt - 1 && RC(0.4)) balloon(fx + pw / 2, fy - 68);
       fx += pw + R(135, 185);
       fy = clamp(fy - RI(0, 38), 260, 380);
     }
     if (RC(0.45)) airEnemy('bee', x + w * R(0.3, 0.7));
-    if (RC(0.6)) deco(cfg.biome === 'cave' ? 'mushroom' : 'flower', x + R(40, w - 40), GROUND_Y, R(0.8, 1.2));
+    if (RC(0.6)) deco(cfg.biome === 'cave' ? 'mushroom' : cfg.biome === 'beach' ? 'shell' : 'flower', x + R(40, w - 40), GROUND_Y, R(0.8, 1.2));
     return w;
   };
   const campSeg = () => {
@@ -151,7 +155,7 @@ function generateLevel(idx, seedBase) {
     }
     if (RC(0.55)) for (let i = 0; i < 4; i++) banana(x + w * 0.5 - 60 + i * 40, GROUND_Y - 40);
     if (RC(0.2)) heart(x + w * R(0.2, 0.8), GROUND_Y - 120);
-    if (RC(0.7)) deco(cfg.biome === 'cave' ? 'crystal' : cfg.biome === 'sky' ? 'rainbow' : (RC(0.5) ? 'bush' : 'flower'), x + w * R(0.15, 0.85), GROUND_Y, R(0.8, 1.3));
+    if (RC(0.7)) deco(cfg.biome === 'cave' ? 'crystal' : cfg.biome === 'sky' ? 'rainbow' : cfg.biome === 'beach' ? 'starfish' : (RC(0.5) ? 'bush' : 'flower'), x + w * R(0.15, 0.85), GROUND_Y, R(0.8, 1.3));
     return w;
   };
   const flatSeg = () => {
@@ -160,7 +164,20 @@ function generateLevel(idx, seedBase) {
     if (RC(0.5)) for (let i = 0; i < 3; i++) banana(x + w / 2 - 40 + i * 40, GROUND_Y - 40);
     if (w > 300 && RC(0.55)) enemy(choose(set), x + w * R(0.4, 0.7) - 20, GROUND_Y - 60);
     if (RC(0.45)) qblock(x + w * R(0.3, 0.7), GROUND_Y - 150);
-    if (RC(0.5)) deco(cfg.biome === 'cave' ? 'mushroom' : cfg.biome === 'sky' ? 'rainbow' : 'bush', x + w * R(0.2, 0.8), GROUND_Y, R(0.8, 1.2));
+    if (RC(0.5)) deco(cfg.biome === 'cave' ? 'mushroom' : cfg.biome === 'sky' ? 'rainbow' : cfg.biome === 'beach' ? 'shell' : 'bush', x + w * R(0.2, 0.8), GROUND_Y, R(0.8, 1.2));
+    return w;
+  };
+  const towerSeg = () => { /* 雙層高塔：跳上去拿塔頂獎勵（上升皆在單跳範圍內） */
+    const w = R(560, 680);
+    ground(x, w);
+    const p1x = x + R(90, 150), p1t = GROUND_Y - 92;
+    plats.push({ x: p1x, y: p1t, w: 120, h: GROUND_Y - p1t, seed: n++ });
+    const p2x = x + w * R(0.52, 0.62), p2t = GROUND_Y - 182;
+    plats.push({ x: p2x, y: p2t, w: 110, h: GROUND_Y - p2t, seed: n++ });
+    if (RC(0.5)) heart(p2x + 55, p2t - 34); else star(p2x + 55, p2t - 44);
+    for (let i = 0; i < 3; i++) banana(p1x + 20 + i * 40, p1t - 40);
+    if (RC(0.65)) enemy(cfg.biome === 'beach' ? 'crab' : choose(set), x + w - 90, GROUND_Y - 60);
+    if (RC(0.6)) deco(cfg.biome === 'beach' ? 'shell' : cfg.biome === 'cave' ? 'crystal' : 'flower', x + 40, GROUND_Y, R(0.8, 1.1));
     return w;
   };
   const vineSeg = () => { /* 爬藤蔓上高台拿星星（官方「爬藤」動作） */
@@ -174,7 +191,7 @@ function generateLevel(idx, seedBase) {
     banana(vx, topY + 138);
     star(vx - 115, topY - 44);
     if (RC(0.55)) enemy(choose(set), x + w * R(0.72, 0.9) - 20, GROUND_Y - 60);
-    if (RC(0.6)) deco(cfg.biome === 'sky' ? 'rainbow' : cfg.biome === 'cave' ? 'crystal' : 'flower', x + w * 0.12, GROUND_Y, R(0.8, 1.15));
+    if (RC(0.6)) deco(cfg.biome === 'sky' ? 'rainbow' : cfg.biome === 'cave' ? 'crystal' : cfg.biome === 'beach' ? 'starfish' : 'flower', x + w * 0.12, GROUND_Y, R(0.8, 1.15));
     return w;
   };
   while (x < cfg.len - 620) {
@@ -185,7 +202,8 @@ function generateLevel(idx, seedBase) {
     else if (r < 0.50) w = floatSeg();
     else if (r < 0.63) w = padSeg();
     else if (r < 0.77) w = campSeg();
-    else if (r < 0.90) w = vineSeg();
+    else if (r < 0.84) w = towerSeg();
+    else if (r < 0.92) w = vineSeg();
     else w = flatSeg();
     x += w;
   }
@@ -279,7 +297,8 @@ function generateLevel(idx, seedBase) {
       { x: 150, y: 320, txt: '← → 移動' },
       { x: 430, y: 320, txt: '空白鍵跳躍' },
       { x: 820, y: 300, txt: '跳到敵人頭上！' },
-      { x: 1300, y: 300, txt: '收集香蕉與星星' }
+      { x: 1300, y: 300, txt: '收集香蕉與星星' },
+      { x: 1900, y: 300, txt: '空中按住 ↓ 大地踐踏！' }
     ];
     if (lvl.vines[0]) {
       const v = lvl.vines[0];

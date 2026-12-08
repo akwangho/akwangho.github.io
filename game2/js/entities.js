@@ -2,7 +2,7 @@
 /* 星星猴子大冒險 — entities.js：物理、玩家、敵人、投射物、道具 */
 const PHYS = {
   grav: 2300, maxFall: 920,
-  acc: 2400, airAcc: 1600, fric: 2600,
+  acc: 2400, airAcc: 1900, fric: 2600,
   maxSpeed: 280, boostSpeed: 330,
   jumpV: 810, springJumpV: 935,
   stompBounce: 560, stompBounceHold: 720,
@@ -10,7 +10,7 @@ const PHYS = {
 };
 const ENEMY_COLOR = {
   snail: '#ff9f43', bee: '#ffd32a', frog: '#2ed573', spiky: '#747d8c',
-  bat: '#a55eea', ghost: '#dfe4ea', cloud: '#a4b0be', boss: '#8854d0'
+  bat: '#a55eea', ghost: '#dfe4ea', cloud: '#a4b0be', crab: '#ff6b5e', boss: '#8854d0'
 };
 /* ---- AABB 移動 + 碰撞（先水平後垂直） ---- */
 function moveAndCollide(ent, dt, plats) {
@@ -89,7 +89,7 @@ function makePlayer(x, y, run) {
     feather: u.includes('feather'), inv: 0,
     squash: 0, stretch: 0, runT: 0, airT: 0,
     dashT: 0, dashCd: 0, dashGhostT: 0, fireCd: 0, trailT: 0,
-    onVine: null, vineCd: 0, idleT: 0
+    onVine: null, vineCd: 0, idleT: 0, pounded: false
   };
 }
 function doJump(p, G) {
@@ -177,16 +177,26 @@ function updatePlayer(p, dt, G) {
   }
   /* 衝刺 */
   if (u.includes('dash') && Input.dashEdge && p.dashCd <= 0 && p.dashT <= 0) {
-    p.dashT = 0.18; p.dashCd = 0.9; p.dashGhostT = 0; p.face = (Input.left ? -1 : Input.right ? 1 : p.face);
+    const wind = u.includes('wind'); /* 疾風腰帶：衝刺更久、冷卻更快 */
+    p.dashT = wind ? 0.26 : 0.18; p.dashCd = wind ? 0.45 : 0.9; p.dashGhostT = 0; p.face = (Input.left ? -1 : Input.right ? 1 : p.face);
     p.vx = p.face * 640; p.vy = 0; /* 按下當幀即生效，不等下一幀 */
     A.sfx.dash();
     G.burst(p.x + p.w / 2, p.y + p.h / 2, 8, '#cfefff', 'dust');
   }
-  /* 重力（羽毛帽：下落更慢更好控制） */
+  /* 大地踐踏：空中按住 ↓ 以高速下砸（每段跳躍一次，落地產生衝擊波） */
+  if (!p.ground && !p.onVine && p.dashT <= 0 && !p.pounded && Input.down && p.vy > -160) {
+    p.pounded = true; p.vy = 1000; p.vx *= 0.15;
+    A.sfx.dash();
+    G.burst(p.x + p.w / 2, p.y + p.h / 2, 6, '#ffd23f', 'spark');
+  }
+  /* 重力（羽毛帽：下落更慢更好控制；apex hang 讓跳躍頂點多停留、落下加速更俐落） */
   if (p.dashT <= 0) {
     let g = PHYS.grav;
     if (p.feather && p.vy > 0 && Input.jump) g *= 0.7;
-    p.vy = Math.min(p.vy + g * dt, PHYS.maxFall);
+    if (p.pounded) g *= 1.6;
+    else if (p.vy < 0 && p.vy > -140) g *= 0.55;      /* 跳躍頂點懸停，操作更精準 */
+    else if (p.vy > 320) g *= 1.28;                    /* 下落加速，減少浮空感 */
+    p.vy = Math.min(p.vy + g * dt, p.pounded ? 1250 : PHYS.maxFall);
   }
   const prevVy = p.vy;
   const r = moveAndCollide(p, dt, G.lvl.plats);
@@ -200,6 +210,7 @@ function updatePlayer(p, dt, G) {
     p.squash = 0.16;
     G.burst(p.x + p.w / 2, p.y + p.h, 8, '#ffffff', 'dust');
     G.shake(0.8, 0.08);
+    if (p.pounded) { p.pounded = false; poundShock(G, p); }
   }
   /* 彈跳蘑菇：重重落下時彈飛 */
   if (r.ground && r.plat && r.plat.pad && prevVy > 400) {
@@ -228,6 +239,21 @@ function updatePlayer(p, dt, G) {
       p.trailT = 0.03;
       G.parts.push({ kind: 'dust', x: p.x + p.w / 2 + p.face * 14, y: p.y + p.h - 3, vx: p.face * rand(40, 120), vy: rand(-95, -30), life: 0.35, maxLife: 0.35, size: rand(4, 8), color: 'rgba(255,255,255,0.85)', rot: 0, vr: 0 });
     }
+  }
+}
+/* ---- 大地踐踏衝擊波：落地時震倒附近敵人、重擊魔王 ---- */
+function poundShock(G, p) {
+  const cx = p.x + p.w / 2, feet = p.y + p.h;
+  A.sfx.pound(); G.hitstop = 0.07; G.shake(10, 0.3);
+  G.burst(cx, feet - 4, 20, '#e8d8b0', 'dust');
+  G.parts.push({ kind: 'shock', x: cx, y: feet - 6, vx: 0, vy: 0, life: 0.32, maxLife: 0.32, size: 14, color: '#ffd23f', rot: 0, vr: 0 });
+  G.float(cx, feet - 84, '大地踐踏！', '#ffd23f');
+  for (const e of G.enemies) {
+    if (!e.alive) continue;
+    const ex = e.x + e.w / 2, ey = e.y + e.h / 2;
+    if (Math.abs(ex - cx) > 150 || ey < feet - 110 || ey > feet + 26) continue;
+    if (e.type === 'boss') damageBoss(G, e);
+    else killEnemy(G, e);
   }
 }
 /* ---- 玩家受傷（含星星護盾） ---- */
@@ -267,6 +293,7 @@ function makeEnemy(type, x, y) {
     case 'bat': return Object.assign(base, { w: 48, h: 40, ax: x, ay: y, state: 'hang', st: 0, fly: true });
     case 'ghost': return Object.assign(base, { w: 44, h: 52, fly: true });
     case 'cloud': return Object.assign(base, { w: 68, h: 42, ax: x, ay: y, dropT: rand(1.2, 2.4), fly: true });
+    case 'crab': return Object.assign(base, { w: 48, h: 36, speed: 52, st: rand(0.4, 1.1) });
     case 'boss': return Object.assign(base, { w: 150, h: 170, hp: 6, maxHp: 6, state: 'wait', st: 0, crouch: 0, invT: 0 });
   }
 }
@@ -281,6 +308,18 @@ function updateEnemy(e, dt, G) {
       if (r.wall) e.dir = -r.wall;
       if (r.ground && !groundAhead(e, G.lvl.plats)) e.dir *= -1;
       if (e.type === 'spiky') e.spin += e.dir * dt * 7;
+      break;
+    }
+    case 'crab': {
+      /* 螃蟹：慢行與橫行衝刺交替，衝刺時舉起大鉗 */
+      e.st -= dt;
+      if (e.st <= -0.3) e.st = rand(0.6, 1.2);
+      const dashing = e.st <= 0;
+      e.vx = e.dir * (dashing ? 175 : e.speed);
+      e.vy = Math.min(e.vy + PHYS.grav * dt, PHYS.maxFall);
+      const r = moveAndCollide(e, dt, G.lvl.plats);
+      if (r.wall) e.dir = -r.wall;
+      if (r.ground && !groundAhead(e, G.lvl.plats)) e.dir *= -1;
       break;
     }
     case 'frog': {

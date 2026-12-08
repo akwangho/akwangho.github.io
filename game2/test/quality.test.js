@@ -102,10 +102,10 @@ test('強化卡點擊、無效選擇與靜音按鈕邊界', () => {
   assert.equal(h.A.muted, !muted);
 });
 
-test('四個生物群系、所有遊戲狀態、HUD 與投射物都能繪製', () => {
+test('五個生物群系、所有遊戲狀態、HUD 與投射物都能繪製', () => {
   const h = createGame();
   h.g('Math.random=()=>0'); /* 覆蓋環境粒子分支並讓測試可重現 */
-  for (let stage = 0; stage < 4; stage++) {
+  for (let stage = 0; stage < 5; stage++) {
     h.Game.startRun(); h.Game.seed = 1234; h.Game.beginStage(stage);
     h.Game.run.carryStar = true; h.Game.camElevated = true; h.Game.airStomps = 3;
     h.Game.run.upg = ['djump', 'fire']; h.Game.bannerT = 2.2;
@@ -149,7 +149,7 @@ test('踩擊、連擊衝擊波、刺球傷害與魔王無敵反彈', () => {
   assert.ok(g('Game.player.vy') < 0);
   g(`e=makeEnemy('spiky',200,400);Game.enemies=[e];Object.assign(Game.player,{x:200,y:396,vy:0,inv:0,dashT:0});hearts=Game.run.hearts;Game.touchEnemies()`);
   assert.equal(g('Game.run.hearts'), g('hearts') - 1);
-  const b = fixture(3);
+  const b = fixture(4);
   b.g(`e=Game.boss;Game.enemies=[e];e.invT=1;hp=e.hp;Object.assign(Game.player,{x:e.x+20,y:e.y-54,vy:300,vx:0,inv:0});Game.touchEnemies()`);
   assert.equal(b.g('e.hp'), b.g('hp'));
   assert.ok(b.g('Game.player.vy') < 0);

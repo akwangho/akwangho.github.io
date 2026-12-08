@@ -174,7 +174,7 @@ test('地面、飛行與特殊敵人更新不脫離合理範圍', () => {
 });
 
 test('魔王招式、二階段、無敵與死亡流程', () => {
-  const h = fixture(3), g = h.g;
+  const h = fixture(4), g = h.g;
   g('e=Game.boss;e.state="jumpPrep";e.st=1;e.crouch=0;updateBoss(e,1/60,Game)');
   assert.equal(g('e.state'), 'jump'); assert.ok(g('e.vy') < 0);
   g('e.y=Game.lvl.groundY-e.h-2;e.vy=100;updateBoss(e,1/60,Game)');
@@ -201,4 +201,48 @@ test('投射物碰撞、重力、命中與生命週期', () => {
   assert.equal(g('Game.run.hearts'), hearts - 1); assert.equal(g('pr.hit'), true);
   g('pr={kind:"rain",x:0,y:0,vx:0,vy:0,w:1,h:1,life:0.001,t:0}');
   assert.equal(g('updateProj(pr,1/60,Game)'), false);
+});
+
+test('大地踐踏：空中按 ↓ 加速下砸，落地衝擊波擊殺附近敵人', () => {
+  const h = fixture(), g = h.g;
+  g('e1=makeEnemy("snail",240,422);Game.enemies=[e1]');
+  g('Object.assign(Game.player,{x:200,y:180,vy:0,vx:0,ground:false,standPlat:null})');
+  h.Input.down = true;
+  g('updatePlayer(Game.player,1/60,Game)');
+  assert.equal(g('Game.player.pounded'), true);
+  assert.ok(g('Game.player.vy') > 800, '踐踏速度應遠大於一般下墜');
+  h.Input.down = false;
+  for (let i = 0; i < 40 && g('e1.alive'); i++) g('updatePlayer(Game.player,1/60,Game)');
+  assert.equal(g('e1.alive'), false, '落地衝擊波應擊殺 150px 內的敵人');
+  assert.equal(g('Game.player.pounded'), false, '落地後踐踏狀態應清除');
+});
+
+test('疾風腰帶：衝刺時間更長、冷卻更短', () => {
+  const h = fixture(), g = h.g;
+  g('Game.run.upg=["dash"]');
+  h.Input.dashEdge = true;
+  g('updatePlayer(Game.player,1/60,Game)');
+  const baseT = g('Game.player.dashT'), baseCd = g('Game.player.dashCd');
+  assert.ok(baseT > 0.1 && baseT < 0.19, `一般衝刺約 0.18 秒，實際 ${baseT}`);
+  g('Game.run.upg=["dash","wind"];Game.player.dashT=0;Game.player.dashCd=0');
+  h.Input.dashEdge = true;
+  g('updatePlayer(Game.player,1/60,Game)');
+  assert.ok(g('Game.player.dashT') > baseT + 0.04, '腰帶衝刺應更久');
+  assert.ok(g('Game.player.dashCd') < baseCd, '腰帶冷卻應更短');
+});
+
+test('螃蟹：平時慢走、計時歸零後橫行衝刺，可被踩死', () => {
+  const h = fixture(), g = h.g;
+  g('c=makeEnemy("crab",400,424);Game.enemies=[c]');
+  assert.equal(g('c.stompable'), true);
+  const x0 = g('c.x');
+  g('c.st=5;updateEnemy(c,0.1,Game)');
+  const walkDx = Math.abs(g('c.x') - x0);
+  assert.ok(walkDx > 0 && walkDx < 12, `慢走速度應低於衝刺，實際 ${walkDx}`);
+  g('c.st=0.01;c.dir=1');
+  const x1 = g('c.x');
+  g('updateEnemy(c,0.1,Game);updateEnemy(c,0.1,Game)');
+  assert.ok(Math.abs(g('c.x') - x1) > 20, '衝刺階段應明顯加速');
+  g('Object.assign(Game.player,{x:c.x+2,y:c.y-50,vy:300,vx:0,inv:0,dashT:0});Game.touchEnemies()');
+  assert.equal(g('c.alive'), false, '螃蟹應可被踩死');
 });

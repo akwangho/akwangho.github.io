@@ -11,6 +11,7 @@ const UPGRADES = [
   { id: 'lucky', icon: '🍀', name: '幸運香蕉', desc: '香蕉分數變成兩倍！' },
   { id: 'fire', icon: '🔥', name: '火球術', desc: '按 X 發射火球攻擊' },
   { id: 'dash', icon: '⚡', name: '疾風衝刺', desc: '按 C 衝刺（無敵！）' },
+  { id: 'wind', icon: '🎀', name: '疾風腰帶', desc: '衝刺更久、冷卻更快！' },
   { id: 'feather', icon: '🪶', name: '羽毛帽', desc: '空中更好控制、緩降' }
 ];
 const Game = {
@@ -387,7 +388,8 @@ const Game = {
           it.y += (pcy - it.y) / d * 360 * dt;
         }
       }
-      const r = { x: it.x - 17, y: it.y - 17, w: 34, h: 34 };
+      const half = it.type === 'bigstar' ? 30 : 17; /* 大星星視覺較大，拾取半徑跟著放大 */
+      const r = { x: it.x - half, y: it.y - half, w: half * 2, h: half * 2 };
       if (!overlap(p, r)) continue;
       it.taken = true;
       if (it.type === 'banana') {
@@ -406,6 +408,13 @@ const Game = {
         A.sfx.power(); this.flash('#ffd23f', 0.22);
         this.float(it.x, it.y - 16, '星星！', '#ffd23f');
         this.burst(it.x, it.y, 16, '#ffd23f', 'pop');
+      } else if (it.type === 'balloon') {
+        /* 汽球：戳破換香蕉（幸運香蕉加倍） */
+        const v = this.run.upg.includes('lucky') ? 6 : 3;
+        this.run.bananas += v;
+        A.sfx.pop();
+        this.float(it.x, it.y - 18, '啪！+' + v, '#ff6b9d');
+        this.burst(it.x, it.y, 10, '#ff6b9d', 'pop');
       } else if (it.type === 'bigstar') {
         /* 幸運大星星：抱起來（官方「抱星」姿態），搬到王座換獎勵 */
         this.run.carryStar = true;
@@ -624,8 +633,16 @@ const Game = {
       const per = L.cv._period || W;
       const drift = L.fx <= 0.2 ? this.t * 5 : 0; /* 遠景雲層自體慢漂 */
       const ox = -(((this.cam.x * L.fx) + drift) % per);
-      const oy = -this.cam.y * L.fx * 0.35;
-      for (let x = ox - per; x < W; x += per) c.drawImage(L.cv, Math.round(x), Math.round(oy));
+      /* by＝圖層底部錨點：地面線落在地平位置而非貼齊畫面上方 */
+      const oy = Math.round((L.by !== undefined ? L.by - L.cv.height : 0) - this.cam.y * L.fx * 0.35);
+      for (let x = ox - per; x < W; x += per) c.drawImage(L.cv, Math.round(x), oy);
+      /* 底部延伸：把最下行拉到畫面下緣，消除圖層與天空之間的硬接縫 */
+      const botY = oy + L.cv.height - 1;
+      if (botY < H) {
+        for (let x = ox - per; x < W; x += per) {
+          c.drawImage(L.cv, 0, L.cv.height - 1, L.cv.width, 1, Math.round(x), botY, per, H - botY);
+        }
+      }
     }
     c.save();
     c.translate(-Math.round(this.cam.x + this.cam.sx), -Math.round(this.cam.y + this.cam.sy));
