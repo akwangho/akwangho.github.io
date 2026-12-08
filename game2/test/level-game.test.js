@@ -287,3 +287,18 @@ test('選關：進入新關卡解鎖存檔，startAt 可直接跳關', () => {
   assert.equal(g('Game.run.stage'), 2);
   assert.equal(g('Game.state'), 'play');
 });
+
+test('每關最佳評級存檔：只增不減，壞資料載入時被清除', () => {
+  const h = fixture(0), g = h.g;
+  g('Game.run._stageBan0=Game.run.bananas;Game.run._stageStar0=Game.run.stars;Game.run._stageT0=Game.t;Game.run._stageHurt=false;Game.run.bananas+=10;Game.run.stars+=1;Game.t+=60');
+  g('Game.stageClear()');
+  assert.equal(g('Save.data.bestGrades[0]'), 'S');
+  g('Game.run._stageStar0=Game.run.stars;Game.run._stageHurt=true;Game.t+=600;Game.stageClear()');
+  assert.equal(g('Game.clearGrade.grade'), 'C');
+  assert.equal(g('Save.data.bestGrades[0]'), 'S', '較差評級不應覆寫最佳');
+  g('localStorage.setItem(Save.key, JSON.stringify({bestGrades:{"0":"A","x":"S","2":"Z"},bestTime:95,unlocked:2}))');
+  g('Save.load()');
+  assert.equal(g('Save.data.bestGrades[0]'), 'A');
+  assert.equal(g('Save.data.bestGrades[2]'), undefined);
+  assert.equal(g('Save.data.bestTime'), 95);
+});

@@ -107,7 +107,7 @@ const Game = {
   },
   /* ---------- 執行週期 ---------- */
   startRun() {
-    this.run = { stage: 0, upg: [], hearts: 5, maxHearts: 5, bananas: 0, stars: 0, kills: 0, shield: false, carryStar: false };
+    this.run = { stage: 0, upg: [], hearts: 5, maxHearts: 5, bananas: 0, stars: 0, kills: 0, shield: false, carryStar: false, _runT0: this.t };
     this.seed = (Math.random() * 1e9) | 0;
     this.beginStage(0);
   },
@@ -130,6 +130,17 @@ const Game = {
     else if ((noHurt && time < 230) || (stars >= 1 && time < 200)) grade = 'A';
     else if (time < 300 || stars >= 1) grade = 'B';
     return { grade, bananas, stars, time, noHurt };
+  },
+  recordGrade() { /* 結算評級並存入每關最佳（只增不減） */
+    const g = this.computeGrade();
+    this.clearGrade = g;
+    const order = { S: 3, A: 2, B: 1, C: 0 };
+    const cur = Save.data.bestGrades[this.run.stage];
+    if (cur === undefined || (order[g.grade] || 0) > (order[cur] || 0)) {
+      Save.data.bestGrades[this.run.stage] = g.grade;
+      Save.save();
+    }
+    return g;
   },
   beginStage(i) {
     this.run.stage = i;
@@ -185,7 +196,7 @@ const Game = {
   },
   stageClear() {
     this.state = 'clear'; this.clearT = 0;
-    this.clearGrade = this.computeGrade();
+    this.recordGrade();
     A.stopMusic(); A.sfx.flag();
     this.confetti(60);
     this.float(this.player.x + 23, this.player.y - 30, '過關！', '#ffd23f');
@@ -193,7 +204,7 @@ const Game = {
   onBossDead() {
     if (this.state !== 'play') return; /* 與玩家死亡同幀時不搶狀態 */
     this.bossWin = true; this.state = 'clear'; this.clearT = 0;
-    this.clearGrade = this.computeGrade();
+    this.recordGrade();
     A.stopMusic(); A.sfx.win();
     this.confetti(120); this.shake(8, 0.5);
     if (this.boss) this.burst(this.boss.x + 75, this.boss.y + 60, 30, '#ffd23f', 'pop');
@@ -229,6 +240,9 @@ const Game = {
     const d = Save.data;
     d.wins++; d.bestBananas = Math.max(d.bestBananas, this.run.bananas);
     d.bestStars = Math.max(d.bestStars, this.run.stars);
+    const total = Math.max(0, this.t - (this.run._runT0 || 0));
+    this.run.totalTime = total;
+    if (!d.bestTime || total < d.bestTime) d.bestTime = Math.floor(total);
     Save.save();
   },
 /* ---------- 狀態更新：標題 / 暫停 / 選強化 / 過關 / 結束 / 勝利 ---------- */
@@ -819,7 +833,8 @@ const Game = {
         vineX: pose === 'climb' && p.onVine ? p.onVine.x : undefined,
         squash: p.squash * 2, stretch: p.stretch * 1.6,
         rot: this.state === 'dying' ? (p.deadRot || 0)
-          : (p.ground && Math.abs(p.vx) <= 30 ? 0 : clamp(p.vx / 1600, -0.14, 0.14)),
+          : (p.flipT > 0 ? (1 - p.flipT / 0.3) * TAU * (p.face || 1)
+          : (p.ground && Math.abs(p.vx) <= 30 ? 0 : clamp(p.vx / 1600, -0.14, 0.14))),
         blink: ((this.t + 0.6) % 3.6) < 0.13
       });
     }
@@ -1014,7 +1029,8 @@ const Game = {
     c.restore();
     text(c, '香蕉大王被你的勇氣感動了，', W / 2, 226, 26, '#ffffff');
     text(c, '把香蕉分享給叢林的每一個人！', W / 2, 264, 26, '#ffffff');
-    text(c, `🍌 ${this.run.bananas}　⭐ ${this.run.stars}　💪 ${this.run.kills}`, W / 2, 330, 30, '#7ee8fa');
+    text(c, `🍌 ${this.run.bananas}　⭐ ${this.run.stars}　💪 ${this.run.kills}`, W / 2, 312, 30, '#7ee8fa');
+    text(c, `⏱ 通關用時 ${this.fmtTime(this.run.totalTime || 0)}` + (Save.data.bestTime && Math.floor(this.run.totalTime || 0) <= Save.data.bestTime ? '　🏅 新紀錄！' : ''), W / 2, 348, 24, '#ffffff');
     {
       const mx2 = 170, my2 = 448 - Math.abs(Math.sin(this.t * 5)) * 26;
       c.save(); c.globalAlpha = 0.22 * a; c.fillStyle = '#000';
@@ -1059,12 +1075,13 @@ const Game = {
     c.restore();
     text(c, '點擊畫面或按空白鍵開始　·　← → 移動　·　空白鍵跳躍　·　空中 ↓ 大地踐踏', W / 2 - 90, 424, 19, 'rgba(255,255,255,0.9)');
     const d = Save.data;
-    text(c, '選擇關卡直接開局（或按數字鍵 1–6）', W / 2 - 90, 448, 17, 'rgba(255,255,255,0.8)');
+    const allS = STAGES.every((s, i) => d.bestGrades[i] === 'S');
+    text(c, '選擇關卡直接開局（或按數字鍵 1–6）' + (allS ? '　👑 全關 S 評級達成！' : ''), W / 2 - 90, 448, 17, 'rgba(255,255,255,0.8)');
     for (let i = 0; i < STAGES.length; i++) {
       const bx = W / 2 - 90 + (i - (STAGES.length - 1) / 2) * 56;
-      this.drawBtn(c, i <= d.unlocked ? String(i + 1) : '🔒', bx - 24, 458, 48, 34, i === d.unlocked);
+      this.drawBtn(c, i <= d.unlocked ? (i + 1) + (d.bestGrades[i] ? '·' + d.bestGrades[i] : '') : '🔒', bx - 24, 458, 48, 34, i === d.unlocked);
     }
-    text(c, `🏆 最佳紀錄　香蕉 ${d.bestBananas}　星星 ${d.bestStars}　通關 ${d.wins} 次`, W / 2 - 90, 520, 20, 'rgba(255,255,255,0.85)');
+    text(c, `🏆 最佳紀錄　香蕉 ${d.bestBananas}　星星 ${d.bestStars}　通關 ${d.wins} 次` + (d.bestTime ? `　⏱最佳 ${this.fmtTime(d.bestTime)}` : ''), W / 2 - 90, 520, 20, 'rgba(255,255,255,0.85)');
     for (const pt of this.parts) {
       if (pt.kind === 'banana-float') {
         c.save(); c.globalAlpha = clamp(pt.life, 0, 1);

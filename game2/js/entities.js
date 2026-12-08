@@ -87,7 +87,7 @@ function makePlayer(x, y, run) {
     jumpV: u.includes('spring') ? PHYS.springJumpV : PHYS.jumpV,
     maxSpeed: u.includes('boots') ? PHYS.boostSpeed : PHYS.maxSpeed,
     feather: u.includes('feather'), inv: 0,
-    squash: 0, stretch: 0, runT: 0, airT: 0,
+    squash: 0, stretch: 0, runT: 0, airT: 0, flipT: 0, dustT: 0, stepT: 0,
     dashT: 0, dashCd: 0, dashGhostT: 0, fireCd: 0, trailT: 0,
     onVine: null, vineCd: 0, idleT: 0, pounded: false
   };
@@ -142,9 +142,11 @@ function updatePlayer(p, dt, G) {
     const want = (Input.right ? 1 : 0) - (Input.left ? 1 : 0);
     if (want !== 0) {
       p.face = want; p.runT += dt;
-      if (p.ground && Math.abs(p.vx) > 140) { /* 奔跑揚塵 */
+      if (p.ground && Math.abs(p.vx) > 140) { /* 奔跑揚塵 + 腳步聲 */
         p.dustT = (p.dustT || 0) - dt;
         if (p.dustT <= 0) { p.dustT = 0.13; G.burst(p.x + p.w / 2 - want * 10, p.y + p.h - 3, 1, 'rgba(255,255,255,0.75)', 'dust'); }
+        p.stepT = (p.stepT || 0) - dt;
+        if (p.stepT <= 0) { p.stepT = 0.17; A.sfx.step(); }
       }
       p.vx += want * (p.ground ? PHYS.acc : (p.feather ? 2200 : PHYS.airAcc)) * dt;
     } else { p.runT = 0; }
@@ -164,6 +166,7 @@ function updatePlayer(p, dt, G) {
       A.sfx.jump();
     } else if (p.maxJumps > 1 && p.jumps < p.maxJumps) {
       doJump(p, G); p.jumps++; p.buffer = 0;
+      p.flipT = 0.3; /* 二段跳前空翻 */
       A.sfx.djump();
       for (let i = 0; i < 10; i++) {
         const a = TAU * i / 10;
@@ -172,6 +175,7 @@ function updatePlayer(p, dt, G) {
     }
   }
   if (Input.jr && p.vy < -PHYS.jumpCut) p.vy = -PHYS.jumpCut; /* 可變跳高，短按仍保留最小跳躍 */
+  if (p.flipT > 0) p.flipT = Math.max(0, p.flipT - dt);
   /* 火球 */
   if (u.includes('fire') && Input.fireEdge && p.fireCd <= 0) {
     p.fireCd = 0.38;
@@ -346,16 +350,35 @@ function updateEnemy(e, dt, G) {
     }
     case 'bee': {
       const d2 = dist2(e.x + e.w / 2, e.y + e.h / 2, pcx, p.y);
-      if (d2 < 330 * 330) {
-        e.vx = lerp(e.vx, Math.sign(pcx - e.x) * 62, dt * 2.2);
-        e.vy = lerp(e.vy, Math.sign(p.y - 46 - e.y) * 54, dt * 2.2);
+      if (e.mode === 'aim') { /* 蓄勢：原地抖動瞄準，給玩家反應時間 */
+        e.mt -= dt; e.vx = 0; e.vy = 0;
+        e.dir = pcx >= e.x + e.w / 2 ? 1 : -1;
+        if (e.mt <= 0) {
+          e.mode = 'dive'; e.mt = 0.5; e.sx = e.x; e.sy = e.y;
+          const dx = pcx - (e.x + e.w / 2), dy = (p.y + 30) - (e.y + e.h / 2);
+          const len = Math.sqrt(dx * dx + dy * dy) || 1;
+          e.dvx = dx / len * 320; e.dvy = dy / len * 320;
+        }
+      } else if (e.mode === 'dive') { /* 俯衝：直線短衝，之後冷卻一陣子 */
+        e.mt -= dt;
+        e.vx = e.dvx; e.vy = e.dvy;
+        e.x += e.vx * dt; e.y += e.vy * dt;
+        e.dir = e.vx >= 0 ? 1 : -1;
+        if (e.mt <= 0 || dist2(e.x, e.y, e.sx, e.sy) > 340 * 340) { e.mode = ''; e.cd = 2.2; }
       } else {
-        e.vx = Math.cos(e.t * 1.1 + e.ax) * 42;
-        e.vy = Math.sin(e.t * 2.0) * 26;
+        if (e.cd > 0) e.cd -= dt;
+        if (d2 < 330 * 330) {
+          e.vx = lerp(e.vx, Math.sign(pcx - e.x) * 62, dt * 2.2);
+          e.vy = lerp(e.vy, Math.sign(p.y - 46 - e.y) * 54, dt * 2.2);
+        } else {
+          e.vx = Math.cos(e.t * 1.1 + e.ax) * 42;
+          e.vy = Math.sin(e.t * 2.0) * 26;
+        }
+        e.dir = e.vx >= 0 ? 1 : -1;
+        e.x = clamp(e.x + e.vx * dt, e.ax - 280, e.ax + 280);
+        e.y += e.vy * dt;
+        if (!(e.cd > 0) && d2 < 260 * 260 && Math.abs(p.y - e.y) < 170) { e.mode = 'aim'; e.mt = 0.45; A.sfx.buzz(); }
       }
-      e.dir = e.vx >= 0 ? 1 : -1;
-      e.x = clamp(e.x + e.vx * dt, e.ax - 280, e.ax + 280);
-      e.y += e.vy * dt;
       break;
     }
     case 'bat': {

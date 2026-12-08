@@ -274,3 +274,44 @@ test('奔跑揚塵：地面快速奔跑時在腳邊產生 dust 粒子', () => {
   const dust = g('Game.parts.filter(q=>q.kind==="dust").length');
   assert.ok(dust > 0, '奔跑時應揚起塵土');
 });
+
+test('二段跳前空翻：flipT 在二段跳時觸發並隨時間歸零', () => {
+  const h = fixture(), g = h.g;
+  g('Game.run.upg=["djump"];Game.player=makePlayer(200,200,Game.run);Game.lvl.plats=[]');
+  h.Input.jp = true;
+  g('Game.player.coyote=0;updatePlayer(Game.player,1/60,Game)');
+  assert.equal(g('Game.player.jumps'), 1);
+  g('Input.endFrame();Input.jp=true;updatePlayer(Game.player,1/60,Game)');
+  assert.equal(g('Game.player.jumps'), 2);
+  assert.ok(g('Game.player.flipT') > 0, '二段跳應觸發前空翻計時');
+  for (let i = 0; i < 30; i++) g('Game.player.flipT>0 && updatePlayer(Game.player,1/60,Game)');
+  assert.equal(g('Game.player.flipT'), 0);
+});
+
+test('跑步腳步聲：地面快速奔跑時規律播放 step', () => {
+  const h = fixture(0), g = h.g;
+  noFx(h.Game);
+  g('__steps=0;A.sfx.step=()=>{__steps++}');
+  g('p=Game.player;p.x=200;p.y=300;p.vx=0;p.vy=0');
+  g('Input.right=true');
+  for (let i = 0; i < 90; i++) g('updatePlayer(p,1/60,Game)');
+  g('Input.right=false');
+  assert.ok(g('__steps') >= 3, '奔跑應播放多次腳步聲，實際 ' + g('__steps'));
+});
+
+test('蜜蜂俯衝：玩家靠近時蓄勢 0.45 秒後朝玩家俯衝，之後恢復巡邏', () => {
+  const h = fixture(0), g = h.g;
+  noFx(h.Game);
+  g('__bz=0;A.sfx.buzz=()=>{__bz++}');
+  g('Game.player.x=500;Game.player.y=300;Game.player.vx=0;Game.player.vy=0');
+  g('bee=makeEnemy("bee",380,300)');
+  for (let i = 0; i < 12; i++) g('updateEnemy(bee,1/60,Game)');
+  assert.equal(g('bee.mode'), 'aim');
+  assert.ok(g('__bz') >= 1, '蓄勢應播放警示嗡嗡聲');
+  for (let i = 0; i < 30; i++) g('updateEnemy(bee,1/60,Game)');
+  assert.equal(g('bee.mode'), 'dive');
+  assert.ok(g('bee.vx') > 200, '俯衝應朝右邊的玩家加速，vx=' + g('bee.vx'));
+  g('Game.player.x=2500'); /* 玩家離開：俯衝結束後應回到巡邏 */
+  for (let i = 0; i < 60; i++) g('updateEnemy(bee,1/60,Game)');
+  assert.equal(g('bee.mode'), '');
+});

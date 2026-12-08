@@ -1041,6 +1041,13 @@ function drawEnemy(ctx, e, t) {
     const bw = e.w / 2, bh = e.h / 2;
     ctx.save();
     ctx.translate(cx, cy + bob);
+    if (e.mode === 'aim') { /* 蓄勢俯衝前：原地抖動 + 警示 */
+      ctx.translate(Math.sin(t * 55) * 2.5, 0);
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ff5e7a';
+      ctx.fillText('❗', 0, -bh - 16);
+    }
     ctx.scale(e.dir || 1, 1);
     /* 半透明翅膀快速拍動 */
     const wing = Math.sin(t * 40);

@@ -106,3 +106,9 @@ test('音樂速度倍率：setTempo 設定並夾在合理範圍', () => {
   g('A.setTempo(0)');
   assert.equal(g('A._tempoMul'), 1);
 });
+
+test('腳步聲與蜜蜂警示音效存在', () => {
+  const h = createGame(), g = h.g;
+  assert.equal(g('typeof A.sfx.step'), 'function');
+  assert.equal(g('typeof A.sfx.buzz'), 'function');
+});
