@@ -82,6 +82,7 @@ const Input = {
         case 'KeyX': case 'KeyJ': this.fire = true; this._kbFire = true; this.fireEdge = true; break;
         case 'KeyK': case 'ShiftLeft': this.dash = true; this._kbDash = true; this.dashEdge = true; break; /* C 鍵保留給截圖 */
         case 'KeyP': case 'Escape': this.pauseEdge = true; break;
+        case 'KeyR': this.restartEdge = true; break; /* 暫停時重開本關 */
         case 'KeyM': this.muteEdge = true; break;
         case 'Enter': this.jump = true; this._kbJump = true; this.jp = true; break;
         case 'Digit1': case 'Numpad1': this.digitEdge = 1; break;
@@ -137,7 +138,7 @@ const Input = {
   },
   reset() {
     this.left = this.right = this.down = this.jump = this.fire = this.dash = false;
-    this.jp = this.jr = this.fireEdge = this.dashEdge = false;
+    this.jp = this.jr = this.fireEdge = this.dashEdge = this.restartEdge = false;
     this.leftEdge = this.rightEdge = this.pauseEdge = this.muteEdge = false;
     this.click.edge = false; this.digitEdge = 0;
     this._kbLeft = this._kbRight = this._kbDown = this._kbJump = this._kbFire = this._kbDash = false;
@@ -170,7 +171,7 @@ const Input = {
   endFrame() {
     this.jp = false; this.jr = false; this.fireEdge = false; this.dashEdge = false;
     this.leftEdge = this.rightEdge = false;
-    this.pauseEdge = false; this.muteEdge = false; this.click.edge = false; this.digitEdge = 0;
+    this.pauseEdge = false; this.muteEdge = false; this.restartEdge = false; this.click.edge = false; this.digitEdge = 0;
     this.pollPad(); /* 清除後再輪詢手把：本幀的新邊緣留給下一幀使用 */
   }
 };

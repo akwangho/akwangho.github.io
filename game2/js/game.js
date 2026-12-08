@@ -202,6 +202,7 @@ const Game = {
     this.hitstop = 0; this.flashA = 0; this.comboN = 0; this.projs = [];
     this.iris = 0; this.irisDir = 0; this.irisCb = null; this.airStomps = 0;
     this.boss = this.lvl.boss ? this.enemies.find(e => e.type === 'boss') : null;
+    if (this.lvl.boss) A.sfx.bossRoar(); /* 魔王登場咆哮 */
     this.bossWin = false;
     if (this.run.upg.includes('shield')) this.run.shield = true;
     this.banner = this.lvl.name; this.bannerT = 2.4;
@@ -374,6 +375,7 @@ const Game = {
     if (this.state !== 'pause') return; /* 轉場回呼已切換狀態 */
     if (this.irisDir !== 0) return;
     if (Input.pauseEdge) { this.state = 'play'; A.playTheme(this.lvl.boss ? 'boss' : this.lvl.biome); return; }
+    if (Input.restartEdge) { A.sfx.click(); this.restartStage(); return; }
     if (!Input.click.edge) return;
     const c = Input.click;
     if (this.btnHit(c, W / 2 - 110, 224, 220, 42)) { this.state = 'play'; A.sfx.click(); A.playTheme(this.lvl.boss ? 'boss' : this.lvl.biome); }
@@ -1220,7 +1222,7 @@ const Game = {
       text(c, `連擊 x${this.airStomps}！`, 0, 0, 30, '#ff9f43');
       c.restore();
     }
-    text(c, this.lvl.name, W / 2, 36, 24, '#ffffff');
+    if (!this.boss) text(c, this.lvl.name, W / 2, 36, 24, '#ffffff'); /* 魔王關改由血條標示，避免頂部疊字 */
     if (this.boss && this.boss.alive) { /* 魔王血條 */
       const bw = 280, bx = W / 2 - bw / 2;
       const frac = Math.max(0, this.boss.hp / (this.boss.maxHp || 6));
@@ -1302,7 +1304,7 @@ const Game = {
       const bt = Save.data.bestTimes ? Save.data.bestTimes[this.run.stage] : 0;
       if (gr || bt) text(c, `本關紀錄${gr ? '　評級 ' + gr : ''}${bt ? '　最佳 ' + this.fmtTime(bt) : ''}`, W / 2, 504, 16, 'rgba(255,255,255,0.85)');
     }
-    text(c, '按 P 或點擊按鈕繼續・按 C 截圖存 PNG', W / 2, 528, 18, 'rgba(255,255,255,0.7)');
+    text(c, '按 P 繼續・按 R 重開本關・按 C 截圖存 PNG', W / 2, 528, 18, 'rgba(255,255,255,0.7)');
     c.restore();
   },
   drawClear(c) {
