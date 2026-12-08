@@ -111,6 +111,26 @@ const Game = {
     this.seed = (Math.random() * 1e9) | 0;
     this.beginStage(0);
   },
+  startAt(i) { /* 選關：已解鎖關卡直接開局 */
+    this.startRun();
+    if (i > 0) this.beginStage(i);
+  },
+  fmtTime(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  },
+  computeGrade() { /* 通關評級：無傷 + 夠快 + 有撿星星 */
+    const r = this.run || {};
+    const bananas = Math.max(0, (r.bananas || 0) - (r._stageBan0 || 0));
+    const stars = Math.max(0, (r.stars || 0) - (r._stageStar0 || 0));
+    const time = Math.max(0, this.t - (r._stageT0 || 0));
+    const noHurt = !r._stageHurt;
+    let grade = 'C';
+    if (noHurt && stars >= 1 && time < 170) grade = 'S';
+    else if ((noHurt && time < 230) || (stars >= 1 && time < 200)) grade = 'A';
+    else if (time < 300 || stars >= 1) grade = 'B';
+    return { grade, bananas, stars, time, noHurt };
+  },
   beginStage(i) {
     this.run.stage = i;
     this.run.carryStar = false; /* 換關時大星星不帶走 */
@@ -133,6 +153,10 @@ const Game = {
     this.bossWin = false;
     if (this.run.upg.includes('shield')) this.run.shield = true;
     this.banner = this.lvl.name; this.bannerT = 2.4;
+    this.run._stageBan0 = this.run.bananas; this.run._stageStar0 = this.run.stars;
+    this.run._stageT0 = this.t; this.run._stageHurt = false;
+    if (i > Save.data.unlocked) { Save.data.unlocked = i; Save.save(); }
+    A.setTempo(1 + i * 0.05); /* 越後面的關卡音樂越快 */
     this.state = 'play';
     A.playTheme(this.lvl.biome);
   },
@@ -161,6 +185,7 @@ const Game = {
   },
   stageClear() {
     this.state = 'clear'; this.clearT = 0;
+    this.clearGrade = this.computeGrade();
     A.stopMusic(); A.sfx.flag();
     this.confetti(60);
     this.float(this.player.x + 23, this.player.y - 30, '過關！', '#ffd23f');
@@ -168,6 +193,7 @@ const Game = {
   onBossDead() {
     if (this.state !== 'play') return; /* 與玩家死亡同幀時不搶狀態 */
     this.bossWin = true; this.state = 'clear'; this.clearT = 0;
+    this.clearGrade = this.computeGrade();
     A.stopMusic(); A.sfx.win();
     this.confetti(120); this.shake(8, 0.5);
     if (this.boss) this.burst(this.boss.x + 75, this.boss.y + 60, 30, '#ffd23f', 'pop');
@@ -219,6 +245,22 @@ const Game = {
     }
     this.parts = this.parts.filter(p => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; return p.life > 0; });
     if (this.irisDir !== 0) { this.updIris(dt); return; }
+    if (Input.digitEdge && Input.digitEdge - 1 <= Save.data.unlocked && Input.digitEdge - 1 < STAGES.length) {
+      const si = Input.digitEdge - 1;
+      A.ensure(); A.sfx.click();
+      this.irisTo(() => this.startAt(si));
+      this.updIris(dt); return;
+    }
+    if (Input.click.edge) {
+      for (let i = 0; i < STAGES.length; i++) {
+        const bx = W / 2 - 90 + (i - (STAGES.length - 1) / 2) * 56;
+        if (i <= Save.data.unlocked && this.btnHit(Input.click, bx - 24, 458, 48, 34)) {
+          A.ensure(); A.sfx.click();
+          this.irisTo(() => this.startAt(i));
+          this.updIris(dt); return;
+        }
+      }
+    }
     if (Input.jp || Input.click.edge || Input.fireEdge || Input.dashEdge) {
       A.ensure();
       if (!A._themeName) A.playTheme('jungle'); /* 標題音樂，與第一關無縫接續 */
@@ -319,6 +361,7 @@ const Game = {
     this.bannerT -= dt;
     if (p.y > 780) { /* 掉進洞裡：扣 1 愛心並回到檢查點 */
       this.run.hearts--;
+      this.run._stageHurt = true;
       A.sfx.hurt(); this.flash('#ff5e7a', 0.3); this.shake(8, 0.3);
       if (this.run.hearts <= 0) { this.startDying(); return; }
       this.float(p.x + 23, p.y, '小心缺口！', '#7ee8fa');
@@ -811,6 +854,7 @@ const Game = {
     text(c, '× ' + this.run.bananas, 56, 82, 24, '#ffffff', 'left');
     starIcon(c, 196, 76, 11, '#ffd23f');
     text(c, '× ' + this.run.stars, 216, 82, 24, '#ffffff', 'left');
+    text(c, '⏱ ' + this.fmtTime(this.t - (this.run._stageT0 || 0)), 300, 82, 22, '#ffffff', 'left');
     if (this.run.carryStar) { /* 抱星任務提示 */
       const pu = 1 + Math.sin(this.t * 5) * 0.08;
       c.save();
@@ -905,7 +949,9 @@ const Game = {
     c.save(); c.translate(W / 2, 210); c.scale(s, s);
     text(c, this.bossWin ? '🎉 打倒香蕉大王！' : '⭐ 關卡完成！', 0, 0, 52, '#ffd23f');
     c.restore();
-    if (!this.bossWin) text(c, '接下來…選擇一個強化！', W / 2, 280, 26, '#ffffff');
+    const g = this.clearGrade;
+    if (g) text(c, `評級 ${g.grade}　⏱ ${this.fmtTime(g.time)}　🍌 +${g.bananas}　⭐ +${g.stars}` + (g.noHurt ? '　✨ 無傷通關！' : ''), W / 2, 252, 24, '#ffffff');
+    if (!this.bossWin) text(c, '接下來…選擇一個強化！', W / 2, 292, 26, '#ffffff');
     c.restore();
   },
   drawUpgrade(c) {
@@ -1005,7 +1051,7 @@ const Game = {
     c.rotate(Math.sin(this.titleT * 1.8) * 0.02);
     text(c, '星星猴子大冒險', 0, 0, 64, '#ffd23f');
     c.restore();
-    text(c, '叢林 → 洞窟 → 雲端 → 打倒香蕉大王！', W / 2 - 90, 210, 26, '#ffffff');
+    text(c, '叢林 → 洞窟 → 雲端 → 沙灘 → 雲端激戰 → 打倒香蕉大王！', W / 2 - 90, 210, 23, '#ffffff');
     text(c, '跳到敵人頭上！收集香蕉與星星！', W / 2 - 90, 250, 22, 'rgba(255,255,255,0.92)');
     const pu = 1 + Math.sin(this.titleT * 4) * 0.05;
     c.save(); c.translate(W / 2 - 90, 350); c.scale(pu, pu);
@@ -1013,7 +1059,12 @@ const Game = {
     c.restore();
     text(c, '點擊畫面或按空白鍵開始　·　← → 移動　·　空白鍵跳躍　·　空中 ↓ 大地踐踏', W / 2 - 90, 424, 19, 'rgba(255,255,255,0.9)');
     const d = Save.data;
-    text(c, `🏆 最佳紀錄　香蕉 ${d.bestBananas}　星星 ${d.bestStars}　通關 ${d.wins} 次`, W / 2 - 90, 502, 20, 'rgba(255,255,255,0.85)');
+    text(c, '選擇關卡直接開局（或按數字鍵 1–6）', W / 2 - 90, 448, 17, 'rgba(255,255,255,0.8)');
+    for (let i = 0; i < STAGES.length; i++) {
+      const bx = W / 2 - 90 + (i - (STAGES.length - 1) / 2) * 56;
+      this.drawBtn(c, i <= d.unlocked ? String(i + 1) : '🔒', bx - 24, 458, 48, 34, i === d.unlocked);
+    }
+    text(c, `🏆 最佳紀錄　香蕉 ${d.bestBananas}　星星 ${d.bestStars}　通關 ${d.wins} 次`, W / 2 - 90, 520, 20, 'rgba(255,255,255,0.85)');
     for (const pt of this.parts) {
       if (pt.kind === 'banana-float') {
         c.save(); c.globalAlpha = clamp(pt.life, 0, 1);

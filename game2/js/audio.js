@@ -18,6 +18,7 @@ const AudioSys = {
   _timer: 0,        /* 音樂排程器，只啟動一次 */
   _theme: null,     /* 當前樂曲設定 */
   _themeName: null, /* 當前樂曲名（同名不重啟） */
+  _tempoMul: 1,     /* 速度倍率：越後面的關卡越快 */
   _i: 0,            /* 步進索引 */
   _t: 0,            /* 下一個音符的排程時間 */
 
@@ -87,6 +88,8 @@ const AudioSys = {
     this._t = this.ctx ? this.ctx.currentTime + 0.06 : 0;
   },
 
+  setTempo(m) { this._tempoMul = Math.max(0.7, Math.min(1.5, m || 1)); },
+
   stopMusic() {
     this._theme = null;
     this._themeName = null;
@@ -99,7 +102,7 @@ const AudioSys = {
     if (!this.ctx) return;
     if (!this._theme || this.muted) { this._t = this.ctx.currentTime + 0.06; return; }
     const th = this._theme;
-    const step = 15 / th.bpm;                /* 16 分音符長度 = 60/bpm/4 */
+    const step = 15 / (th.bpm * (this._tempoMul || 1)); /* 16 分音符長度 = 60/bpm/4 */
     const now = this.ctx.currentTime;
     if (this._t < now) this._t = now + 0.02; /* 分頁休眠後保護 */
     while (this._t < now + 0.18) {

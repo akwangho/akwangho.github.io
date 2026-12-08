@@ -174,7 +174,7 @@ test('地面、飛行與特殊敵人更新不脫離合理範圍', () => {
 });
 
 test('魔王招式、二階段、無敵與死亡流程', () => {
-  const h = fixture(4), g = h.g;
+  const h = fixture(5), g = h.g;
   g('e=Game.boss;e.state="jumpPrep";e.st=1;e.crouch=0;updateBoss(e,1/60,Game)');
   assert.equal(g('e.state'), 'jump'); assert.ok(g('e.vy') < 0);
   g('e.y=Game.lvl.groundY-e.h-2;e.vy=100;updateBoss(e,1/60,Game)');
@@ -262,4 +262,15 @@ test('螃蟹衝刺前發出鉗子聲（snap）', () => {
   assert.equal(g('__snaps'), 1, '進入衝刺瞬間應播放 snap');
   g('updateEnemy(c,0.1,Game)');
   assert.equal(g('__snaps'), 1, '衝刺中不應重複播放');
+});
+
+test('奔跑揚塵：地面快速奔跑時在腳邊產生 dust 粒子', () => {
+  const h = fixture(0), g = h.g;
+  noFx(h.Game);
+  g('p=Game.player;p.x=200;p.y=300;p.vx=0;p.vy=0');
+  g('Input.right=true');
+  for (let i = 0; i < 60; i++) g('updatePlayer(p,1/60,Game)');
+  g('Input.right=false');
+  const dust = g('Game.parts.filter(q=>q.kind==="dust").length');
+  assert.ok(dust > 0, '奔跑時應揚起塵土');
 });

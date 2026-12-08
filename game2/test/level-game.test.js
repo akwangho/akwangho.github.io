@@ -17,13 +17,13 @@ function advance(h, seconds, stop) {
   return frames;
 }
 
-test('五關配置與魔王競技場完整', () => {
+test('六關配置與魔王競技場完整', () => {
   const h = createGame(), g = h.g;
-  for (let stage = 0; stage < 5; stage++) {
+  for (let stage = 0; stage < 6; stage++) {
     const lvl = g(`generateLevel(${stage},12345)`);
-    assert.equal(lvl.idx, stage); assert.equal(lvl.biome, ['jungle','cave','sky','beach','boss'][stage]);
+    assert.equal(lvl.idx, stage); assert.equal(lvl.biome, ['jungle','cave','sky','beach','sky','boss'][stage]);
     assert.ok(lvl.plats.length >= 5); assert.ok(lvl.items.length >= 10);
-    if (stage === 4) {
+    if (stage === 5) {
       assert.equal(lvl.goal, null); assert.equal(lvl.boss, true);
       assert.equal(lvl.enemies.filter(e => e.type === 'boss').length, 1);
       assert.equal(lvl.arenaL, 0); assert.equal(lvl.arenaR, 1500);
@@ -260,4 +260,30 @@ test('綠色水管是可站立實體：每根水管都有對應平台並能踩�
   g('lv=generateLevel(0,31337);pp=lv.plats.find(p=>p.pipe);sp=lv.plats.filter(p=>!p.oneWay);p2=makePlayer(0,0,Game.run);p2.x=pp.x+pp.w/2-p2.w/2;p2.y=pp.y-90;p2.vy=0;rr={ground:false};for(let i=0;i<60&&!rr.ground;i++){p2.vy=Math.min(p2.vy+2300/60,920);rr=moveAndCollide(p2,1/60,sp)}');
   assert.equal(g('rr.ground'), true);
   assert.ok(Math.abs(g('p2.y+p2.h') - g('pp.y')) < 2, '玩家應站上水管頂部');
+});
+
+test('通關評級：無傷快速撿星為 S，受傷慢通關只剩 C', () => {
+  const h = fixture(0), g = h.g;
+  g('Game.run._stageBan0=Game.run.bananas;Game.run._stageStar0=Game.run.stars;Game.run._stageT0=Game.t;Game.run._stageHurt=false');
+  g('Game.run.bananas+=20;Game.run.stars+=1;Game.t+=100');
+  let gr = JSON.parse(g('JSON.stringify(Game.computeGrade())'));
+  assert.equal(gr.grade, 'S'); assert.equal(gr.noHurt, true); assert.equal(gr.bananas, 20);
+  g('Game.run._stageHurt=true;Game.t+=400');
+  gr = JSON.parse(g('JSON.stringify(Game.computeGrade())'));
+  assert.equal(gr.grade, 'B'); assert.equal(gr.noHurt, false); /* 雖慢但有撿星 */
+  g('Game.run._stageStar0=Game.run.stars');
+  gr = JSON.parse(g('JSON.stringify(Game.computeGrade())'));
+  assert.equal(gr.grade, 'C'); /* 又慢又受傷又沒星星 */
+  assert.equal(g('Game.fmtTime(125)'), '2:05');
+  assert.equal(g('Game.fmtTime(0)'), '0:00');
+});
+
+test('選關：進入新關卡解鎖存檔，startAt 可直接跳關', () => {
+  const h = fixture(0), g = h.g;
+  assert.ok(g('Save.data.unlocked') >= 0);
+  g('Game.beginStage(3)');
+  assert.ok(g('Save.data.unlocked') >= 3, '到達第 4 關應解鎖');
+  g('Game.startAt(2)');
+  assert.equal(g('Game.run.stage'), 2);
+  assert.equal(g('Game.state'), 'play');
 });

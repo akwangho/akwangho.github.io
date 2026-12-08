@@ -142,6 +142,10 @@ function updatePlayer(p, dt, G) {
     const want = (Input.right ? 1 : 0) - (Input.left ? 1 : 0);
     if (want !== 0) {
       p.face = want; p.runT += dt;
+      if (p.ground && Math.abs(p.vx) > 140) { /* 奔跑揚塵 */
+        p.dustT = (p.dustT || 0) - dt;
+        if (p.dustT <= 0) { p.dustT = 0.13; G.burst(p.x + p.w / 2 - want * 10, p.y + p.h - 3, 1, 'rgba(255,255,255,0.75)', 'dust'); }
+      }
       p.vx += want * (p.ground ? PHYS.acc : (p.feather ? 2200 : PHYS.airAcc)) * dt;
     } else { p.runT = 0; }
     if (want === 0 && p.ground) {
@@ -268,6 +272,7 @@ function damagePlayer(G, srcX) {
     return false;
   }
   G.run.hearts--;
+  G.run._stageHurt = true;
   p.inv = 1.6; p.vy = -380;
   p.vx = (p.x + p.w / 2 <= srcX ? -1 : 1) * 300;
   /* 抱著的大星星會掉在原地（可以再撿起來） */

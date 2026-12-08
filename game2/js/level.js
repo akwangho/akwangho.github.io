@@ -5,6 +5,7 @@ const STAGES = [
   { biome: 'cave', name: '第 2 關・微光洞窟', len: 4000, density: 1.0 },
   { biome: 'sky', name: '第 3 關・彩虹雲端', len: 4200, density: 1.15 },
   { biome: 'beach', name: '第 4 關・陽光沙灘', len: 4400, density: 1.25 },
+  { biome: 'sky', name: '第 5 關・雲端激戰', len: 4700, density: 1.35 },
   { biome: 'boss', name: '最終關・香蕉大王城堡', len: 1500, boss: true }
 ];
 const GROUND_Y = 460;
@@ -353,6 +354,8 @@ function generateLevel(idx, seedBase) {
     }
   } else if (idx === 3) {
     lvl.hints = [{ x: 700, y: 290, txt: '螃蟹舉起爪子時要衝刺了，跳起來踩牠！' }];
+  } else if (idx === 4) {
+    lvl.hints = [{ x: 700, y: 290, txt: '雲端激戰！蜜蜂與烏雲比較多，善用衝刺躲開牠們！' }];
   }
   return lvl;
 }

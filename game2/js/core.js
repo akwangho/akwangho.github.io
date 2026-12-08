@@ -22,12 +22,12 @@ function mulberry32(seed) {
 /* ---- 進度存檔（最佳紀錄） ---- */
 const Save = {
   key: 'monkey_star_best_v1',
-  data: { bestBananas: 0, bestStars: 0, wins: 0, muted: false },
+  data: { bestBananas: 0, bestStars: 0, wins: 0, unlocked: 0, muted: false },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(this.key));
       if (!d || typeof d !== 'object' || Array.isArray(d)) return;
-      for (const k of ['bestBananas', 'bestStars', 'wins']) {
+      for (const k of ['bestBananas', 'bestStars', 'wins', 'unlocked']) {
         if (Number.isFinite(d[k]) && d[k] >= 0) this.data[k] = Math.floor(d[k]);
       }
       if (typeof d.muted === 'boolean') this.data.muted = d.muted;

@@ -96,3 +96,13 @@ test('音訊無 AudioContext 時安全靜音，主題切換與音高正確', () 
   g('A.playTheme("not-real")');
   assert.equal(g('A._theme'), null);
 });
+
+test('音樂速度倍率：setTempo 設定並夾在合理範圍', () => {
+  const h = createGame(), g = h.g;
+  g('A.setTempo(1.2)');
+  assert.equal(g('A._tempoMul'), 1.2);
+  g('A.setTempo(9)');
+  assert.equal(g('A._tempoMul'), 1.5);
+  g('A.setTempo(0)');
+  assert.equal(g('A._tempoMul'), 1);
+});
