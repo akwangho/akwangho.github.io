@@ -11,7 +11,7 @@ const UPGRADES = [
   { id: 'shock', icon: '📢', name: '踩擊波', desc: '踩敵人時發出衝擊波' },
   { id: 'lucky', icon: '🍀', name: '幸運香蕉', desc: '香蕉分數變成兩倍！' },
   { id: 'fire', icon: '🔥', name: '火球術', desc: '按 X 發射火球攻擊' },
-  { id: 'dash', icon: '⚡', name: '疾風衝刺', desc: '按 C 衝刺（無敵！）' },
+  { id: 'dash', icon: '⚡', name: '疾風衝刺', desc: '按 Shift 或 K 衝刺（短暫無敵）' },
   { id: 'wind', icon: '🎀', name: '疾風腰帶', desc: '衝刺更久、冷卻更快！' },
   { id: 'feather', icon: '🪶', name: '羽毛帽', desc: '空中更好控制、緩降' }
 ];
@@ -1343,7 +1343,7 @@ const Game = {
     c.fillStyle = `rgba(20,6,14,${0.6 * a})`; c.fillRect(0, 0, W, H);
     c.save(); c.globalAlpha = a;
     text(c, '💪 別灰心！', W / 2, 160, 52, '#ff5e7a');
-    text(c, `這次收集了 ${this.run.bananas} 根香蕉、${this.run.stars} 顆星星`, W / 2, 232, 26, '#ffffff');
+    text(c, `這次收集了 ${this.run.bananas + (this.run._banSpent || 0)} 根香蕉、${this.run.stars} 顆星星`, W / 2, 232, 26, '#ffffff');
     text(c, `擊敗 ${this.run.kills || 0} 名敵人・用時 ${this.fmtTime(this.run._runElapsed || 0)}`, W / 2, 262, 20, 'rgba(255,255,255,0.8)');
     text(c, '再挑戰一次一定會更厲害！', W / 2, 290, 22, 'rgba(255,255,255,0.85)');
     this.drawBtn(c, '再挑戰一次（空白鍵）', W / 2 - 125, 330, 250, 52);
@@ -1362,16 +1362,27 @@ const Game = {
     c.restore();
     text(c, '香蕉大王被你的勇氣感動了，', W / 2, 226, 26, '#ffffff');
     text(c, '把香蕉分享給叢林的每一個人！', W / 2, 264, 26, '#ffffff');
-    text(c, `🍌 ${this.run.bananas}　⭐ ${this.run.stars}　💪 ${this.run.kills}`, W / 2, 312, 30, '#7ee8fa');
-    text(c, `⏱ 通關用時 ${this.fmtTime(this.run.totalTime || 0)}` + (Save.data.bestTime && Math.floor(this.run.totalTime || 0) <= Save.data.bestTime ? '　🏅 新紀錄！' : ''), W / 2, 348, 24, '#ffffff');
+    text(c, `🍌 ${this.run.bananas + (this.run._banSpent || 0)}　⭐ ${this.run.stars}　💪 ${this.run.kills}`, W / 2, 304, 30, '#7ee8fa');
+    text(c, `⏱ 通關用時 ${this.fmtTime(this.run.totalTime || 0)}` + (Save.data.bestTime && Math.floor(this.run.totalTime || 0) <= Save.data.bestTime ? '　🏅 新紀錄！' : ''), W / 2, 338, 24, '#ffffff');
+    { /* 七關最佳評級一覽 */
+      const grades = Save.data.bestGrades || {};
+      const gcol = { S: '#ffd23f', A: '#7dff9a', B: '#7ee8fa', C: '#ffb3c1' };
+      for (let i = 0; i < 7; i++) {
+        const gx = W / 2 - 108 + i * 36, gr = grades[i] || '–';
+        c.beginPath(); c.arc(gx, 374, 15, 0, TAU);
+        c.fillStyle = 'rgba(255,255,255,0.14)'; c.fill();
+        c.lineWidth = 2; c.strokeStyle = gcol[gr] || 'rgba(255,255,255,0.4)'; c.stroke();
+        text(c, gr, gx, 381, 18, gcol[gr] || 'rgba(255,255,255,0.6)');
+      }
+    }
     {
       const mx2 = 170, my2 = 448 - Math.abs(Math.sin(this.t * 5)) * 26;
       c.save(); c.globalAlpha = 0.22 * a; c.fillStyle = '#000';
       c.beginPath(); c.ellipse(mx2, 452, 38, 8, 0, 0, TAU); c.fill(); c.restore();
       drawMonkey(c, { x: mx2, y: my2, size: 150, dir: 1, pose: 'win', t: this.t });
     }
-    this.drawBtn(c, '再玩一次（空白鍵）', W / 2 - 125, 390, 250, 52);
-    this.drawBtn(c, '回到標題', W / 2 - 125, 456, 250, 52);
+    this.drawBtn(c, '再玩一次（空白鍵）', W / 2 - 125, 400, 250, 52);
+    this.drawBtn(c, '回到標題', W / 2 - 125, 466, 250, 52);
     c.restore();
     c.restore();
   },
