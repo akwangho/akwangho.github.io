@@ -58,13 +58,13 @@ test('所有鍵盤別名、Enter、數字鍵與存檔例外都安全', () => {
 
 test('暫停選單可用滑鼠繼續、重新開始與回標題', () => {
   const h = fixture();
-  h.Game.state = 'pause'; click(h, 480, 254);
+  h.Game.state = 'pause'; click(h, 480, 245);
   assert.equal(h.Game.state, 'play');
-  h.Game.state = 'pause'; click(h, 480, 304);
+  h.Game.state = 'pause'; click(h, 480, 333);
   assert.equal(h.Game.irisDir, 1);
   advance(h, 1, () => h.Game.state === 'play' && h.Game.irisDir === 0);
   assert.equal(h.Game.state, 'play');
-  h.Game.state = 'pause'; click(h, 480, 354);
+  h.Game.state = 'pause'; click(h, 480, 377);
   advance(h, 1, () => h.Game.state === 'title');
   assert.equal(h.Game.state, 'title');
   advance(h, 1, () => h.Game.irisDir === 0);

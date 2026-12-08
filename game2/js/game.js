@@ -206,11 +206,23 @@ const Game = {
     if (this.run.upg.includes('shield')) this.run.shield = true;
     this.banner = this.lvl.name; this.bannerT = 2.4;
     this.run._stageBan0 = this.run.bananas; this.run._stageBanSpent0 = this.run._banSpent || 0; this.run._stageStar0 = this.run.stars;
+    this.run._stageHearts0 = this.run.hearts; this.run._stageKills0 = this.run.kills || 0; this.run._stageBanLives0 = this.run._banLives || 0;
     this.run._stageElapsed = 0; this.run._stageHurt = false; this.run._flawlessPaid = false;
     if (i > Save.data.unlocked) { Save.data.unlocked = i; Save.save(); }
     A.setTempo(1 + i * 0.05); /* 越後面的關卡音樂越快 */
     this.state = 'play';
     A.playTheme(this.lvl.boss ? 'boss' : this.lvl.biome);
+  },
+  restartStage() { /* 暫停選單「重開本關」：回復本關開始時的愛心/香蕉/星星/擊殺，重新生成本關（同 seed 同佈局） */
+    const r = this.run;
+    r.hearts = r._stageHearts0 ?? r.hearts;
+    r.bananas = r._stageBan0 ?? r.bananas;
+    r._banSpent = r._stageBanSpent0 || 0;
+    r._banLives = r._stageBanLives0 || 0;
+    r.stars = r._stageStar0 ?? r.stars;
+    r.kills = r._stageKills0 ?? 0;
+    const st = r.stage;
+    this.irisTo(() => this.beginStage(st));
   },
   applyUpgrade(id) {
     const r = this.run;
@@ -344,6 +356,9 @@ const Game = {
           this.irisTo(() => this.startAt(i));
           this.updIris(dt); return;
         }
+        if (i > Save.data.unlocked && this.btnHit(Input.click, bx - 24, 458, 48, 34)) {
+          A.sfx.bump(); this.shake(5, 0.25); this.updIris(dt); return; /* 鎖定的關卡：搖晃回應，不要誤觸「開始冒險」 */
+        }
       }
     }
     if (Input.jp || Input.click.edge || Input.fireEdge || Input.dashEdge) {
@@ -361,13 +376,14 @@ const Game = {
     if (Input.pauseEdge) { this.state = 'play'; A.playTheme(this.lvl.boss ? 'boss' : this.lvl.biome); return; }
     if (!Input.click.edge) return;
     const c = Input.click;
-    if (this.btnHit(c, W / 2 - 110, 232, 220, 44)) { this.state = 'play'; A.sfx.click(); A.playTheme(this.lvl.boss ? 'boss' : this.lvl.biome); }
-    else if (this.btnHit(c, W / 2 - 110, 282, 220, 44)) { A.sfx.click(); this.irisTo(() => this.startRun()); }
-    else if (this.btnHit(c, W / 2 - 110, 332, 220, 44)) { A.sfx.click(); this.irisTo(() => { this.state = 'title'; this.bg = buildBackground('jungle'); }); }
-    else if (this.btnHit(c, W / 2 - 205, 392, 190, 40)) this.toggleSetting('music');
-    else if (this.btnHit(c, W / 2 + 15, 392, 190, 40)) this.toggleSetting('sfx');
-    else if (this.btnHit(c, W / 2 - 205, 442, 190, 40)) this.toggleSetting('shake');
-    else if (this.btnHit(c, W / 2 + 15, 442, 190, 40)) this.toggleSetting('flash');
+    if (this.btnHit(c, W / 2 - 110, 224, 220, 42)) { this.state = 'play'; A.sfx.click(); A.playTheme(this.lvl.boss ? 'boss' : this.lvl.biome); }
+    else if (this.btnHit(c, W / 2 - 110, 268, 220, 42)) { A.sfx.click(); this.restartStage(); }
+    else if (this.btnHit(c, W / 2 - 110, 312, 220, 42)) { A.sfx.click(); this.irisTo(() => this.startRun()); }
+    else if (this.btnHit(c, W / 2 - 110, 356, 220, 42)) { A.sfx.click(); this.irisTo(() => { this.state = 'title'; this.bg = buildBackground('jungle'); }); }
+    else if (this.btnHit(c, W / 2 - 205, 408, 190, 38)) this.toggleSetting('music');
+    else if (this.btnHit(c, W / 2 + 15, 408, 190, 38)) this.toggleSetting('sfx');
+    else if (this.btnHit(c, W / 2 - 205, 450, 190, 38)) this.toggleSetting('shake');
+    else if (this.btnHit(c, W / 2 + 15, 450, 190, 38)) this.toggleSetting('flash');
   },
   updClear(dt) {
     this.clearT += dt;
@@ -1264,20 +1280,21 @@ const Game = {
     if (MonkeyArt.ready) { /* 掛在磚塊上休息的小猴 */
       drawMonkey(c, { x: W - 130, y: 236, size: 108, dir: -1, pose: 'hang', t: this.t });
     }
-    this.drawBtn(c, '▶ 繼續遊戲', W / 2 - 110, 232, 220, 44);
-    this.drawBtn(c, '↻ 重新開始', W / 2 - 110, 282, 220, 44);
-    this.drawBtn(c, '🏠 回到標題', W / 2 - 110, 332, 220, 44);
+    this.drawBtn(c, '▶ 繼續遊戲', W / 2 - 110, 224, 220, 42);
+    this.drawBtn(c, '↻ 重開本關', W / 2 - 110, 268, 220, 42);
+    this.drawBtn(c, '🏃 重新開始一趟', W / 2 - 110, 312, 220, 42);
+    this.drawBtn(c, '🏠 回到標題', W / 2 - 110, 356, 220, 42);
     const onoff = b => b ? '開' : '關';
-    this.drawBtn(c, `♪ 音樂：${onoff(A.musicOn)}`, W / 2 - 205, 392, 190, 40, A.musicOn);
-    this.drawBtn(c, `🔊 音效：${onoff(A.sfxOn)}`, W / 2 + 15, 392, 190, 40, A.sfxOn);
-    this.drawBtn(c, `📳 震動：${onoff(Save.data.shake !== false)}`, W / 2 - 205, 442, 190, 40, Save.data.shake !== false);
-    this.drawBtn(c, `✨ 閃光：${onoff(Save.data.flash !== false)}`, W / 2 + 15, 442, 190, 40, Save.data.flash !== false);
+    this.drawBtn(c, `♪ 音樂：${onoff(A.musicOn)}`, W / 2 - 205, 408, 190, 38, A.musicOn);
+    this.drawBtn(c, `🔊 音效：${onoff(A.sfxOn)}`, W / 2 + 15, 408, 190, 38, A.sfxOn);
+    this.drawBtn(c, `📳 震動：${onoff(Save.data.shake !== false)}`, W / 2 - 205, 450, 190, 38, Save.data.shake !== false);
+    this.drawBtn(c, `✨ 閃光：${onoff(Save.data.flash !== false)}`, W / 2 + 15, 450, 190, 38, Save.data.flash !== false);
     const owned = this.run.upg;
     if (owned.length) {
-      text(c, '目前強化', W / 2, 192, 17, 'rgba(255,255,255,0.75)');
+      text(c, '目前強化', W / 2, 176, 17, 'rgba(255,255,255,0.75)');
       owned.forEach((id, i) => {
         const u = UPGRADES.find(q => q.id === id);
-        if (u) text(c, u.icon, W / 2 + (i - (owned.length - 1) / 2) * 42, 218, 23, '#ffffff');
+        if (u) text(c, u.icon, W / 2 + (i - (owned.length - 1) / 2) * 42, 200, 23, '#ffffff');
       });
     }
     { /* 本關紀錄 */
