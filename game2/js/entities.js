@@ -52,6 +52,16 @@ function findVine(G, cx, cy) {
   return null;
 }
 /* ---- 問號磚：上升撞擊觸發（oneWay 平台不擋上升，這裡手動偵測） ---- */
+/* 頂磚殺敵：站在這塊磚上的敵人被震死（瑪利歐式） */
+function bumpEnemiesOnBlock(G, qb) {
+  for (const e of G.enemies) {
+    if (!e.alive) continue;
+    const feet = e.y + e.h, ecx = e.x + e.w / 2;
+    if (Math.abs(feet - qb.y) > 8 || ecx < qb.x - 8 || ecx > qb.x + qb.w + 8) continue;
+    if (e.type === 'boss') damageBoss(G, e);
+    else killEnemy(G, e);
+  }
+}
 /* 頂出問號磚內容（頭撞或踐踏都適用） */
 function popQBlock(G, qb) {
   if (!qb || qb.used || qb.gone || qb.content === 'brick') return;
@@ -73,6 +83,7 @@ function popQBlock(G, qb) {
     G.burst(cx, qb.y - 24, 8, '#ffd23f', 'spark');
     A.sfx.coin(3);
   }
+  bumpEnemiesOnBlock(G, qb);
 }
 /* 碎磚：移除碰撞平台並噴出磚塊碎片 */
 function breakBlock(G, qb) {
@@ -92,7 +103,7 @@ function bumpQBlocks(p, G, prevVy) {
   for (const qb of G.lvl.qblocks) {
     if (qb.gone || qb.used && qb.content !== 'brick') continue;
     if (!overlap(head, { x: qb.x, y: qb.y, w: qb.w, h: qb.h })) continue;
-    if (qb.content === 'brick') { breakBlock(G, qb); G.shake(3, 0.1); }
+    if (qb.content === 'brick') { bumpEnemiesOnBlock(G, qb); breakBlock(G, qb); G.shake(3, 0.1); }
     else popQBlock(G, qb);
   }
 }
@@ -120,6 +131,11 @@ function doJump(p, G) {
 function updatePlayer(p, dt, G) {
   const run = G.run, u = run.upg;
   p.inv -= dt; p.dashCd -= dt; p.fireCd -= dt; p.vineCd -= dt;
+  p.starT = Math.max(0, (p.starT || 0) - dt); /* 星星無敵倒數 */
+  if (p.starT > 0 && chance(dt * 18)) { /* 無敵星星的彩虹火花尾 */
+    const cols = ['#ff5c7a', '#ffd23f', '#7ee8fa', '#b6ff7e'];
+    G.parts.push({ kind: 'spark', x: p.x + p.w / 2 + rand(-16, 16), y: p.y + p.h / 2 + rand(-20, 20), vx: rand(-40, 40), vy: rand(-60, 10), life: 0.35, maxLife: 0.35, size: 5, color: cols[(Math.random() * 4) | 0], rot: 0, vr: 0 });
+  }
   p.squash = Math.max(0, p.squash - dt * 2.2);
   p.stretch = Math.max(0, p.stretch - dt * 2.2);
   /* ---- 藤蔓攀爬（官方「爬藤」姿態） ---- */
@@ -317,7 +333,7 @@ function poundShock(G, p) {
 /* ---- 玩家受傷（含星星護盾） ---- */
 function damagePlayer(G, srcX) {
   const p = G.player;
-  if (p.inv > 0 || p.dashT > 0 || G.state !== 'play') return false;
+  if (p.inv > 0 || p.starT > 0 || p.dashT > 0 || G.state !== 'play') return false; /* 星星無敵中不受傷 */
   if (G.run.shield) {
     G.run.shield = false; p.inv = 1.0;
     A.sfx.shieldHit(); G.flash('#7ee8fa', 0.3); G.shake(5, 0.2);
@@ -659,6 +675,7 @@ function damageBoss(G, e) {
   if (e.hp === 3 && !e.rageShown) { /* 二階段演出：只觸發一次 */
     e.rageShown = true;
     A.sfx.bossRoar(); G.shake(14, 0.5); G.flash('#ffb3ba', 0.25);
+    A.setTempo(Math.min(1.5, (A._tempoMul || 1) + 0.3)); /* 狂暴：音樂加速 */
     G.float(e.x + e.w / 2, e.y - 12, '魔王生氣了！💢', '#ff8f8f');
     G.burst(e.x + e.w / 2, e.y + 40, 20, '#ff9f43', 'spark');
   }
@@ -702,7 +719,10 @@ function updateProj(pr, dt, G) {
     }
     for (const pl of G.lvl.plats) {
       if (pr.x > pl.x && pr.x < pl.x + pl.w && pr.y > pl.y && pr.y < pl.y + pl.h) {
-        pr.life = 0; G.burst(pr.x, pr.y, 6, '#ffd32a', 'spark'); break;
+        pr.life = 0;
+        if (pl.qb && pl.qb.content === 'brick') { breakBlock(G, pl.qb); G.burst(pr.x, pr.y, 6, '#c96f4a', 'dust'); }
+        else G.burst(pr.x, pr.y, 6, '#ffd32a', 'spark');
+        break;
       }
     }
   } else if (pr.kind === 'nut') {

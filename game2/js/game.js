@@ -465,6 +465,11 @@ const Game = {
       if (!e.alive) continue;
       const eb = { x: e.x + 4, y: e.y + 4, w: Math.max(8, e.w - 8), h: Math.max(8, e.h - 6) };
       if (!overlap(p, eb)) continue;
+      if (p.starT > 0) { /* 星星無敵：碰到就消滅（魔王扣 1 血） */
+        if (e.type === 'boss') damageBoss(this, e);
+        else killEnemy(this, e);
+        continue;
+      }
       const stomping = p.vy > 120 && (p.y + p.h) - e.y < e.h * 0.62;
       if (e.type === 'boss') {
         if (stomping) {
@@ -624,8 +629,9 @@ const Game = {
         A.sfx.heart(); this.burst(it.x, it.y, 10, '#ff7eb0', 'spark');
       } else if (it.type === 'star') {
         this.run.stars++;
+        this.player.starT = 6; /* 星星無敵 6 秒：碰到敵人直接消滅 */
         A.sfx.power(); this.flash('#ffd23f', 0.22);
-        this.float(it.x, it.y - 16, '星星！', '#ffd23f');
+        this.float(it.x, it.y - 16, '星星！無敵衝刺！⭐', '#ffd23f');
         this.burst(it.x, it.y, 16, '#ffd23f', 'pop');
       } else if (it.type === 'balloon') {
         /* 汽球：戳破換香蕉（幸運香蕉加倍） */
@@ -1045,6 +1051,7 @@ const Game = {
       }
       /* 剛發射火球：舉手投擲姿 */
       if (p.fireCd > 0.24 && (pose === 'idle' || pose === 'walk' || pose === 'run')) pose = 'shoot';
+      if (p.starT > 0) { c.save(); c.filter = 'hue-rotate(' + ((this.t * 420) % 360).toFixed(0) + 'deg)'; } /* 無敵星星彩虹色 */
       drawMonkey(c, {
         x: cx, y: bottom, size: 118, dir: p.face,
         pose, phase, t: this.t,
@@ -1055,6 +1062,7 @@ const Game = {
           : (p.ground && Math.abs(p.vx) <= 30 ? 0 : clamp(p.vx / 1600, -0.14, 0.14))),
         blink: ((this.t + 0.6) % 3.6) < 0.13
       });
+      if (p.starT > 0) { c.filter = 'none'; c.restore(); }
     }
     if (this.run.shield) {
       c.save();
