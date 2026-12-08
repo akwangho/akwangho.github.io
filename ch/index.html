@@ -30,16 +30,14 @@
 html{-webkit-text-size-adjust:100%}
 body{
   font-family:"Noto Sans TC","PingFang TC","Hiragino Sans TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,sans-serif;
-  background:var(--paper); color:var(--ink); line-height:1.85;
-  font-size:19px;
-  padding-bottom:60px; -webkit-tap-highlight-color:transparent;
+  background:var(--paper); color:var(--ink); line-height:1.8;
+  font-size:19px; padding-bottom:60px; -webkit-tap-highlight-color:transparent;
   background-image:radial-gradient(circle at 12% 0%, rgba(47,143,122,.06), transparent 45%),
                    radial-gradient(circle at 92% 4%, rgba(185,121,26,.07), transparent 40%);
 }
-@media (min-width: 1024px){ body{ font-size:20px; } }
+@media (min-width:1024px){ body{font-size:20px} }
 
-/* ── header ───────────────────────────── */
-header{padding:40px 22px 30px;text-align:center;border-bottom:1px solid var(--line)}
+header{padding:44px 22px 32px;text-align:center;border-bottom:1px solid var(--line)}
 .eyebrow{
   display:inline-block;font-size:.78rem;letter-spacing:.18em;font-weight:800;
   color:var(--jade);background:var(--jade-soft);border-radius:999px;
@@ -49,467 +47,105 @@ header h1{font-size:clamp(1.9rem,6.5vw,2.8rem);font-weight:900;letter-spacing:.0
 header h1 .accent{color:var(--jade)}
 header p{margin-top:12px;font-size:1rem;color:var(--ink-soft);line-height:1.7}
 
-.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.wrap{max-width:880px;margin:0 auto;padding:0 22px}
 
-/* ── notice ───────────────────────────── */
-.notice{
-  margin:28px auto 0;background:var(--card);border:1px solid var(--line);
-  border-left:5px solid var(--jade);border-radius:14px;padding:20px 22px;
-  font-size:.95rem;color:var(--ink-soft);box-shadow:var(--shadow);
-}
-.notice strong{color:var(--ink)}
-.notice a{color:var(--jade);text-decoration:none;border-bottom:1px dotted currentColor}
-.notice .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:.88rem}
-.notice .legend span{display:inline-flex;align-items:center;gap:7px}
-.swatch{width:12px;height:12px;border-radius:3px;display:inline-block}
-.swatch.new{background:var(--amber)}
-.swatch.done{background:var(--jade)}
+/* ── entry list ───────────────────────── */
+.entries{list-style:none;margin-top:34px;display:flex;flex-direction:column;gap:16px}
 
-/* ── list ─────────────────────────────── */
-.list{display:grid;grid-template-columns:1fr;gap:18px;margin-top:26px}
-@media (min-width:1180px){ .list{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.entry{
+  display:flex;align-items:center;gap:20px;text-decoration:none;color:inherit;
+  background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);
+  padding:20px 24px;box-shadow:var(--shadow);
+  transition:border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.entry:hover,.entry:focus-visible{
+  border-color:var(--jade);transform:translateY(-2px);
+  box-shadow:0 6px 14px rgba(90,75,50,.1),0 18px 34px rgba(90,75,50,.09);
+  outline:none;
+}
 
-.word{
-  position:relative;background:var(--card);border:1px solid var(--line);
-  border-radius:var(--r);padding:24px 26px 22px;box-shadow:var(--shadow);
+.date{
+  flex:0 0 auto;width:86px;text-align:center;padding:10px 6px;
+  background:var(--jade-soft);border-radius:14px;
 }
-.word::before{
-  content:"";position:absolute;inset:0 0 auto 0;height:4px;
-  border-radius:var(--r) var(--r) 0 0;
-  background:linear-gradient(90deg,var(--jade),var(--amber));
-}
-.word.done::before{background:linear-gradient(90deg,var(--jade),#9fd3c6)}
+.date .m{display:block;font-size:1.5rem;font-weight:900;color:var(--jade);line-height:1.15;letter-spacing:.02em}
+.date .y{display:block;font-size:.76rem;font-weight:700;color:var(--jade);opacity:.75;letter-spacing:.08em;margin-top:2px}
 
-.word-top{display:flex;align-items:flex-start;gap:16px}
-.num{
-  flex:0 0 auto;width:34px;height:34px;border-radius:50%;
-  background:var(--jade-soft);color:var(--jade);
-  font-size:.9rem;font-weight:900;display:flex;align-items:center;justify-content:center;
-  margin-top:8px;font-variant-numeric:tabular-nums;
-}
-.term{flex:1 1 auto;min-width:0}
-.term .zi{font-size:2.1rem;font-weight:900;letter-spacing:.12em;line-height:1.25}
-.term .zhuyin{display:block;font-size:1rem;color:var(--ink-soft);letter-spacing:.06em;margin-top:4px}
-.tag{
-  flex:0 0 auto;font-size:.74rem;font-weight:800;letter-spacing:.06em;
-  border-radius:999px;padding:4px 12px;margin-top:8px;white-space:nowrap;
-}
-.tag.new{color:var(--amber);background:var(--amber-soft)}
-.tag.done{color:var(--jade);background:var(--jade-soft)}
-
-.def{margin-top:16px;font-size:1.12rem;font-weight:600;line-height:1.85}
-.def .label{
-  display:inline-block;font-size:.8rem;font-weight:800;color:var(--jade);
-  border:1.5px solid currentColor;border-radius:6px;padding:0 7px;margin-right:8px;vertical-align:2px;
-}
-.def .sense{font-size:.85rem;font-weight:800;color:var(--amber);margin-right:3px}
-.def .alt{display:block;margin-top:6px;font-size:.88rem;font-weight:500;color:var(--ink-soft)}
-.eg{margin-top:12px;padding-left:16px;border-left:3px solid var(--line);font-size:1rem;color:var(--ink-soft)}
-.eg .label{font-weight:800;color:var(--amber);margin-right:6px}
-.src{margin-top:14px;font-size:.82rem;color:var(--ink-soft)}
-.src a{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor}
-.src a:hover{color:var(--jade)}
-
-/* ── toc ──────────────────────────────── */
-.toc{margin-top:32px}
-.toc h2{font-size:.82rem;letter-spacing:.2em;color:var(--ink-soft);font-weight:800;margin-bottom:12px}
-.toc-grid{display:grid;grid-template-columns:1fr;gap:14px}
-@media (min-width:820px){ .toc-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
-.toc-card{
-  display:block;position:relative;text-decoration:none;color:inherit;
-  background:var(--card);border:1.5px solid var(--line);border-radius:18px;
-  padding:20px 22px;box-shadow:var(--shadow);
-  transition:border-color .12s ease,transform .12s ease;
-}
-.toc-card:hover,.toc-card:focus-visible{border-color:var(--jade);transform:translateY(-1px);outline:none}
-.toc-kicker{
+.body{flex:1 1 auto;min-width:0}
+.kicker{
   display:inline-block;font-size:.74rem;font-weight:800;letter-spacing:.08em;
-  color:var(--jade);background:var(--jade-soft);border-radius:999px;padding:3px 10px;
+  color:var(--amber);background:var(--amber-soft);border-radius:999px;padding:3px 11px;
 }
-.toc-card strong{display:block;font-size:1.35rem;font-weight:900;letter-spacing:.03em;margin-top:9px}
-.toc-meta{display:block;font-size:.85rem;color:var(--ink-soft);line-height:1.7;margin-top:5px}
-.toc-go{display:inline-block;margin-top:9px;font-size:.85rem;font-weight:800;color:var(--amber)}
-.section-head{margin-top:50px;padding-top:26px;border-top:1px solid var(--line)}
-.section-head h2{font-size:1.6rem;font-weight:900;letter-spacing:.04em}
-.section-head p{color:var(--ink-soft);font-size:.95rem;margin-top:4px}
-#yuci{scroll-margin-top:16px}
+.body strong{display:block;font-size:1.3rem;font-weight:900;letter-spacing:.03em;margin-top:8px;line-height:1.4}
+.meta{display:block;font-size:.86rem;color:var(--ink-soft);line-height:1.65;margin-top:4px}
 
-/* ── footer ───────────────────────────── */
-footer{max-width:1120px;margin:52px auto 0;padding:0 22px;text-align:center;font-size:.82rem;color:var(--ink-soft)}
+.go{flex:0 0 auto;font-size:1.5rem;color:#c9c2b2;transition:color .15s, transform .15s}
+.entry:hover .go{color:var(--jade);transform:translateX(3px)}
+
+footer{max-width:880px;margin:48px auto 0;padding:0 22px;text-align:center;font-size:.82rem;color:var(--ink-soft)}
 footer a{color:var(--jade);text-decoration:none}
 
+@media (max-width:560px){
+  .entry{gap:14px;padding:16px 16px}
+  .date{width:66px;padding:8px 4px}
+  .date .m{font-size:1.2rem}
+  .body strong{font-size:1.12rem}
+}
+
 @media print{
-  body{background:#fff;color:#000;padding:0;font-size:12pt}
-  header{padding:10px 0;border:none}
-  .notice{box-shadow:none}
-  .list{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .word{break-inside:avoid;box-shadow:none}
+  body{background:#fff;color:#000}
+  .entry{box-shadow:none;break-inside:avoid}
 }
 </style>
 </head>
 <body>
 
 <header>
-  <span class="eyebrow">南一國語 五乙 · 學習資料</span>
+  <span class="eyebrow">南一國語 五乙</span>
   <h1>國語<span class="accent">學習資料</span></h1>
-  <p>生字成語／語詞對照表、語詞解釋，兩個主題都在這裡<br>釋義以教育部《重編國語辭典修訂本》為第一優先</p>
+  <p>依日期排列，新的在上面<br>點一項就可以開始複習</p>
 </header>
 
 <div class="wrap">
 
-  <nav class="toc" aria-labelledby="toc-title">
-    <h2 id="toc-title">目錄</h2>
-    <div class="toc-grid">
-      <a class="toc-card" href="shengzi.html">
-        <span class="toc-kicker">生字 · 18 字</span>
-        <strong>生字成語／語詞對照表</strong>
-        <span class="toc-meta">第 33–35 頁 · a 成語／b 四字語詞／c 語詞<br>建立於 2026-12-07 18:59</span>
-        <span class="toc-go">開啟 →</span>
+  <ol class="entries">
+
+    <li>
+      <a class="entry" href="2026-12-08-vocabulary-definitions.html">
+        <span class="date">
+          <span class="m">12/08</span>
+          <span class="y">2026</span>
+        </span>
+        <span class="body">
+          <span class="kicker">語詞解釋 · 24 個語詞</span>
+          <strong>語詞解釋（含 9 個新補充）</strong>
+          <span class="meta">依課本照片順序 · 注音、釋義、例句與教育部辭典連結</span>
+        </span>
+        <span class="go">›</span>
       </a>
-      <a class="toc-card" href="#yuci">
-        <span class="toc-kicker">語詞 · 24 個</span>
-        <strong>語詞解釋</strong>
-        <span class="toc-meta">依課本照片順序 · 含 9 個新補充<br>建立於 2026-12-02 20:33</span>
-        <span class="toc-go">跳到本頁 ↓</span>
+    </li>
+
+    <li>
+      <a class="entry" href="2026-12-07-shengzi.html">
+        <span class="date">
+          <span class="m">12/07</span>
+          <span class="y">2026</span>
+        </span>
+        <span class="body">
+          <span class="kicker">生字 · 18 字</span>
+          <strong>生字成語／語詞對照表</strong>
+          <span class="meta">第 33–35 頁 · a 成語／b 四字語詞／c 語詞</span>
+        </span>
+        <span class="go">›</span>
       </a>
-    </div>
-  </nav>
+    </li>
 
-  <section id="yuci">
-  <div class="section-head">
-    <h2>語詞解釋</h2>
-    <p>依課本照片順序排列，共 24 個語詞；釋義以《重編國語辭典修訂本》為第一優先。</p>
-  </div>
-
-  <div class="notice">
-    <strong>這頁補了 9 個原本還沒寫的語詞：</strong>爭執、慰問、畢業、相聚、翻修、磊落、坦誠、區分、敵對（標示「新補充」）。其餘 15 個是已經寫好的，放在原本的位置一起對照。<br>
-    新補充的釋義取自 <a href="https://dict.revised.moe.edu.tw/" target="_blank" rel="noopener">教育部《重編國語辭典修訂本》</a>；例句若該典只有古文書證，才改用《國語辭典簡編本》或改寫成白話句。
-    <div class="legend">
-      <span><i class="swatch new"></i>新補充（查字典補上）</span>
-      <span><i class="swatch done"></i>已完成（原本寫好的）</span>
-    </div>
-  </div>
-
-  <div class="list">
-
-    <!-- 照片 1 -->
-    <article class="word done">
-      <div class="word-top">
-        <span class="num">1</span>
-        <div class="term">
-          <div class="zi">記仇</div>
-          <span class="zhuyin">ㄐㄧˋ　ㄔㄡˊ　jì chóu</span>
-        </div>
-        <span class="tag done">已完成</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>把仇恨記在心裡。</p>
-    </article>
-
-    <article class="word done">
-      <div class="word-top">
-        <span class="num">2</span>
-        <div class="term">
-          <div class="zi">規勸</div>
-          <span class="zhuyin">ㄍㄨㄟ　ㄑㄩㄢˋ　guī quàn</span>
-        </div>
-        <span class="tag done">已完成</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>鄭重地勸人改過。</p>
-    </article>
-
-    <article class="word done">
-      <div class="word-top">
-        <span class="num">3</span>
-        <div class="term">
-          <div class="zi">鬧彆扭</div>
-          <span class="zhuyin">ㄋㄠˋ　ㄅㄧㄝˋ　˙ㄋㄧㄡ　nào biè niu</span>
-        </div>
-        <span class="tag done">已完成</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>因意見不合而採取不合作的態度。</p>
-    </article>
-
-    <article class="word done">
-      <div class="word-top">
-        <span class="num">4</span>
-        <div class="term">
-          <div class="zi">擔心</div>
-          <span class="zhuyin">ㄉㄢ　ㄒㄧㄣ　dān xīn</span>
-        </div>
-        <span class="tag done">已完成</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>掛念、不放心。</p>
-    </article>
-
-    <article class="word done">
-      <div class="word-top">
-        <span class="num">5</span>
-        <div class="term">
-          <div class="zi">陣營</div>
-          <span class="zhuyin">ㄓㄣˋ　ㄧㄥˊ　zhèn yíng</span>
-        </div>
-        <span class="tag done">已完成</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>因共同的目標或利益而結合的團體。</p>
-    </article>
-
-    <article class="word done">
-      <div class="word-top">
-        <span class="num">6</span>
-        <div class="term">
-          <div class="zi">究竟</div>
-          <span class="zhuyin">ㄐㄧㄡˋ　ㄐㄧㄥˋ　jiù jìng</span>
-        </div>
-        <span class="tag done">已完成</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>到底。</p>
-    </article>
-
-    <article class="word done">
-      <div class="word-top">
-        <span class="num">7</span>
-        <div class="term">
-          <div class="zi">閒事</div>
-          <span class="zhuyin">ㄒㄧㄢˊ　ㄕˋ　xián shì</span>
-        </div>
-        <span class="tag done">已完成</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>與自己不相干的事。</p>
-    </article>
-
-    <!-- 照片 2 -->
-    <article class="word done">
-      <div class="word-top">
-        <span class="num">8</span>
-        <div class="term">
-          <div class="zi">情誼</div>
-          <span class="zhuyin">ㄑㄧㄥˊ　ㄧˋ　qíng yì</span>
-        </div>
-        <span class="tag done">已完成</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>人與人之間彼此關懷的感情。</p>
-    </article>
-
-    <article class="word done">
-      <div class="word-top">
-        <span class="num">9</span>
-        <div class="term">
-          <div class="zi">互相</div>
-          <span class="zhuyin">ㄏㄨˋ　ㄒㄧㄤ　hù xiāng</span>
-        </div>
-        <span class="tag done">已完成</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>指彼此平等對待的關係。</p>
-    </article>
-
-    <article class="word done">
-      <div class="word-top">
-        <span class="num">10</span>
-        <div class="term">
-          <div class="zi">聯繫</div>
-          <span class="zhuyin">ㄌㄧㄢˊ　ㄒㄧˋ　lián xì</span>
-        </div>
-        <span class="tag done">已完成</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>聯絡。</p>
-    </article>
-
-    <article class="word done">
-      <div class="word-top">
-        <span class="num">11</span>
-        <div class="term">
-          <div class="zi">結伴</div>
-          <span class="zhuyin">ㄐㄧㄝˊ　ㄅㄢˋ　jié bàn</span>
-        </div>
-        <span class="tag done">已完成</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>互相結成同伴。</p>
-    </article>
-
-    <article class="word done">
-      <div class="word-top">
-        <span class="num">12</span>
-        <div class="term">
-          <div class="zi">一鍋</div>
-          <span class="zhuyin">ㄧ　ㄍㄨㄛ　yī guō</span>
-        </div>
-        <span class="tag done">已完成</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>量詞，計算鍋子盛裝食物或水的單位。</p>
-    </article>
-
-    <article class="word done">
-      <div class="word-top">
-        <span class="num">13</span>
-        <div class="term">
-          <div class="zi">郊遊</div>
-          <span class="zhuyin">ㄐㄧㄠ　ㄧㄡˊ　jiāo yóu</span>
-        </div>
-        <span class="tag done">已完成</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>到郊外遊覽。</p>
-    </article>
-
-    <article class="word done">
-      <div class="word-top">
-        <span class="num">14</span>
-        <div class="term">
-          <div class="zi">討論</div>
-          <span class="zhuyin">ㄊㄠˇ　ㄌㄨㄣˋ　tǎo lùn</span>
-        </div>
-        <span class="tag done">已完成</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>互相探討研究，以尋求結論。</p>
-    </article>
-
-    <!-- 照片 3 -->
-    <article class="word">
-      <div class="word-top">
-        <span class="num">15</span>
-        <div class="term">
-          <div class="zi">爭執</div>
-          <span class="zhuyin">ㄓㄥ　ㄓˊ　zhēng zhí</span>
-        </div>
-        <span class="tag new">新補充</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>各執己見，不肯相讓。</p>
-      <p class="eg"><span class="label">例句</span>人與人之間若能互相關懷、互相信賴，許多爭執自然消弭於無形。（簡編本例句）</p>
-      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=117319" target="_blank" rel="noopener">重編國語辭典修訂本 · 爭執</a></p>
-    </article>
-
-    <article class="word">
-      <div class="word-top">
-        <span class="num">16</span>
-        <div class="term">
-          <div class="zi">慰問</div>
-          <span class="zhuyin">ㄨㄟˋ　ㄨㄣˋ　wèi wèn</span>
-        </div>
-        <span class="tag new">新補充</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>安慰問候。<span class="alt">重編本另註：也作「慰存」。</span></p>
-      <p class="eg"><span class="label">例句</span>閒暇時，她常和朋友到養老院慰問老人。（簡編本例句）</p>
-      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=161433" target="_blank" rel="noopener">重編國語辭典修訂本 · 慰問</a></p>
-    </article>
-
-    <article class="word">
-      <div class="word-top">
-        <span class="num">17</span>
-        <div class="term">
-          <div class="zi">畢業</div>
-          <span class="zhuyin">ㄅㄧˋ　ㄧㄝˋ　bì yè</span>
-        </div>
-        <span class="tag new">新補充</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>在學校或訓練班修完全部的課程。<span class="alt">重編本另有第二義：籃球五次犯滿，戲稱為「畢業」。</span></p>
-      <p class="eg"><span class="label">例句</span>哥哥今年要從國小畢業了，全家人都替他高興。（補充例句）</p>
-      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=18012" target="_blank" rel="noopener">重編國語辭典修訂本 · 畢業</a></p>
-    </article>
-
-    <article class="word">
-      <div class="word-top">
-        <span class="num">18</span>
-        <div class="term">
-          <div class="zi">相聚</div>
-          <span class="zhuyin">ㄒㄧㄤ　ㄐㄩˋ　xiāng jù</span>
-        </div>
-        <span class="tag new">新補充</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>彼此會合。</p>
-      <p class="eg"><span class="label">例句</span>我長年在外工作，只有逢年過節才會返鄉與家人相聚。（簡編本例句）</p>
-      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=109577" target="_blank" rel="noopener">重編國語辭典修訂本 · 相聚</a></p>
-    </article>
-
-    <article class="word">
-      <div class="word-top">
-        <span class="num">19</span>
-        <div class="term">
-          <div class="zi">翻修</div>
-          <span class="zhuyin">ㄈㄢ　ㄒㄧㄡ　fān xiū</span>
-        </div>
-        <span class="tag new">新補充</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>重新修造。</p>
-      <p class="eg"><span class="label">例句</span>這座廟宇經過翻修後，頓時煥然一新。（重編本例句）</p>
-      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=34788" target="_blank" rel="noopener">重編國語辭典修訂本 · 翻修</a></p>
-    </article>
-
-    <article class="word">
-      <div class="word-top">
-        <span class="num">20</span>
-        <div class="term">
-          <div class="zi">磊落</div>
-          <span class="zhuyin">ㄌㄟˇ　ㄌㄨㄛˋ　lěi luò</span>
-        </div>
-        <span class="tag new">新補充</span>
-      </div>
-      <p class="def"><span class="label">釋義</span><span class="sense">③</span>形容胸懷坦蕩，心地光明。<span class="alt">重編本共收四義：①山高大的樣子 ②眾多錯雜的樣子 ③胸懷坦蕩 ④容儀俊偉；課文用的是第③義。</span></p>
-      <p class="eg"><span class="label">例句</span>他行事光明磊落，絕不做偷偷摸摸的勾當。（簡編本例句）</p>
-      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=59792" target="_blank" rel="noopener">重編國語辭典修訂本 · 磊落</a></p>
-    </article>
-
-    <article class="word done">
-      <div class="word-top">
-        <span class="num">21</span>
-        <div class="term">
-          <div class="zi">音訊</div>
-          <span class="zhuyin">ㄧㄣ　ㄒㄩㄣˋ　yīn xùn</span>
-        </div>
-        <span class="tag done">已完成</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>消息。</p>
-    </article>
-
-    <!-- 照片 4 -->
-    <article class="word">
-      <div class="word-top">
-        <span class="num">22</span>
-        <div class="term">
-          <div class="zi">坦誠</div>
-          <span class="zhuyin">ㄊㄢˇ　ㄔㄥˊ　tǎn chéng</span>
-        </div>
-        <span class="tag new">新補充</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>坦白真誠。</p>
-      <p class="eg"><span class="label">例句</span>朋友之間，就是要肝膽相照、坦誠相見。（重編本例句）</p>
-      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=51272" target="_blank" rel="noopener">重編國語辭典修訂本 · 坦誠</a></p>
-    </article>
-
-    <article class="word">
-      <div class="word-top">
-        <span class="num">23</span>
-        <div class="term">
-          <div class="zi">區分</div>
-          <span class="zhuyin">ㄑㄩ　ㄈㄣ　qū fēn</span>
-        </div>
-        <span class="tag new">新補充</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>區別劃分。<span class="alt">重編本相似詞：劃分。</span></p>
-      <p class="eg"><span class="label">例句</span>這對雙胞胎姊妹長得實在太像了，連親戚朋友都無法區分。（簡編本例句）</p>
-      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=103005" target="_blank" rel="noopener">重編國語辭典修訂本 · 區分</a></p>
-    </article>
-
-    <article class="word">
-      <div class="word-top">
-        <span class="num">24</span>
-        <div class="term">
-          <div class="zi">敵對</div>
-          <span class="zhuyin">ㄉㄧˊ　ㄉㄨㄟˋ　dí duì</span>
-        </div>
-        <span class="tag new">新補充</span>
-      </div>
-      <p class="def"><span class="label">釋義</span>彼此因利害相衝突，或所據立場不同，而採取的一種對抗，甚或仇視的態度。<span class="alt">重編本相反詞：親善、友好。</span></p>
-      <p class="eg"><span class="label">例句</span>辯論比賽時，敵對的雙方必須保持優良的風度。（重編本例句）</p>
-      <p class="src">來源：<a href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=44993" target="_blank" rel="noopener">重編國語辭典修訂本 · 敵對</a></p>
-    </article>
-
-  </div>
-  </section>
+  </ol>
 
 </div>
 
 <footer>
-  <p>主要來源：<a href="https://dict.revised.moe.edu.tw/" target="_blank" rel="noopener">教育部《重編國語辭典修訂本》</a> ／ 例句補充：<a href="https://dict.concised.moe.edu.tw/" target="_blank" rel="noopener">《國語辭典簡編本》</a></p>
-  <p><a href="shengzi.html">生字成語／語詞對照表 →</a></p>
+  <p>釋義來源：<a href="https://dict.revised.moe.edu.tw/" target="_blank" rel="noopener">教育部《重編國語辭典修訂本》</a></p>
 </footer>
 
 </body>

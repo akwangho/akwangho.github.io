@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""檢查 ch/shengzi.html 的選項是否用到課本禁用詞。
+"""檢查 ch/2026-12-07-shengzi.html 的選項是否用到課本禁用詞。
 
 用法：
     python3 ch/skills/shengzi-lookup/check_exclusions.py
@@ -16,7 +16,7 @@ import re
 import sys
 
 BASE = pathlib.Path(__file__).resolve().parent
-HTML_PATH = BASE.parents[1] / "shengzi.html"
+HTML_PATH = BASE.parents[1] / "2026-12-07-shengzi.html"
 EX_PATH = BASE / "exclusions.md"
 
 
