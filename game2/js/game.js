@@ -457,12 +457,16 @@ const Game = {
     this.updAmbient(dt);
     this.updIris(dt);
     this.bannerT -= dt;
-    if (p.y > 780) { /* 掉進洞裡：扣 1 愛心並回到檢查點 */
-      this.run.hearts--;
-      this.run._stageHurt = true;
-      A.sfx.hurt(); this.flash('#ff5e7a', 0.3); this.shake(8, 0.3);
-      if (this.run.hearts <= 0) { this.startDying(); return; }
-      this.float(p.x + 23, p.y, '小心缺口！', '#7ee8fa');
+    if (p.y > 780) { /* 掉進洞裡：扣 1 愛心並回到檢查點（星星無敵中不扣心） */
+      if ((p.starT || 0) > 0) {
+        this.float(p.x + 23, p.y, '星星保護你！⭐', '#ffd23f');
+      } else {
+        this.run.hearts--;
+        this.run._stageHurt = true;
+        A.sfx.hurt(); this.flash('#ff5e7a', 0.3); this.shake(8, 0.3);
+        if (this.run.hearts <= 0) { this.startDying(); return; }
+        this.float(p.x + 23, p.y, '小心缺口！', '#7ee8fa');
+      }
       p.x = this.respawn.x; p.y = this.respawn.y - p.h;
       p.vx = 0; p.vy = 0; p.inv = 2; p.dashT = 0; p.onVine = null;
       this.cam.floorY = this.respawn.y; this.cam.lookAhead = 0;

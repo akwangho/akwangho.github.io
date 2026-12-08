@@ -347,6 +347,12 @@ function poundShock(G, p) {
     if (e.type === 'boss') damageBoss(G, e);
     else killEnemy(G, e);
   }
+  for (const pr of G.projs) { /* 衝擊波掃除近身敵方投射物 */
+    if (pr.life <= 0 || pr.kind === 'fire') continue;
+    if (Math.abs(pr.x - cx) > 150 || pr.y < feet - 110 || pr.y > feet + 26) continue;
+    pr.life = 0;
+    G.burst(pr.x, pr.y, 6, '#e8d8b0', 'spark');
+  }
   for (const qb of G.lvl.qblocks) { /* 衝擊波連鎖：附近的磚塊碎裂、問號磚頂出內容 */
     if (qb.gone || (qb.used && qb.content !== 'brick')) continue;
     const qcx = qb.x + qb.w / 2;
