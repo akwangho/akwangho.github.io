@@ -267,6 +267,11 @@ function updatePlayer(p, dt, G) {
   if (p.ground && Math.abs(p.vx) < 12 && !Input.left && !Input.right && p.dashT <= 0) p.idleT += dt;
   else p.idleT = 0;
   if (p.ground) { p.airT = 0; } else { p.airT += dt; }
+  if (r.ceil && prevVy < -520 && !p.pounded) { /* 用力撞到天花板：星星火花 + 小震 */
+    G.burst(p.x + p.w / 2, p.y + 2, 6, '#ffd23f', 'spark');
+    A.sfx.bump();
+    G.shake(1.5, 0.05);
+  }
   if (p.ground && prevVy > 500) {
     p.squash = 0.16;
     const dustN = Math.min(18, Math.round(prevVy / 90)); /* 落地越重、揚塵越多 */
@@ -696,8 +701,18 @@ function killEnemy(G, e) {
   G.burst(cx, cy, 12, ENEMY_COLOR[e.type] || '#fff', 'pop');
   G.run.bananas += 2;
   G.float(cx, e.y - 8, '+2', '#ffd23f');
+  if (e.golden) { /* 金色稀有敵人：額外 +5 香蕉 */
+    G.run.bananas += 5;
+    G.float(cx, e.y - 30, '金色敵人！+5🍌', '#ffd23f');
+    G.burst(cx, cy, 10, '#ffd23f', 'spark');
+  }
   A.sfx.stomp(1 + (G.airStomps || 0) * 0.14); /* 連擊越高、踩踏音越高 */
   if (chance(0.22)) G.items.push(makeItem('heart', cx, cy - 6));
+}
+/* 敵人出場縮放：0→1 在 0.25 秒內放大（老敵人 age 未計時視為全尺寸） */
+function spawnScale(e) {
+  if (e.age == null) return 1;
+  return Math.min(1, Math.max(0, e.age / 0.25));
 }
 /* ---- 道具 ---- */
 function makeItem(type, x, y) {

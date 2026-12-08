@@ -359,7 +359,8 @@ function generateLevel(idx, seedBase) {
   lvl.goal = { x: goalSpot.x, y: goalSpot.y };
   /* 道具淨化：移出實體平台/問號磚（香蕉常卡在塔柱與水管裡）；間距太近的道具去重疊，優先保留星星/愛心 */
   {
-    const boxes = lvl.plats.filter(p => !p.oneWay).concat(lvl.qblocks);
+    for (const e of lvl.enemies) if (!e.fly && e.type !== 'boss' && RC(0.07)) e.golden = true; /* 金色稀有敵人 */
+  const boxes = lvl.plats.filter(p => !p.oneWay).concat(lvl.qblocks);
     for (const it of lvl.items) {
       const lift = it.type === 'bigstar' ? 46 : 26;
       for (let k = 0; k < 8; k++) {

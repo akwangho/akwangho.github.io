@@ -167,6 +167,12 @@ const Game = {
   recordGrade() { /* 結算評級並存入每關最佳（只增不減） */
     const g = this.computeGrade();
     this.clearGrade = g;
+    if (g.noHurt && !this.run._flawlessPaid) { /* 無傷通關獎勵 */
+      this.run._flawlessPaid = true;
+      this.run.bananas += 15;
+      g.bonus = 15;
+      this.float(this.player.x + 23, this.player.y - 64, '無傷通關 +15🍌', '#ffd23f');
+    }
     const order = { S: 3, A: 2, B: 1, C: 0 };
     const cur = Save.data.bestGrades[this.run.stage];
     if (cur === undefined || (order[g.grade] || 0) > (order[cur] || 0)) {
@@ -198,7 +204,7 @@ const Game = {
     if (this.run.upg.includes('shield')) this.run.shield = true;
     this.banner = this.lvl.name; this.bannerT = 2.4;
     this.run._stageBan0 = this.run.bananas; this.run._stageStar0 = this.run.stars;
-    this.run._stageT0 = this.t; this.run._stageHurt = false;
+    this.run._stageT0 = this.t; this.run._stageHurt = false; this.run._flawlessPaid = false;
     if (i > Save.data.unlocked) { Save.data.unlocked = i; Save.save(); }
     A.setTempo(1 + i * 0.05); /* 越後面的關卡音樂越快 */
     this.state = 'play';
@@ -429,7 +435,7 @@ const Game = {
     updatePlayer(p, dt, this);
     if (p.ground) this.airStomps = 0;
     this.updCam(dt);
-    for (const e of this.enemies) if (e.alive) updateEnemy(e, dt, this);
+    for (const e of this.enemies) if (e.alive) { e.age = (e.age || 0) + dt; updateEnemy(e, dt, this); }
     this.touchEnemies();
     this.projs = this.projs.filter(pr => updateProj(pr, dt, this));
     for (const sw of this.lvl.saws || []) { /* 鋸片沿地面來回滑動，碰到受傷 */
@@ -958,7 +964,14 @@ const Game = {
     for (const e of this.enemies) {
       if (!e.alive || e.x + e.w < this.cam.x - 90 || e.x > this.cam.x + W + 90) continue;
       if (e.invT > 0 && Math.floor(this.t * 16) % 2 === 0) continue;
+      const ss = spawnScale(e);
+      if (ss < 1 || e.golden) {
+        c.save();
+        if (e.golden) c.filter = 'sepia(0.9) saturate(2.6) hue-rotate(-12deg)';
+        if (ss < 1) { c.translate(e.x + e.w / 2, e.y + e.h); c.scale(ss, ss); c.translate(-(e.x + e.w / 2), -(e.y + e.h)); }
+      }
       drawEnemy(c, e, this.t);
+      if (ss < 1 || e.golden) { c.filter = 'none'; c.restore(); }
       if (e.type === 'boss' && e.hp <= 3) {
         c.save();
         c.globalAlpha = 0.25 + Math.sin(this.t * 8) * 0.12;
