@@ -693,6 +693,7 @@ const Game = {
       pt.rot += (pt.vr || 0) * dt;
       if (pt.kind === 'leaf') pt.vx = Math.sin(pt.life * 5) * 44;
       else if (pt.kind === 'confetti') pt.vy = Math.min(pt.vy + 480 * dt, 320);
+      else if (pt.kind === 'chunk') pt.vy += 950 * dt; /* 碎磚塊受重力掉落 */
       else if (pt.kind === 'firefly') {
         pt.vx = clamp(pt.vx + rand(-50, 50) * dt, -32, 32);
         pt.vy = clamp(pt.vy + rand(-50, 50) * dt, -32, 32);

@@ -52,29 +52,48 @@ function findVine(G, cx, cy) {
   return null;
 }
 /* ---- 問號磚：上升撞擊觸發（oneWay 平台不擋上升，這裡手動偵測） ---- */
-function bumpQBlocks(p, G) {
-  if (p.vy >= 0 || !G.lvl.qblocks) return;
+/* 頂出問號磚內容（頭撞或踐踏都適用） */
+function popQBlock(G, qb) {
+  if (!qb || qb.used || qb.gone || qb.content === 'brick') return;
+  qb.used = true; qb.t = 0.32;
+  A.sfx.bump();
+  G.shake(2, 0.08);
+  const cx = qb.x + qb.w / 2;
+  if (qb.content === 'heart') {
+    G.items.push(makeItem('heart', cx, qb.y - 30));
+    G.float(cx, qb.y - 46, '愛心！', '#ff7eb0');
+    G.burst(cx, qb.y - 24, 8, '#ff7eb0', 'spark');
+  } else if (qb.content === 'star') {
+    G.items.push(makeItem('star', cx, qb.y - 34));
+    G.float(cx, qb.y - 46, '星星！', '#ffd23f');
+    G.burst(cx, qb.y - 24, 10, '#ffd23f', 'pop');
+  } else {
+    G.run.bananas += 3;
+    G.float(cx, qb.y - 46, '+3', '#ffd23f');
+    G.burst(cx, qb.y - 24, 8, '#ffd23f', 'spark');
+    A.sfx.coin(3);
+  }
+}
+/* 碎磚：移除碰撞平台並噴出磚塊碎片 */
+function breakBlock(G, qb) {
+  if (!qb || qb.gone) return;
+  qb.gone = true;
+  G.lvl.plats = G.lvl.plats.filter(pl => pl.qb !== qb);
+  const cx = qb.x + qb.w / 2, cy = qb.y + qb.h / 2;
+  A.sfx.pop();
+  G.burst(cx, cy, 8, '#c96f4a', 'dust');
+  for (let i = 0; i < 4; i++) {
+    G.parts.push({ kind: 'chunk', x: cx + rand(-16, 16), y: cy + rand(-16, 16), vx: rand(-170, 170), vy: rand(-400, -140), life: 0.9, maxLife: 0.9, size: rand(9, 15), color: i % 2 ? '#c96f4a' : '#a5522f', rot: rand(0, 3), vr: rand(-9, 9) });
+  }
+}
+function bumpQBlocks(p, G, prevVy) {
+  if ((prevVy == null ? p.vy : prevVy) >= 0 || !G.lvl.qblocks) return;
   const head = { x: p.x + 4, y: p.y - 8, w: p.w - 8, h: 14 };
   for (const qb of G.lvl.qblocks) {
-    if (qb.used || !overlap(head, { x: qb.x, y: qb.y, w: qb.w, h: qb.h })) continue;
-    qb.used = true; qb.t = 0.32;
-    A.sfx.bump();
-    G.shake(2, 0.08);
-    const cx = qb.x + qb.w / 2;
-    if (qb.content === 'heart') {
-      G.items.push(makeItem('heart', cx, qb.y - 30));
-      G.float(cx, qb.y - 46, '愛心！', '#ff7eb0');
-      G.burst(cx, qb.y - 24, 8, '#ff7eb0', 'spark');
-    } else if (qb.content === 'star') {
-      G.items.push(makeItem('star', cx, qb.y - 34));
-      G.float(cx, qb.y - 46, '星星！', '#ffd23f');
-      G.burst(cx, qb.y - 24, 10, '#ffd23f', 'pop');
-    } else {
-      G.run.bananas += 3;
-      G.float(cx, qb.y - 46, '+3', '#ffd23f');
-      G.burst(cx, qb.y - 24, 8, '#ffd23f', 'spark');
-      A.sfx.coin(3);
-    }
+    if (qb.gone || qb.used && qb.content !== 'brick') continue;
+    if (!overlap(head, { x: qb.x, y: qb.y, w: qb.w, h: qb.h })) continue;
+    if (qb.content === 'brick') { breakBlock(G, qb); G.shake(3, 0.1); }
+    else popQBlock(G, qb);
   }
 }
 /* ---- 玩家 ---- */
@@ -221,7 +240,7 @@ function updatePlayer(p, dt, G) {
   }
   const prevVy = p.vy;
   const r = moveAndCollide(p, dt, G.lvl.plats);
-  bumpQBlocks(p, G);
+  bumpQBlocks(p, G, prevVy);
   p.ground = r.ground;
   p.wallSide = r.ground ? 0 : (r.wall || 0); /* 記住貼牆方向供滑落與蹬牆跳 */
   /* 發呆計時（姿態：坐著 → 睡著） */
@@ -235,7 +254,15 @@ function updatePlayer(p, dt, G) {
     G.shake(0.8, 0.08);
     A.sfx.land();
     if (prevVy > 800 && !p.pounded) G.float(p.x + p.w / 2, p.y - 16, '完美落地！✨', '#ffe066');
-    if (p.pounded) { p.pounded = false; poundShock(G, p); }
+    if (p.pounded) {
+      p.pounded = false;
+      const qb = r.plat && r.plat.qb;
+      if (qb && !qb.gone) { /* 踐踏落在磚塊：碎磚；落在問號磚：頂出內容 */
+        if (qb.content === 'brick') breakBlock(G, qb);
+        else popQBlock(G, qb);
+      }
+      poundShock(G, p);
+    }
   }
   /* 彈跳蘑菇：重重落下時彈飛 */
   if (r.ground && r.plat && r.plat.pad && prevVy > 400) {

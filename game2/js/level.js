@@ -47,10 +47,10 @@ function generateLevel(idx, seedBase) {
   const deco = (kind, x, y, s) => lvl.decos.push({ kind, x, y, s });
   const qblock = (x, y) => {
     const r = rng();
-    const content = r < 0.7 ? 'banana' : r < 0.95 ? 'heart' : 'star';
+    const content = r < 0.32 ? 'brick' : r < 0.78 ? 'banana' : r < 0.96 ? 'heart' : 'star';
     const qb = { x: x - 26, y, w: 52, h: 52, used: false, t: 0, content };
     lvl.qblocks.push(qb);
-    plats.push({ x: qb.x, y: qb.y, w: qb.w, h: qb.h, oneWay: true, seed: n++, qb });
+    plats.push({ x: qb.x, y: qb.y, w: qb.w, h: qb.h, seed: n++, qb }); /* 實體：可站立、頭撞、側撞（瑪利歐式） */
   };
   let n = 1;
   const ground = (x, w) => { if (w > 30) plats.push({ x, y: GROUND_Y, w, h: 140, ground: true, seed: n++ }); };
@@ -179,7 +179,7 @@ function generateLevel(idx, seedBase) {
     ground(x, w);
     if (RC(0.5)) for (let i = 0; i < 3; i++) banana(x + w / 2 - 40 + i * 40, GROUND_Y - 40);
     if (w > 300 && RC(0.55)) enemy(choose(set), x + w * R(0.4, 0.7) - 20, GROUND_Y - 60);
-    if (RC(0.45)) qblock(x + w * R(0.3, 0.7), GROUND_Y - 150);
+    if (RC(0.45)) qblock(x + w * R(0.3, 0.7), GROUND_Y - 128); /* 跳躍可達：頭撞或站上去 */
     if (RC(0.5)) deco(cfg.biome === 'cave' ? 'mushroom' : cfg.biome === 'sky' ? 'rainbow' : cfg.biome === 'beach' ? 'shell' : 'bush', x + w * R(0.2, 0.8), GROUND_Y, R(0.8, 1.2));
     return w;
   };
@@ -240,7 +240,7 @@ function generateLevel(idx, seedBase) {
   }
   if (lvl.qblocks.length === 0) {
     const g3 = lvl.plats.find(p => p.ground && p.w >= 240 && p.x > 500);
-    if (g3) qblock(g3.x + g3.w * 0.5, GROUND_Y - 150);
+    if (g3) qblock(g3.x + g3.w * 0.5, GROUND_Y - 128);
   }
   /* 補足敵人數量（依難度） */
   const target = Math.min(16, Math.round(cfg.len / 520 * cfg.density));

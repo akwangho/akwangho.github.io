@@ -2384,6 +2384,16 @@ function drawParticle(ctx, p) {
     ctx.moveTo(x, y);
     ctx.lineTo(x - (vx / vl) * size * 2.2, y - (vy / vl) * size * 2.2);
     ctx.stroke();
+  } else if (p.kind === 'chunk') { /* 碎磚塊片：旋轉的小磚塊 */
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.translate(x, y);
+    ctx.rotate(p.rot || 0);
+    ctx.fillStyle = p.color || '#c96f4a';
+    const s = p.size || 12;
+    rr(ctx, -s / 2, -s / 3, s, s * 0.66, 2);
+    ctx.fill();
+    ctx.restore();
   } else if (p.kind === 'ghost') { /* 衝刺殘影：猴子剪影 */
     ctx.globalAlpha = a * 0.75;
     ctx.translate(x, y);
@@ -2600,10 +2610,32 @@ function drawVine(ctx, v, t) {
    問號磚：用過變暗、被撞時向上彈跳
    ---------------------------------------- */
 function drawQBlock(ctx, qb, t) {
+  if (qb.gone) return;
   const x = qb.x, y = qb.y, w = qb.w, h = qb.h;
   const bump = qb.t > 0 ? Math.sin((1 - qb.t / 0.32) * Math.PI) * 10 : 0;
   ctx.save();
   ctx.translate(x, y - bump);
+  if (qb.content === 'brick') { /* 可碎磚塊：紅磚錯縫紋 */
+    ctx.fillStyle = '#c96f4a';
+    rr(ctx, 0, 0, w, h, 6); ctx.fill();
+    ctx.strokeStyle = 'rgba(70,32,18,0.9)';
+    ctx.lineWidth = 3.5;
+    rr(ctx, 0, 0, w, h, 6); ctx.stroke();
+    ctx.strokeStyle = 'rgba(120,55,30,0.75)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, h / 3); ctx.lineTo(w, h / 3);
+    ctx.moveTo(0, 2 * h / 3); ctx.lineTo(w, 2 * h / 3);
+    ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h / 3);
+    ctx.moveTo(w / 4, h / 3); ctx.lineTo(w / 4, 2 * h / 3);
+    ctx.moveTo(3 * w / 4, h / 3); ctx.lineTo(3 * w / 4, 2 * h / 3);
+    ctx.moveTo(w / 2, 2 * h / 3); ctx.lineTo(w / 2, h);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    rr(ctx, 4, 4, w - 8, 9, 4); ctx.fill();
+    ctx.restore();
+    return;
+  }
   ctx.fillStyle = qb.used ? '#b0883a' : '#f5b73f';
   rr(ctx, 0, 0, w, h, 9);
   ctx.fill();
