@@ -3,11 +3,11 @@
   "source": "https://www.youtube.com/watch?v=m1rpbQ4tSfU",
   "count": 100,
   "audioVolume": {
-    "gain": 5.623413,
-    "boost": 4.623413,
-    "gainDb": 15.0,
-    "targetDecibels": 15.0,
-    "filter": "volume=5.623413:precision=double,alimiter=limit=0.5:level=false:latency=true",
+    "gain": 7.943282,
+    "boost": 6.943282,
+    "gainDb": 18.0,
+    "targetDecibels": 18.0,
+    "filter": "volume=7.943282:precision=double,alimiter=limit=0.5:level=false:latency=true",
     "source": "Applied once to source WAV samples before the single Opus/AAC encode; playback must not boost again"
   },
   "selection": {
@@ -43,8 +43,8 @@
         "gapAfter": 0.32,
         "speechRate": 2.3622
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/001.webm",
         "m4a": "audio/001.m4a"
@@ -77,8 +77,8 @@
         "gapAfter": 0.28,
         "speechRate": 3.0488
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/002.webm",
         "m4a": "audio/002.m4a"
@@ -111,8 +111,8 @@
         "gapAfter": 0.9,
         "speechRate": 2.027
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/003.webm",
         "m4a": "audio/003.m4a"
@@ -145,8 +145,8 @@
         "gapAfter": 0.54,
         "speechRate": 3.0435
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/004.webm",
         "m4a": "audio/004.m4a"
@@ -179,8 +179,8 @@
         "gapAfter": 0.44,
         "speechRate": 3.6585
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/005.webm",
         "m4a": "audio/005.m4a"
@@ -213,8 +213,8 @@
         "gapAfter": 0.82,
         "speechRate": 2.6596
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/006.webm",
         "m4a": "audio/006.m4a"
@@ -247,8 +247,8 @@
         "gapAfter": 1.08,
         "speechRate": 2.7778
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/007.webm",
         "m4a": "audio/007.m4a"
@@ -281,8 +281,8 @@
         "gapAfter": 1.08,
         "speechRate": 3.0457
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/008.webm",
         "m4a": "audio/008.m4a"
@@ -315,8 +315,8 @@
         "gapAfter": 1.0,
         "speechRate": 2.2901
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/009.webm",
         "m4a": "audio/009.m4a"
@@ -349,8 +349,8 @@
         "gapAfter": 1.08,
         "speechRate": 2.4038
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/010.webm",
         "m4a": "audio/010.m4a"
@@ -383,8 +383,8 @@
         "gapAfter": 1.2,
         "speechRate": 2.2222
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/011.webm",
         "m4a": "audio/011.m4a"
@@ -417,8 +417,8 @@
         "gapAfter": 0.98,
         "speechRate": 2.1898
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/012.webm",
         "m4a": "audio/012.m4a"
@@ -451,8 +451,8 @@
         "gapAfter": 1.06,
         "speechRate": 2.6882
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/013.webm",
         "m4a": "audio/013.m4a"
@@ -485,8 +485,8 @@
         "gapAfter": 1.18,
         "speechRate": 2.2959
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/014.webm",
         "m4a": "audio/014.m4a"
@@ -519,8 +519,8 @@
         "gapAfter": 0.58,
         "speechRate": 3.125
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/015.webm",
         "m4a": "audio/015.m4a"
@@ -553,8 +553,8 @@
         "gapAfter": 0.68,
         "speechRate": 3.0769
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/016.webm",
         "m4a": "audio/016.m4a"
@@ -587,8 +587,8 @@
         "gapAfter": 0.58,
         "speechRate": 2.2109
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/017.webm",
         "m4a": "audio/017.m4a"
@@ -621,8 +621,8 @@
         "gapAfter": 0.46,
         "speechRate": 2.6699
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/018.webm",
         "m4a": "audio/018.m4a"
@@ -655,8 +655,8 @@
         "gapAfter": 0.2,
         "speechRate": 3.0612
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/019.webm",
         "m4a": "audio/019.m4a"
@@ -689,8 +689,8 @@
         "gapAfter": 0.36,
         "speechRate": 2.9412
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/020.webm",
         "m4a": "audio/020.m4a"
@@ -723,8 +723,8 @@
         "gapAfter": 0.52,
         "speechRate": 2.6201
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/021.webm",
         "m4a": "audio/021.m4a"
@@ -757,8 +757,8 @@
         "gapAfter": 0.42,
         "speechRate": 3.3074
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/022.webm",
         "m4a": "audio/022.m4a"
@@ -791,8 +791,8 @@
         "gapAfter": 0.44,
         "speechRate": 2.5424
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/023.webm",
         "m4a": "audio/023.m4a"
@@ -825,8 +825,8 @@
         "gapAfter": 0.38,
         "speechRate": 3.6364
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/024.webm",
         "m4a": "audio/024.m4a"
@@ -859,8 +859,8 @@
         "gapAfter": 0.48,
         "speechRate": 2.5362
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/025.webm",
         "m4a": "audio/025.m4a"
@@ -893,8 +893,8 @@
         "gapAfter": 1.12,
         "speechRate": 3.271
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/026.webm",
         "m4a": "audio/026.m4a"
@@ -927,8 +927,8 @@
         "gapAfter": 0.38,
         "speechRate": 2.5
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/027.webm",
         "m4a": "audio/027.m4a"
@@ -961,8 +961,8 @@
         "gapAfter": 0.52,
         "speechRate": 1.9417
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/028.webm",
         "m4a": "audio/028.m4a"
@@ -995,8 +995,8 @@
         "gapAfter": null,
         "speechRate": 1.8349
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/029.webm",
         "m4a": "audio/029.m4a"
@@ -1029,8 +1029,8 @@
         "gapAfter": 1.38,
         "speechRate": 1.4706
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/030.webm",
         "m4a": "audio/030.m4a"
@@ -1063,8 +1063,8 @@
         "gapAfter": 1.36,
         "speechRate": 1.8868
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/031.webm",
         "m4a": "audio/031.m4a"
@@ -1097,8 +1097,8 @@
         "gapAfter": null,
         "speechRate": 2.8409
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/032.webm",
         "m4a": "audio/032.m4a"
@@ -1131,8 +1131,8 @@
         "gapAfter": 0.42,
         "speechRate": 3.2609
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/033.webm",
         "m4a": "audio/033.m4a"
@@ -1165,8 +1165,8 @@
         "gapAfter": 0.62,
         "speechRate": 2.9703
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/034.webm",
         "m4a": "audio/034.m4a"
@@ -1199,8 +1199,8 @@
         "gapAfter": 0.58,
         "speechRate": 2.3669
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/035.webm",
         "m4a": "audio/035.m4a"
@@ -1233,8 +1233,8 @@
         "gapAfter": 0.48,
         "speechRate": 2.5532
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/036.webm",
         "m4a": "audio/036.m4a"
@@ -1267,8 +1267,8 @@
         "gapAfter": 0.52,
         "speechRate": 2.7668
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/037.webm",
         "m4a": "audio/037.m4a"
@@ -1301,8 +1301,8 @@
         "gapAfter": 0.4,
         "speechRate": 4.1667
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/038.webm",
         "m4a": "audio/038.m4a"
@@ -1335,8 +1335,8 @@
         "gapAfter": 0.48,
         "speechRate": 4.3103
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/039.webm",
         "m4a": "audio/039.m4a"
@@ -1369,8 +1369,8 @@
         "gapAfter": 0.24,
         "speechRate": 4.1667
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/040.webm",
         "m4a": "audio/040.m4a"
@@ -1403,8 +1403,8 @@
         "gapAfter": 0.48,
         "speechRate": 3.75
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/041.webm",
         "m4a": "audio/041.m4a"
@@ -1437,8 +1437,8 @@
         "gapAfter": 0.4,
         "speechRate": 3.0303
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/042.webm",
         "m4a": "audio/042.m4a"
@@ -1471,8 +1471,8 @@
         "gapAfter": 0.68,
         "speechRate": 2.5926
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/043.webm",
         "m4a": "audio/043.m4a"
@@ -1505,8 +1505,8 @@
         "gapAfter": 0.2,
         "speechRate": 2.7778
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/044.webm",
         "m4a": "audio/044.m4a"
@@ -1539,8 +1539,8 @@
         "gapAfter": null,
         "speechRate": 3.4314
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/045.webm",
         "m4a": "audio/045.m4a"
@@ -1573,8 +1573,8 @@
         "gapAfter": 0.6,
         "speechRate": 3.125
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/046.webm",
         "m4a": "audio/046.m4a"
@@ -1607,8 +1607,8 @@
         "gapAfter": 0.5,
         "speechRate": 4.4776
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/047.webm",
         "m4a": "audio/047.m4a"
@@ -1641,8 +1641,8 @@
         "gapAfter": 0.54,
         "speechRate": 3.3708
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/048.webm",
         "m4a": "audio/048.m4a"
@@ -1675,8 +1675,8 @@
         "gapAfter": 0.8,
         "speechRate": 3.4722
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/049.webm",
         "m4a": "audio/049.m4a"
@@ -1709,8 +1709,8 @@
         "gapAfter": 0.6,
         "speechRate": 2.3529
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/050.webm",
         "m4a": "audio/050.m4a"
@@ -1743,8 +1743,8 @@
         "gapAfter": 0.44,
         "speechRate": 2.0408
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/051.webm",
         "m4a": "audio/051.m4a"
@@ -1777,8 +1777,8 @@
         "gapAfter": 0.42,
         "speechRate": 2.2727
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/052.webm",
         "m4a": "audio/052.m4a"
@@ -1811,8 +1811,8 @@
         "gapAfter": 0.4,
         "speechRate": 3.1457
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/053.webm",
         "m4a": "audio/053.m4a"
@@ -1845,8 +1845,8 @@
         "gapAfter": 0.76,
         "speechRate": 2.381
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/054.webm",
         "m4a": "audio/054.m4a"
@@ -1879,8 +1879,8 @@
         "gapAfter": 0.64,
         "speechRate": 2.6247
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/055.webm",
         "m4a": "audio/055.m4a"
@@ -1913,8 +1913,8 @@
         "gapAfter": 0.2,
         "speechRate": 3.4483
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/056.webm",
         "m4a": "audio/056.m4a"
@@ -1947,8 +1947,8 @@
         "gapAfter": 0.52,
         "speechRate": 3.0928
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/057.webm",
         "m4a": "audio/057.m4a"
@@ -1981,8 +1981,8 @@
         "gapAfter": 0.52,
         "speechRate": 3.3133
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/058.webm",
         "m4a": "audio/058.m4a"
@@ -2015,8 +2015,8 @@
         "gapAfter": 0.7,
         "speechRate": 3.5714
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/059.webm",
         "m4a": "audio/059.m4a"
@@ -2049,8 +2049,8 @@
         "gapAfter": 0.56,
         "speechRate": 3.4979
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/060.webm",
         "m4a": "audio/060.m4a"
@@ -2083,8 +2083,8 @@
         "gapAfter": 0.62,
         "speechRate": 3.5714
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/061.webm",
         "m4a": "audio/061.m4a"
@@ -2117,8 +2117,8 @@
         "gapAfter": 0.42,
         "speechRate": 2.4809
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/062.webm",
         "m4a": "audio/062.m4a"
@@ -2151,8 +2151,8 @@
         "gapAfter": 0.48,
         "speechRate": 2.2472
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/063.webm",
         "m4a": "audio/063.m4a"
@@ -2185,8 +2185,8 @@
         "gapAfter": 0.26,
         "speechRate": 2.7344
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/064.webm",
         "m4a": "audio/064.m4a"
@@ -2219,8 +2219,8 @@
         "gapAfter": 0.92,
         "speechRate": 2.459
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/065.webm",
         "m4a": "audio/065.m4a"
@@ -2253,8 +2253,8 @@
         "gapAfter": null,
         "speechRate": 2.8037
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/066.webm",
         "m4a": "audio/066.m4a"
@@ -2287,8 +2287,8 @@
         "gapAfter": null,
         "speechRate": 2.2727
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/067.webm",
         "m4a": "audio/067.m4a"
@@ -2321,8 +2321,8 @@
         "gapAfter": null,
         "speechRate": 2.1739
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/068.webm",
         "m4a": "audio/068.m4a"
@@ -2355,8 +2355,8 @@
         "gapAfter": null,
         "speechRate": 2.5
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/069.webm",
         "m4a": "audio/069.m4a"
@@ -2389,8 +2389,8 @@
         "gapAfter": 0.9,
         "speechRate": 2.7778
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/070.webm",
         "m4a": "audio/070.m4a"
@@ -2423,8 +2423,8 @@
         "gapAfter": 0.34,
         "speechRate": 2.7344
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/071.webm",
         "m4a": "audio/071.m4a"
@@ -2457,8 +2457,8 @@
         "gapAfter": 0.74,
         "speechRate": 3.6765
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/072.webm",
         "m4a": "audio/072.m4a"
@@ -2491,8 +2491,8 @@
         "gapAfter": 0.84,
         "speechRate": 2.4648
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/073.webm",
         "m4a": "audio/073.m4a"
@@ -2525,8 +2525,8 @@
         "gapAfter": 1.12,
         "speechRate": 2.2152
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/074.webm",
         "m4a": "audio/074.m4a"
@@ -2559,8 +2559,8 @@
         "gapAfter": 0.76,
         "speechRate": 2.451
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/075.webm",
         "m4a": "audio/075.m4a"
@@ -2593,8 +2593,8 @@
         "gapAfter": 0.68,
         "speechRate": 2.3649
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/076.webm",
         "m4a": "audio/076.m4a"
@@ -2627,8 +2627,8 @@
         "gapAfter": 1.5,
         "speechRate": 2.3585
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/077.webm",
         "m4a": "audio/077.m4a"
@@ -2661,8 +2661,8 @@
         "gapAfter": 0.92,
         "speechRate": 1.9126
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/078.webm",
         "m4a": "audio/078.m4a"
@@ -2695,8 +2695,8 @@
         "gapAfter": 0.3,
         "speechRate": 2.9762
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/079.webm",
         "m4a": "audio/079.m4a"
@@ -2729,8 +2729,8 @@
         "gapAfter": 0.56,
         "speechRate": 3.0899
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/080.webm",
         "m4a": "audio/080.m4a"
@@ -2763,8 +2763,8 @@
         "gapAfter": 0.48,
         "speechRate": 3.8462
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/081.webm",
         "m4a": "audio/081.m4a"
@@ -2797,8 +2797,8 @@
         "gapAfter": 1.26,
         "speechRate": 2.8846
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/082.webm",
         "m4a": "audio/082.m4a"
@@ -2831,8 +2831,8 @@
         "gapAfter": 1.26,
         "speechRate": 4.4444
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/083.webm",
         "m4a": "audio/083.m4a"
@@ -2865,8 +2865,8 @@
         "gapAfter": 1.7,
         "speechRate": 3.2468
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/084.webm",
         "m4a": "audio/084.m4a"
@@ -2899,8 +2899,8 @@
         "gapAfter": 0.72,
         "speechRate": 2.381
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/085.webm",
         "m4a": "audio/085.m4a"
@@ -2933,8 +2933,8 @@
         "gapAfter": 0.84,
         "speechRate": 3.5032
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/086.webm",
         "m4a": "audio/086.m4a"
@@ -2967,8 +2967,8 @@
         "gapAfter": 0.56,
         "speechRate": 1.9062
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/087.webm",
         "m4a": "audio/087.m4a"
@@ -3001,8 +3001,8 @@
         "gapAfter": 0.66,
         "speechRate": 2.3148
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/088.webm",
         "m4a": "audio/088.m4a"
@@ -3035,8 +3035,8 @@
         "gapAfter": 0.76,
         "speechRate": 2.7473
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/089.webm",
         "m4a": "audio/089.m4a"
@@ -3069,8 +3069,8 @@
         "gapAfter": null,
         "speechRate": 3.3333
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/090.webm",
         "m4a": "audio/090.m4a"
@@ -3103,8 +3103,8 @@
         "gapAfter": 0.86,
         "speechRate": 3.0769
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/091.webm",
         "m4a": "audio/091.m4a"
@@ -3137,8 +3137,8 @@
         "gapAfter": 1.2,
         "speechRate": 1.7685
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/092.webm",
         "m4a": "audio/092.m4a"
@@ -3171,8 +3171,8 @@
         "gapAfter": 0.7,
         "speechRate": 3.5714
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/093.webm",
         "m4a": "audio/093.m4a"
@@ -3205,8 +3205,8 @@
         "gapAfter": 0.44,
         "speechRate": 4.2254
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/094.webm",
         "m4a": "audio/094.m4a"
@@ -3239,8 +3239,8 @@
         "gapAfter": 1.04,
         "speechRate": 3.5928
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/095.webm",
         "m4a": "audio/095.m4a"
@@ -3273,8 +3273,8 @@
         "gapAfter": 0.22,
         "speechRate": 2.6316
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/096.webm",
         "m4a": "audio/096.m4a"
@@ -3307,8 +3307,8 @@
         "gapAfter": 0.36,
         "speechRate": 3.3784
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/097.webm",
         "m4a": "audio/097.m4a"
@@ -3341,8 +3341,8 @@
         "gapAfter": 0.26,
         "speechRate": 4.3478
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/098.webm",
         "m4a": "audio/098.m4a"
@@ -3375,8 +3375,8 @@
         "gapAfter": 0.34,
         "speechRate": 2.8902
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/099.webm",
         "m4a": "audio/099.m4a"
@@ -3409,8 +3409,8 @@
         "gapAfter": 0.42,
         "speechRate": 2.8689
       },
-      "volumeGain": 5.623413,
-      "volumeBoost": 4.623413,
+      "volumeGain": 7.943282,
+      "volumeBoost": 6.943282,
       "audio": {
         "opus": "audio/100.webm",
         "m4a": "audio/100.m4a"
