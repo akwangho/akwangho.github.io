@@ -694,6 +694,16 @@ const Game = {
         }
         this.float(cp.x, cp.y - 130, '檢查點！', '#7ee8fa');
         this.burst(cp.x, cp.y - 60, 10, '#7ee8fa', 'spark');
+        { /* 速度對比：用時 vs 最佳總時間按關卡進度推算 */
+          const bt = Save.data.bestTimes ? Save.data.bestTimes[this.run.stage] : 0;
+          const goalX = this.lvl.goal ? this.lvl.goal.x : 0;
+          if (bt > 0 && goalX > 0) {
+            const elapsed = this.t - (this.run._stageT0 || 0);
+            const pace = bt * Math.min(1, Math.max(0, cp.x / goalX));
+            const diff = elapsed - pace;
+            this.float(cp.x, cp.y - 196, (diff <= 0 ? '🟢 領先最佳 ' : '🔴 落後最佳 ') + Math.abs(diff).toFixed(1) + 's', diff <= 0 ? '#7dff9a' : '#ff8f8f');
+          }
+        }
       }
     }
     const g = this.lvl.goal;
@@ -703,6 +713,7 @@ const Game = {
     }
   },
   updFx(dt) {
+    const caught = [];
     this.parts = this.parts.filter(pt => {
       pt.life -= dt;
       pt.x += pt.vx * dt; pt.y += pt.vy * dt;
@@ -717,10 +728,20 @@ const Game = {
         pt.vx = clamp(pt.vx + rand(-60, 60) * dt, -110, -40);
         pt.vy = clamp(pt.vy + rand(-70, 70) * dt, -40, 40);
         pt.y += Math.sin(pt.life * 7) * 12 * dt;
+        if (this.state === 'play' && this.player) { /* 抓蝴蝶：碰到就 +1 香蕉 */
+          const dx = pt.x - (this.player.x + this.player.w / 2), dy = pt.y - (this.player.y + this.player.h / 2);
+          if (dx * dx + dy * dy < 46 * 46) { caught.push(pt); return false; }
+        }
       } else if (pt.kind === 'dust') pt.vy += 70 * dt;
       else if (pt.kind === 'shock') { pt.vx = 0; pt.vy = 0; }
       return pt.life > 0;
     });
+    for (const pt of caught) {
+      this.run.bananas += 1;
+      this.float(pt.x, pt.y - 18, '+1 🦋', '#ff9ff3');
+      this.burst(pt.x, pt.y, 8, '#ff9ff3', 'pop');
+      A.sfx.coin(1);
+    }
     this.texts = this.texts.filter(tx => { tx.life -= dt; tx.y -= 42 * dt; return tx.life > 0; });
   },
   updAmbient(dt) {

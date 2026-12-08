@@ -338,6 +338,12 @@ function poundShock(G, p) {
     if (e.type === 'boss') damageBoss(G, e);
     else killEnemy(G, e);
   }
+  for (const qb of G.lvl.qblocks) { /* 衝擊波連鎖：附近的磚塊碎裂、問號磚頂出內容 */
+    if (qb.gone || (qb.used && qb.content !== 'brick')) continue;
+    const qcx = qb.x + qb.w / 2;
+    if (Math.abs(qcx - cx) > 95 || qb.y < feet - 175 || qb.y > feet + 30) continue;
+    if (qb.content === 'brick') breakBlock(G, qb); else popQBlock(G, qb);
+  }
 }
 /* ---- 玩家受傷（含星星護盾） ---- */
 function damagePlayer(G, srcX) {
@@ -619,7 +625,7 @@ function updateEnemy(e, dt, G) {
       e.dropT -= dt;
       if (e.dropT <= 0 && Math.abs(p.x - e.x) < 240) {
         e.dropT = 2.3;
-        G.projs.push({ kind: 'rain', x: e.x + e.w / 2, y: e.y + e.h, vx: 0, vy: 330, w: 10, h: 22, life: 3, t: 0 });
+        G.projs.push({ kind: 'rain', x: e.x + e.w / 2, y: e.y + e.h, vx: 0, vy: 330, w: 10, h: 22, life: 3, t: 0, owner: e });
       }
       break;
     }
@@ -663,7 +669,7 @@ function updateBoss(e, dt, G) {
       e.state = 'wait'; e.st = 0;
       const n = rage ? 3 : 2, base = rage ? 280 : 230;
       for (let i = 0; i < n; i++) {
-        G.projs.push({ kind: 'nut', x: ecx + e.dir * 40, y: e.y + 40, vx: e.dir * (base + i * 70), vy: -520 - i * 60, w: 26, h: 26, life: 4, t: 0, rot: 0 });
+        G.projs.push({ kind: 'nut', x: ecx + e.dir * 40, y: e.y + 40, vx: e.dir * (base + i * 70), vy: -520 - i * 60, w: 26, h: 26, life: 4, t: 0, rot: 0, owner: e });
       }
       A.sfx.shoot();
     }
@@ -765,6 +771,9 @@ function updateProj(pr, dt, G) {
     else if (pr.life > 0 && overlap(pr, p) && (p.dashT > 0 || p.starT > 0)) { /* 衝刺或星星無敵撞碎敵方投射物 */
       pr.life = 0; G.burst(pr.x + 13, pr.y + 13, 8, '#ffffff', 'pop'); A.sfx.pop();
     }
+    if (pr.life > 0) for (const e of G.enemies) { /* 誤傷：橡實也會打中其他敵人（不含發射者與魔王） */
+      if (e.alive && e.type !== 'boss' && e !== pr.owner && overlap(pr, e)) { killEnemy(G, e); pr.life = 0; G.float(pr.x + 13, pr.y - 6, '誤傷！', '#ff9f43'); break; }
+    }
   } else if (pr.kind === 'rain') {
     const prevY = pr.y;
     pr.y += pr.vy * dt;
@@ -780,10 +789,16 @@ function updateProj(pr, dt, G) {
     else if (pr.life > 0 && overlap(pr, p) && (p.dashT > 0 || p.starT > 0)) { /* 衝刺或星星無敵撞碎敵方投射物 */
       pr.life = 0; G.burst(pr.x + 13, pr.y + 13, 8, '#ffffff', 'pop'); A.sfx.pop();
     }
+    if (pr.life > 0) for (const e of G.enemies) { /* 誤傷：雨滴也會打中下方敵人 */
+      if (e.alive && e.type !== 'boss' && e !== pr.owner && overlap(pr, e)) { killEnemy(G, e); pr.life = 0; G.float(pr.x + 7, pr.y - 6, '誤傷！', '#ff9f43'); break; }
+    }
   } else if (pr.kind === 'gwave') {
     pr.x += pr.vx * dt;
     if (chance(0.6)) G.parts.push({ kind: 'spark', x: pr.x + 14, y: pr.y + rand(0, 30), vx: 0, vy: rand(-80, -30), life: 0.3, maxLife: 0.3, size: 7, color: '#cbb7e8', rot: 0, vr: 0 });
-    if (overlap(pr, p) && (p.dashT > 0 || p.starT > 0) && pr.life > 0) { pr.life = 0; G.burst(pr.x + 14, pr.y + 20, 10, '#cbb7e8', 'pop'); A.sfx.pop(); } /* 衝刺或星星無敵也能撞碎魔王波 */
+    if (pr.life > 0) for (const e of G.enemies) { /* 誤傷：魔王波也會打中自己的小弟 */
+      if (e.alive && e.type !== 'boss' && overlap(pr, e)) { killEnemy(G, e); pr.life = 0; G.float(pr.x + 14, pr.y - 6, '誤傷！', '#ff9f43'); break; }
+    }
+    if (pr.life > 0 && overlap(pr, p) && (p.dashT > 0 || p.starT > 0)) { pr.life = 0; G.burst(pr.x + 14, pr.y + 20, 10, '#cbb7e8', 'pop'); A.sfx.pop(); } /* 衝刺或星星無敵也能撞碎魔王波 */
     else if (!pr.hit && overlap(pr, p)) { pr.hit = true; damagePlayer(G, pr.x); }
   }
   return pr.life > 0;
