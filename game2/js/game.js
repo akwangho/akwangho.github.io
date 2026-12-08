@@ -179,6 +179,8 @@ const Game = {
       Save.data.bestGrades[this.run.stage] = g.grade;
       Save.save();
     }
+    Save.data.totalClears = (Save.data.totalClears || 0) + 1; /* 累積通關數（跨局合計） */
+    Save.save();
     return g;
   },
   beginStage(i) {
@@ -1145,6 +1147,16 @@ const Game = {
       const bt = Save.data.bestTimes ? Save.data.bestTimes[this.run.stage] : 0;
       text(c, '⏱ ' + this.fmtTime(this.t - (this.run._stageT0 || 0)) + (bt ? '（最佳 ' + this.fmtTime(bt) + '）' : ''), 300, 82, 22, '#ffffff', 'left');
     }
+    if (this.run.upg.includes('dash')) { /* 衝刺冷卻提示 */
+      const maxCd = this.run.upg.includes('wind') ? 0.45 : 0.9;
+      const frac = clamp(1 - (this.player.dashCd || 0) / maxCd, 0, 1);
+      const ready = frac >= 1;
+      c.save();
+      c.fillStyle = 'rgba(10,18,30,0.5)'; rr(c, 300, 94, 64, 12, 6); c.fill();
+      c.fillStyle = ready ? '#7ee8fa' : 'rgba(126,232,250,0.45)'; rr(c, 302, 97, Math.max(0, 60 * frac), 6, 3); c.fill();
+      text(c, ready ? '💨衝刺就緒' : '💨衝刺冷卻', 372, 105, 14, ready ? '#7ee8fa' : 'rgba(255,255,255,0.65)', 'left');
+      c.restore();
+    }
     if (this.run.carryStar) { /* 抱星任務提示 */
       const pu = 1 + Math.sin(this.t * 5) * 0.08;
       c.save();
@@ -1375,7 +1387,7 @@ const Game = {
       const bx = W / 2 - 90 + (i - (STAGES.length - 1) / 2) * 56;
       this.drawBtn(c, i <= d.unlocked ? (i + 1) + (d.bestGrades[i] ? '·' + d.bestGrades[i] : '') : '🔒', bx - 24, 458, 48, 34, i === d.unlocked);
     }
-    text(c, `🏆 最佳紀錄　香蕉 ${d.bestBananas}　星星 ${d.bestStars}　通關 ${d.wins} 次` + (d.bestTime ? `　⏱最佳 ${this.fmtTime(d.bestTime)}` : ''), W / 2 - 90, 520, 20, 'rgba(255,255,255,0.85)');
+    text(c, `🏆 最佳紀錄　香蕉 ${d.bestBananas}　星星 ${d.bestStars}　通關 ${d.wins} 次` + (d.totalClears ? `　單關通關 ${d.totalClears} 關` : '') + (d.bestTime ? `　⏱最佳 ${this.fmtTime(d.bestTime)}` : ''), W / 2 - 90, 520, 20, 'rgba(255,255,255,0.85)');
     for (const pt of this.parts) {
       if (pt.kind === 'banana-float') {
         c.save(); c.globalAlpha = clamp(pt.life, 0, 1);
