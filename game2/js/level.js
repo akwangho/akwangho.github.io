@@ -11,8 +11,8 @@ const STAGES = [
 ];
 const GROUND_Y = 460;
 const ENEMY_SETS = {
-  jungle: ['snail', 'snail', 'bee', 'frog', 'spiky', 'turtle'],
-  cave: ['snail', 'bat', 'ghost', 'spiky', 'frog'],
+  jungle: ['snail', 'snail', 'bee', 'frog', 'spiky', 'turtle', 'chameleon'],
+  cave: ['snail', 'bat', 'ghost', 'spiky', 'frog', 'chameleon'],
   sky: ['bee', 'cloud', 'frog', 'bee', 'spiky', 'penguin'],
   night: ['bee', 'cloud', 'bat', 'ghost', 'spiky'],
   beach: ['crab', 'crab', 'bee', 'frog', 'cloud', 'turtle', 'penguin']
@@ -110,6 +110,8 @@ function generateLevel(idx, seedBase) {
     } else if (r2 < 0.62) { /* 移動平台 */
       const amp = R(28, 52);
       plats.push({ x: x + g / 2 - 55, y: GROUND_Y - R(15, 45), w: 110, h: 18, oneWay: true, seed: n++, baseX: x + g / 2 - 55, mv: { amp, speed: R(0.9, 1.4), phase: rng() * TAU } });
+    } else if (r2 < 0.74) { /* 升降梯：跳上去搭到高處再跳向對岸 */
+      plats.push({ x: x + g / 2 - 55, y: GROUND_Y - 105, w: 110, h: 18, oneWay: true, seed: n++, baseY: GROUND_Y - 105, mv: { amp: 62, speed: R(0.85, 1.15), phase: rng() * TAU, axis: 'y' } });
     }
     return g;
   };
@@ -364,7 +366,8 @@ function generateLevel(idx, seedBase) {
       { x: 430, y: 320, txt: '空白鍵跳躍' },
       { x: 820, y: 300, txt: '跳到敵人頭上！' },
       { x: 1300, y: 300, txt: '收集香蕉與星星' },
-      { x: 1900, y: 300, txt: '空中按住 ↓ 大地踐踏！' }
+      { x: 1900, y: 300, txt: '空中按住 ↓ 大地踐踏！' },
+      { x: 2550, y: 300, txt: '變色龍會吐舌頭，看到牠瞄準要跳開！' }
     ];
     if (lvl.vines[0]) {
       const v = lvl.vines[0];

@@ -10,7 +10,7 @@ const PHYS = {
 };
 const ENEMY_COLOR = {
   snail: '#ff9f43', bee: '#ffd32a', frog: '#2ed573', spiky: '#747d8c',
-  bat: '#a55eea', ghost: '#dfe4ea', cloud: '#a4b0be', crab: '#ff6b5e', turtle: '#3f9e4d', penguin: '#5a6b8a', boss: '#8854d0'
+  bat: '#a55eea', ghost: '#dfe4ea', cloud: '#a4b0be', crab: '#ff6b5e', turtle: '#3f9e4d', penguin: '#5a6b8a', chameleon: '#4fb286', boss: '#8854d0'
 };
 /* ---- AABB 移動 + 碰撞（先水平後垂直） ---- */
 function moveAndCollide(ent, dt, plats) {
@@ -89,7 +89,7 @@ function makePlayer(x, y, run) {
     feather: u.includes('feather'), inv: 0,
     squash: 0, stretch: 0, runT: 0, airT: 0, flipT: 0, dustT: 0, stepT: 0,
     dashT: 0, dashCd: 0, dashGhostT: 0, fireCd: 0, trailT: 0,
-    onVine: null, vineCd: 0, idleT: 0, pounded: false
+    onVine: null, vineCd: 0, idleT: 0, pounded: false, stepAcc: 0
   };
 }
 function doJump(p, G) {
@@ -216,8 +216,11 @@ function updatePlayer(p, dt, G) {
   if (p.ground) { p.airT = 0; } else { p.airT += dt; }
   if (p.ground && prevVy > 500) {
     p.squash = 0.16;
-    G.burst(p.x + p.w / 2, p.y + p.h, 8, '#ffffff', 'dust');
+    const dustN = Math.min(18, Math.round(prevVy / 90)); /* 落地越重、揚塵越多 */
+    G.burst(p.x + p.w / 2, p.y + p.h, dustN, '#ffffff', 'dust');
     G.shake(0.8, 0.08);
+    A.sfx.land();
+    if (prevVy > 800 && !p.pounded) G.float(p.x + p.w / 2, p.y - 16, '完美落地！✨', '#ffe066');
     if (p.pounded) { p.pounded = false; poundShock(G, p); }
   }
   /* 彈跳蘑菇：重重落下時彈飛 */
@@ -228,10 +231,16 @@ function updatePlayer(p, dt, G) {
     A.sfx.bounce();
     G.burst(p.x + p.w / 2, p.y + p.h, 12, '#ff6b81', 'pop');
   } else if (r.ground && r.plat && r.plat.mv) {
-    p.x += (r.plat.mvDelta || 0); /* 被移動平台載送 */
+    p.x += (r.plat.mvDelta || 0); /* 被移動平台載送（水平） */
+    p.y += (r.plat.mvDeltaY || 0); /* 被升降梯載送（垂直） */
   }
   if (!p.ground && p.wasGround && p.jumps === 0 && p.vy > 0) p.jumps = 1;
   p.wasGround = p.ground;
+  /* 腳步聲：依移動距離觸發（離地時歸零） */
+  if (p.ground && Math.abs(p.vx) > 60 && p.dashT <= 0) {
+    p.stepAcc = (p.stepAcc || 0) + Math.abs(p.vx) * dt;
+    if (p.stepAcc > 115) { p.stepAcc = 0; A.sfx.step(); }
+  } else if (!p.ground) p.stepAcc = 0;
   /* 跑步揚塵 */
   if (p.ground && Math.abs(p.vx) > 200) {
     p.trailT -= dt;
@@ -305,6 +314,7 @@ function makeEnemy(type, x, y) {
     case 'crab': return Object.assign(base, { w: 48, h: 36, speed: 52, st: rand(0.4, 1.1) });
     case 'turtle': return Object.assign(base, { w: 44, h: 42, speed: 26, shell: false, slide: false, st: 0, spin: 0 });
     case 'penguin': return Object.assign(base, { w: 48, h: 44, speed: 38, state: 'walk', st: 0, cd: 0 });
+    case 'chameleon': return Object.assign(base, { w: 54, h: 42, speed: 26, state: 'walk', st: 0, cd: 0, didHit: false });
     case 'boss': return Object.assign(base, { w: 150, h: 170, hp: 6, maxHp: 6, state: 'wait', st: 0, crouch: 0, invT: 0 });
   }
 }
@@ -365,6 +375,43 @@ function updateEnemy(e, dt, G) {
       const r = moveAndCollide(e, dt, G.lvl.plats);
       if (r.wall) e.dir = -r.wall;
       if (r.ground && !groundAhead(e, G.lvl.plats)) e.dir *= -1;
+      break;
+    }
+    case 'chameleon': {
+      /* 變色龍：慢步巡邏 → 瞄準（❗）→ 吐舌攻擊 → 休息冷卻 */
+      e.vy = Math.min(e.vy + PHYS.grav * dt, PHYS.maxFall);
+      if (e.cd > 0) e.cd -= dt;
+      const efeet = e.y + e.h, pfeet = G.player.y + G.player.h;
+      if (e.state === 'aim') {
+        e.st += dt; e.vx = 0;
+        e.dir = pcx < e.x + e.w / 2 ? -1 : 1;
+        moveAndCollide(e, dt, G.lvl.plats);
+        if (e.st >= 0.45) { e.state = 'fire'; e.st = 0; e.didHit = false; A.sfx.tongue(); }
+      } else if (e.state === 'fire') {
+        e.st += dt; e.vx = 0;
+        moveAndCollide(e, dt, G.lvl.plats);
+        const len = Math.sin(Math.PI * Math.min(e.st / 0.3, 1)) * 320;
+        const tipX = e.x + e.w / 2 + e.dir * (len + 16);
+        const pcy = G.player.y + G.player.h / 2;
+        if (!e.didHit && tipX > G.player.x - 12 && tipX < G.player.x + G.player.w + 12 && Math.abs(pcy - (efeet - 24)) < 42) {
+          e.didHit = true;
+          damagePlayer(G, e.x + e.w / 2);
+        }
+        if (e.st >= 0.3) { e.state = 'rest'; e.st = 0; e.cd = 2.4; }
+      } else if (e.state === 'rest') {
+        e.st += dt; e.vx = 0;
+        moveAndCollide(e, dt, G.lvl.plats);
+        if (e.st >= 0.7) e.state = 'walk';
+      } else { /* walk */
+        e.vx = e.dir * e.speed;
+        const r = moveAndCollide(e, dt, G.lvl.plats);
+        if (r.wall) e.dir = -r.wall;
+        if (r.ground && !groundAhead(e, G.lvl.plats)) e.dir *= -1;
+        const d = pcx - (e.x + e.w / 2);
+        if (e.cd <= 0 && Math.abs(pfeet - efeet) < 55 && Math.abs(d) > 110 && Math.abs(d) < 330) {
+          e.state = 'aim'; e.st = 0; e.dir = d < 0 ? -1 : 1;
+        }
+      }
       break;
     }
     case 'penguin': {
@@ -539,6 +586,12 @@ function damageBoss(G, e) {
   e.state = 'wait'; e.st = 0.4;
   A.sfx.bossHit(); G.shake(10, 0.35); G.hitstop = 0.05;
   G.burst(e.x + e.w / 2, e.y + 30, 14, '#ffd23f', 'pop');
+  if (e.hp === 3 && !e.rageShown) { /* 二階段演出：只觸發一次 */
+    e.rageShown = true;
+    A.sfx.bossRoar(); G.shake(14, 0.5); G.flash('#ffb3ba', 0.25);
+    G.float(e.x + e.w / 2, e.y - 12, '魔王生氣了！💢', '#ff8f8f');
+    G.burst(e.x + e.w / 2, e.y + 40, 20, '#ff9f43', 'spark');
+  }
   if (e.hp > 0) G.float(e.x + e.w / 2, e.y - 6, '哇！', '#ffd23f');
   else { e.alive = false; G.onBossDead(); }
   return true;

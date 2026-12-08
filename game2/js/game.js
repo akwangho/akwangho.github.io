@@ -668,9 +668,15 @@ const Game = {
   updPlats(dt) {
     for (const pl of this.lvl.plats) {
       if (pl.mv) {
-        const nx = pl.baseX + Math.sin(this.t * pl.mv.speed + pl.mv.phase) * pl.mv.amp;
-        pl.mvDelta = nx - pl.x;
-        pl.x = nx;
+        if (pl.mv.axis === 'y') { /* 升降梯：垂直來回 */
+          const ny = pl.baseY + Math.sin(this.t * pl.mv.speed + pl.mv.phase) * pl.mv.amp;
+          pl.mvDeltaY = ny - pl.y;
+          pl.y = ny;
+        } else {
+          const nx = pl.baseX + Math.sin(this.t * pl.mv.speed + pl.mv.phase) * pl.mv.amp;
+          pl.mvDelta = nx - pl.x;
+          pl.x = nx;
+        }
       }
       if (pl.padT > 0) pl.padT -= dt;
     }

@@ -238,6 +238,19 @@ const AudioSys = {
       if (!this.ctx || this.muted) return;
       this._tone({ f: 200, f2: 850, d: 0.2, type: 'square', v: 0.2 });
     },
+    step() { /* 腳步聲：短促低通噪音 */
+      if (!this.ctx || this.muted) return;
+      this._noise({ d: 0.04, v: 0.07, lp: 800 });
+    },
+    land() { /* 落地：低沉 thud + 塵土噪音 */
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 110, f2: 50, d: 0.11, type: 'sine', v: 0.2 });
+      this._noise({ d: 0.07, v: 0.12, lp: 600 });
+    },
+    tongue() { /* 變色龍吐舌 */
+      if (!this.ctx || this.muted) return;
+      this._tone({ f: 300, f2: 950, d: 0.09, type: 'square', v: 0.13 });
+    },
     coin(n) {
       if (!this.ctx || this.muted) return;
       const b = 880 * Math.pow(1.06, Math.min(n || 0, 12));

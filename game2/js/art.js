@@ -559,7 +559,7 @@ function drawPlatform(ctx, p, th, t) {
   const x = p.x, y = p.y, w = p.w, h = p.h;
   const rad = p.ground ? 8 : Math.max(4, Math.min(14, h * 0.35, w * 0.2));
 
-  /* 移動平台的虛線軌道 */
+  /* 移動平台的虛線軌道（水平/升降梯） */
   if (p.mv && p.baseX != null) {
     ctx.save();
     ctx.strokeStyle = 'rgba(255,255,255,0.3)';
@@ -569,6 +569,24 @@ function drawPlatform(ctx, p, th, t) {
     ctx.moveTo(p.baseX - p.mv.amp + 6, y + h / 2);
     ctx.lineTo(p.baseX + p.mv.amp + w - 6, y + h / 2);
     ctx.stroke();
+    ctx.restore();
+  }
+  if (p.mv && p.mv.axis === 'y' && p.baseY != null) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([7, 9]);
+    ctx.beginPath();
+    ctx.moveTo(x + w / 2, p.baseY - p.mv.amp + h / 2);
+    ctx.lineTo(x + w / 2, p.baseY + p.mv.amp + h / 2);
+    ctx.stroke();
+    ctx.restore();
+    /* 上下箭頭提示 */
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('↕', x + w / 2, p.baseY - p.mv.amp - 6);
     ctx.restore();
   }
 
@@ -1512,6 +1530,125 @@ function drawEnemy(ctx, e, t) {
       }
     }
     ctx.restore();
+  } else if (e.type === 'chameleon') {
+    /* 變色龍：捲尾、背刺、炮塔眼；瞄準抖動❗、吐舌伸長 */
+    const st2 = e.state || 'walk';
+    const aim = st2 === 'aim', firing = st2 === 'fire', rest = st2 === 'rest';
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(e.dir || 1, 1);
+    const waddle = st2 === 'walk' ? Math.sin(t * 9 + seed) * 1.6 : 0;
+    ctx.translate(0, waddle * 0.35 + (aim ? 3 : 0));
+    ctx.lineCap = 'round';
+    /* 腳 */
+    ctx.fillStyle = '#35794a';
+    for (const lp of [-1, 1]) {
+      const fx = lp * 13 + (st2 === 'walk' ? Math.sin(t * 9 + seed + (lp > 0 ? 0 : Math.PI)) * 3 : 0);
+      ctx.beginPath();
+      ctx.ellipse(fx, -3, 7.5, 4, 0, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = OUT;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    /* 捲尾巴 */
+    ctx.strokeStyle = '#3f9e57';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    for (let a = 0; a <= TAU * 1.7; a += 0.35) {
+      const rr2 = Math.max(2, 10 - a * 1.1);
+      const px2 = -25 + Math.cos(a + Math.PI * 0.5) * rr2, py2 = -13 + Math.sin(a + Math.PI * 0.5) * rr2 * 0.8;
+      if (a === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+    }
+    ctx.stroke();
+    /* 身體 */
+    ctx.fillStyle = '#63c774';
+    ctx.beginPath();
+    ctx.ellipse(0, -20, 26, 15, 0, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = OUT;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#c9f2cf';
+    ctx.beginPath();
+    ctx.ellipse(3, -14, 17, 9, 0, 0, TAU);
+    ctx.fill();
+    /* 黃斑點 */
+    ctx.fillStyle = '#ffe066';
+    for (const [sx, sy] of [[-14, -26], [-3, -30], [8, -25]]) {
+      ctx.beginPath();
+      ctx.arc(sx, sy, 3.2, 0, TAU);
+      ctx.fill();
+    }
+    /* 背刺 */
+    ctx.fillStyle = '#3f9e57';
+    ctx.strokeStyle = OUT;
+    ctx.lineWidth = 1.8;
+    for (let i = 0; i < 4; i++) {
+      const bx = -16 + i * 10, by = -31 + Math.abs(i - 1.5) * 1.6;
+      ctx.beginPath();
+      ctx.moveTo(bx - 4, by + 3);
+      ctx.lineTo(bx, by - 6);
+      ctx.lineTo(bx + 4, by + 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    /* 頭 */
+    ctx.fillStyle = '#63c774';
+    ctx.beginPath();
+    ctx.ellipse(20, -30, 14, 11, 0, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = OUT;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    /* 嘴 */
+    ctx.strokeStyle = 'rgba(45,32,60,0.7)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(15, -24);
+    ctx.lineTo(30, -26);
+    ctx.stroke();
+    /* 眼睛（砲塔眼，瞄準時瞳孔朝前放大） */
+    eye(24, -39, aim ? 8 : 7, aim ? 0.55 : 0.15);
+    eye(11, -37, 5, 0.1);
+    /* 吐舌頭 */
+    if (firing) {
+      const len = Math.sin(Math.PI * Math.min((e.st || 0) / 0.3, 1)) * 320;
+      const mx = 31, my = -26;
+      const tx = mx + len, ty = my + Math.sin(len * 0.02) * 6;
+      ctx.strokeStyle = '#ff7aa2';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(mx, my);
+      ctx.quadraticCurveTo(mx + len * 0.55, my - 5, tx, ty);
+      ctx.stroke();
+      ctx.fillStyle = '#ff5c8a';
+      ctx.beginPath();
+      ctx.arc(tx, ty, 7, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = OUT;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else if (rest) { /* 休息時舌頭小露一下 */
+      ctx.strokeStyle = '#ff7aa2';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(31, -26);
+      ctx.lineTo(40, -23);
+      ctx.stroke();
+    }
+    /* 瞄準警告 */
+    if (aim) {
+      ctx.save();
+      ctx.translate(24 + Math.sin(t * 40) * 1.5, -60);
+      ctx.fillStyle = '#ff4757';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('!', 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
   } else if (e.type === 'crab') {
     const hw = e.w / 2, hh = e.h;
     const dashing = (e.st || 0) <= 0;
@@ -1576,7 +1713,8 @@ function drawEnemy(ctx, e, t) {
     const bob = Math.sin(t * 1.6) * 2;
     const bh = (e.h / 2) * (1 - crouch * 0.18);
     const bw = (e.w / 2) * (1 + crouch * 0.08);
-    const FUR = '#5a3b8f', FURD = '#46307a', CREAM = '#ffe9d0';
+    const enraged = (e.hp || 6) <= 3;
+    const FUR = enraged ? '#8f3b63' : '#5a3b8f', FURD = enraged ? '#6e2b4c' : '#46307a', CREAM = '#ffe9d0';
     ctx.save();
     ctx.translate(cx, cy + bob);
     ctx.scale(e.dir || 1, 1);
@@ -1638,6 +1776,24 @@ function drawEnemy(ctx, e, t) {
     ctx.fill();
     eye(-bw * 0.16, hy - bh * 0.02, bh * 0.085, 0.2);
     eye(bw * 0.16, hy - bh * 0.02, bh * 0.085, 0.2);
+    if (enraged) { /* 憤怒眉：二階段心理壓迫感 */
+      ctx.strokeStyle = 'rgba(45,32,60,0.9)';
+      ctx.lineWidth = Math.max(3, bh * 0.055);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-bw * 0.3, hy - bh * 0.16);
+      ctx.lineTo(-bw * 0.05, hy - bh * 0.09);
+      ctx.moveTo(bw * 0.3, hy - bh * 0.16);
+      ctx.lineTo(bw * 0.05, hy - bh * 0.09);
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(bw * 0.52, hy - bh * 0.42 + Math.sin(t * 9) * 2);
+      ctx.fillStyle = '#ff4757';
+      ctx.font = `bold ${Math.max(16, bh * 0.4)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('💢', 0, 0);
+      ctx.restore();
+    }
     ctx.strokeStyle = OUT;
     ctx.lineWidth = 3;
     for (const sgn of [-1, 1]) {
