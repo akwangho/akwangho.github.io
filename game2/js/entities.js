@@ -729,6 +729,7 @@ function killEnemy(G, e) {
   if (!e.alive) return;
   e.alive = false;
   G.run.kills++;
+  if (G.player) G.player.dashCd = 0; /* 擊殺立即回復衝刺，鼓勵積極進攻 */
   const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
   G.burst(cx, cy, 12, ENEMY_COLOR[e.type] || '#fff', 'pop');
   G.run.bananas += 2;

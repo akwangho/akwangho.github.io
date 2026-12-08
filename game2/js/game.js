@@ -210,7 +210,7 @@ const Game = {
     if (i > Save.data.unlocked) { Save.data.unlocked = i; Save.save(); }
     A.setTempo(1 + i * 0.05); /* 越後面的關卡音樂越快 */
     this.state = 'play';
-    A.playTheme(this.lvl.biome);
+    A.playTheme(this.lvl.boss ? 'boss' : this.lvl.biome);
   },
   applyUpgrade(id) {
     const r = this.run;
@@ -358,10 +358,10 @@ const Game = {
     this.updIris(dt);
     if (this.state !== 'pause') return; /* 轉場回呼已切換狀態 */
     if (this.irisDir !== 0) return;
-    if (Input.pauseEdge) { this.state = 'play'; A.playTheme(this.lvl.biome); return; }
+    if (Input.pauseEdge) { this.state = 'play'; A.playTheme(this.lvl.boss ? 'boss' : this.lvl.biome); return; }
     if (!Input.click.edge) return;
     const c = Input.click;
-    if (this.btnHit(c, W / 2 - 110, 232, 220, 44)) { this.state = 'play'; A.sfx.click(); A.playTheme(this.lvl.biome); }
+    if (this.btnHit(c, W / 2 - 110, 232, 220, 44)) { this.state = 'play'; A.sfx.click(); A.playTheme(this.lvl.boss ? 'boss' : this.lvl.biome); }
     else if (this.btnHit(c, W / 2 - 110, 282, 220, 44)) { A.sfx.click(); this.irisTo(() => this.startRun()); }
     else if (this.btnHit(c, W / 2 - 110, 332, 220, 44)) { A.sfx.click(); this.irisTo(() => { this.state = 'title'; this.bg = buildBackground('jungle'); }); }
     else if (this.btnHit(c, W / 2 - 205, 392, 190, 40)) this.toggleSetting('music');
@@ -1344,7 +1344,8 @@ const Game = {
     c.save(); c.globalAlpha = a;
     text(c, '💪 別灰心！', W / 2, 160, 52, '#ff5e7a');
     text(c, `這次收集了 ${this.run.bananas} 根香蕉、${this.run.stars} 顆星星`, W / 2, 232, 26, '#ffffff');
-    text(c, '再挑戰一次一定會更厲害！', W / 2, 274, 22, 'rgba(255,255,255,0.85)');
+    text(c, `擊敗 ${this.run.kills || 0} 名敵人・用時 ${this.fmtTime(this.run._runElapsed || 0)}`, W / 2, 262, 20, 'rgba(255,255,255,0.8)');
+    text(c, '再挑戰一次一定會更厲害！', W / 2, 290, 22, 'rgba(255,255,255,0.85)');
     this.drawBtn(c, '再挑戰一次（空白鍵）', W / 2 - 125, 330, 250, 52);
     this.drawBtn(c, '回到標題', W / 2 - 125, 396, 250, 52);
     c.restore();
