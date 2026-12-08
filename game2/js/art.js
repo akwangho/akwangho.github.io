@@ -2263,6 +2263,48 @@ function drawFlag(ctx, f, t, raised) {
 /* ----------------------------------------
    粒子：alpha 依 life/maxLife 淡出
    ---------------------------------------- */
+function drawSaw(ctx, sw, t) { /* 移動鋸片：虛線軌道 + 旋轉鋸齒 */
+  const TAU2 = Math.PI * 2;
+  const OUT = '#3a2b45';
+  const dir = Math.cos(t * sw.speed + sw.phase) >= 0 ? 1 : -1;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(70,50,80,0.5)';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.setLineDash([8, 7]);
+  ctx.beginPath();
+  ctx.moveTo(sw.baseX - sw.amp, sw.y + sw.r + 4);
+  ctx.lineTo(sw.baseX + sw.amp, sw.y + sw.r + 4);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.translate(sw.x, sw.y);
+  ctx.rotate(t * 7 * dir);
+  ctx.fillStyle = '#cfd6e4';
+  ctx.strokeStyle = OUT;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  const teeth = 12;
+  for (let i = 0; i < teeth; i++) {
+    const a1 = (i / teeth) * TAU2, a2 = ((i + 0.5) / teeth) * TAU2, a3 = ((i + 1) / teeth) * TAU2;
+    ctx.lineTo(Math.cos(a1) * sw.r, Math.sin(a1) * sw.r);
+    ctx.lineTo(Math.cos(a2) * (sw.r + 7), Math.sin(a2) * (sw.r + 7));
+    ctx.lineTo(Math.cos(a3) * sw.r, Math.sin(a3) * sw.r);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#8f9bb3';
+  ctx.beginPath();
+  ctx.arc(0, 0, sw.r * 0.55, 0, TAU2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#ff5c7a';
+  ctx.beginPath();
+  ctx.arc(0, 0, 6, 0, TAU2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
 function drawParticle(ctx, p) {
   const TAU = Math.PI * 2;
   const life = p.life == null ? 1 : p.life;
@@ -2342,6 +2384,36 @@ function drawParticle(ctx, p) {
     ctx.moveTo(x, y);
     ctx.lineTo(x - (vx / vl) * size * 2.2, y - (vy / vl) * size * 2.2);
     ctx.stroke();
+  } else if (p.kind === 'ghost') { /* 衝刺殘影：猴子剪影 */
+    ctx.globalAlpha = a * 0.75;
+    ctx.translate(x, y);
+    ctx.scale(p.face || 1, 1);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = p.color || '#8fe3ff';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(-13, 6, 9, 0.4, 3.6); /* 尾巴 */
+    ctx.stroke();
+    ctx.fillStyle = p.color || '#8fe3ff';
+    ctx.beginPath();
+    ctx.ellipse(0, 3, 14, 16, 0, 0, TAU); /* 身體 */
+    ctx.fill();
+    ctx.globalAlpha = a * 0.4;
+    ctx.fillStyle = '#eafcff';
+    ctx.beginPath();
+    ctx.ellipse(3, 7, 8, 10, 0, 0, TAU); /* 肚子 */
+    ctx.fill();
+    ctx.globalAlpha = a * 0.75;
+    ctx.fillStyle = p.color || '#8fe3ff';
+    ctx.beginPath();
+    ctx.arc(2, -17, 11, 0, TAU); /* 頭 */
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(-10, -17, 5, 0, TAU); /* 耳朵 */
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(14, -17, 5, 0, TAU);
+    ctx.fill();
   } else if (p.kind === 'butterfly') {
     const flap = Math.abs(Math.sin(life * 22));
     ctx.globalAlpha = a;

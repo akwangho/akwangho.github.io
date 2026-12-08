@@ -266,9 +266,10 @@ const AudioSys = {
       this._tone({ f: b, d: 0.06, type: 'square', v: 0.16 });
       this._tone({ f: b * 1.335, d: 0.2, type: 'square', v: 0.16, delay: 0.06 }); /* B5→E6 感覺 */
     },
-    stomp() {
+    stomp(m) { /* m：連擊越高音調越高 */
       if (!this.ctx || this.muted) return;
-      this._tone({ f: 400, f2: 120, d: 0.14, type: 'square', v: 0.2 });
+      const mm = m || 1;
+      this._tone({ f: 400 * mm, f2: 120 * mm, d: 0.14, type: 'square', v: 0.2 });
       this._noise({ d: 0.08, v: 0.12 });
     },
     pound() {

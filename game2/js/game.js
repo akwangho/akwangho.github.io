@@ -2,6 +2,7 @@
 /* 星星猴子大冒險 — game.js：主迴圈、狀態機、相機、HUD 與各種畫面 */
 const UPGRADES = [
   { id: 'djump', icon: '🌀', name: '二段跳', desc: '空中可以再跳一次！' },
+  { id: 'tjump', icon: '🦘', name: '三段跳', desc: '空中可以連續跳三次！' },
   { id: 'spring', icon: '👟', name: '彈簧鞋', desc: '跳躍高度大大提升！' },
   { id: 'boots', icon: '💨', name: '疾風之靴', desc: '跑得更快更靈活！' },
   { id: 'magnet', icon: '🧲', name: '香蕉磁鐵', desc: '香蕉與星星會自動飛過來' },
@@ -431,6 +432,11 @@ const Game = {
     for (const e of this.enemies) if (e.alive) updateEnemy(e, dt, this);
     this.touchEnemies();
     this.projs = this.projs.filter(pr => updateProj(pr, dt, this));
+    for (const sw of this.lvl.saws || []) { /* 鋸片沿地面來回滑動，碰到受傷 */
+      sw.x = sw.baseX + Math.sin(this.t * sw.speed + sw.phase) * sw.amp;
+      const scx = this.player.x + this.player.w / 2, scy = this.player.y + this.player.h / 2;
+      if (Math.hypot(scx - sw.x, scy - sw.y) < sw.r + 24) damagePlayer(this, sw.x);
+    }
     this.updItems(dt);
     this.updGoal();
     this.updFx(dt);
@@ -479,7 +485,7 @@ const Game = {
           const kickDir = (p.x + p.w / 2 < e.x + e.w / 2) ? 1 : -1;
           if (!e.shell) {
             e.shell = true; e.slide = false; e.st = 0; e.vx = 0;
-            A.sfx.stomp();
+            A.sfx.stomp(1 + (this.airStomps || 0) * 0.14); /* 連擊越高、踩踏音越高 */
             this.float(e.x + e.w / 2, e.y - 30, '縮成殼了！再踩一次踢飛！', '#7ee8a3');
           } else if (!e.slide) {
             e.slide = true; e.st = 6; e.dir = kickDir;
@@ -502,7 +508,7 @@ const Game = {
           p.ground = false; p.squash = 0.1;
           if (e.state === 'slide' || e.state === 'wind') {
             e.state = 'dizzy'; e.st = 1.4; e.vx = 0;
-            A.sfx.stomp();
+            A.sfx.stomp(1 + (this.airStomps || 0) * 0.14); /* 連擊越高、踩踏音越高 */
             this.float(e.x + e.w / 2, e.y - 30, '滑倒了！🐧💫', '#7ee8fa');
             this.burst(e.x + e.w / 2, e.y + e.h, 6, '#ffffff', 'dust');
           } else {
@@ -920,6 +926,7 @@ const Game = {
       if (p.pipe) continue; /* 水管由 deco 圖案繪製，不畫土塊 */
       drawPlatform(c, p, th, this.t);
     }
+    if (this.lvl.saws) for (const sw of this.lvl.saws) drawSaw(c, sw, this.t);
     this.drawShadows(c);
     this.drawEdgeCue(c);
     for (const cp of this.lvl.checkpoints) drawFlag(c, { x: cp.x, y: cp.y }, this.t, cp.on ? 1 : 0.12);

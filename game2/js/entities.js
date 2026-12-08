@@ -83,7 +83,8 @@ function makePlayer(x, y, run) {
   return {
     x, y, w: 46, h: 64, vx: 0, vy: 0, face: 1,
     ground: false, wasGround: false, coyote: 0, buffer: 0, jumps: 0,
-    maxJumps: u.includes('djump') ? 2 : 1,
+    maxJumps: u.includes('tjump') ? 3 : u.includes('djump') ? 2 : 1,
+    wallSide: 0,
     jumpV: u.includes('spring') ? PHYS.springJumpV : PHYS.jumpV,
     maxSpeed: u.includes('boots') ? PHYS.boostSpeed : PHYS.maxSpeed,
     feather: u.includes('feather'), inv: 0,
@@ -136,7 +137,7 @@ function updatePlayer(p, dt, G) {
     p.dashGhostT -= dt;
     if (p.dashGhostT <= 0) {
       p.dashGhostT = 0.03;
-      G.parts.push({ kind: 'spark', x: p.x + p.w / 2, y: p.y + p.h / 2, vx: 0, vy: 0, life: 0.25, maxLife: 0.25, size: 26, color: '#9be7ff', rot: 0, vr: 0 });
+      G.parts.push({ kind: 'ghost', x: p.x + p.w / 2, y: p.y + p.h / 2, face: p.face, vx: 0, vy: 0, life: 0.28, maxLife: 0.28, size: 1, color: '#8fe3ff', rot: 0, vr: 0 });
     }
   } else {
     const want = (Input.right ? 1 : 0) - (Input.left ? 1 : 0);
@@ -164,6 +165,12 @@ function updatePlayer(p, dt, G) {
     if (p.ground || p.coyote > 0) {
       doJump(p, G); p.jumps = 1; p.buffer = 0;
       A.sfx.jump();
+    } else if (p.wallSide !== 0 && p.dashT <= 0 && ((p.wallSide === 1 && Input.right) || (p.wallSide === -1 && Input.left))) {
+      /* 蹬牆跳：貼牆並朝牆壓著方向時按跳，向外上方彈出（之後仍可用空中跳） */
+      p.vy = -p.jumpV * 0.95; p.vx = -p.wallSide * 340;
+      p.face = -p.wallSide; p.jumps = 1; p.buffer = 0; p.flipT = 0.28;
+      A.sfx.djump();
+      G.burst(p.x + p.w / 2 + p.wallSide * 22, p.y + p.h - 8, 5, '#ffffff', 'dust');
     } else if (p.maxJumps > 1 && p.jumps < p.maxJumps) {
       doJump(p, G); p.jumps++; p.buffer = 0;
       p.flipT = 0.3; /* 二段跳前空翻 */
@@ -206,10 +213,17 @@ function updatePlayer(p, dt, G) {
     else if (p.vy > 320) g *= 1.28;                    /* 下落加速，減少浮空感 */
     p.vy = Math.min(p.vy + g * dt, p.pounded ? 1250 : PHYS.maxFall);
   }
+  /* 貼牆滑落：朝牆壓著方向下滑時減速（封頂），並偶爾濺出火花 */
+  if (!p.ground && p.dashT <= 0 && !p.pounded && p.wallSide !== 0 && p.vy > 165 &&
+      ((p.wallSide === 1 && Input.right) || (p.wallSide === -1 && Input.left))) {
+    p.vy = 165;
+    if (chance(dt * 14)) G.parts.push({ kind: 'spark', x: p.x + p.w / 2 + p.wallSide * 24, y: p.y + p.h - 6, vx: -p.wallSide * rand(20, 70), vy: rand(30, 90), life: 0.25, maxLife: 0.25, size: 4, color: '#ffd23f', rot: 0, vr: 0 });
+  }
   const prevVy = p.vy;
   const r = moveAndCollide(p, dt, G.lvl.plats);
   bumpQBlocks(p, G);
   p.ground = r.ground;
+  p.wallSide = r.ground ? 0 : (r.wall || 0); /* 記住貼牆方向供滑落與蹬牆跳 */
   /* 發呆計時（姿態：坐著 → 睡著） */
   if (p.ground && Math.abs(p.vx) < 12 && !Input.left && !Input.right && p.dashT <= 0) p.idleT += dt;
   else p.idleT = 0;
@@ -634,7 +648,7 @@ function killEnemy(G, e) {
   G.burst(cx, cy, 12, ENEMY_COLOR[e.type] || '#fff', 'pop');
   G.run.bananas += 2;
   G.float(cx, e.y - 8, '+2', '#ffd23f');
-  A.sfx.stomp();
+  A.sfx.stomp(1 + (G.airStomps || 0) * 0.14); /* 連擊越高、踩踏音越高 */
   if (chance(0.22)) G.items.push(makeItem('heart', cx, cy - 6));
 }
 /* ---- 道具 ---- */

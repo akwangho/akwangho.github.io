@@ -303,6 +303,16 @@ function generateLevel(idx, seedBase) {
       if (!lvl.qblocks.some(q => Math.abs(q.x - bx) < 90)) lvl.items.push(makeItem('barrel', bx, gp.y - 26));
     }
   }
+  /* 移動鋸片：在寬地面上來回滑動，碰到會受傷（從上方跳過去閃開） */
+  lvl.saws = [];
+  if (RC(0.75)) {
+    const grounds = lvl.plats.filter(p => p.ground && p.w >= 260 && p.x > 500);
+    if (grounds.length) {
+      const gp = grounds[(rng() * grounds.length) | 0];
+      const cx = gp.x + 130 + rng() * Math.max(10, gp.w - 260);
+      lvl.saws.push({ x: cx, y: gp.y - 24, baseX: cx, amp: 60 + rng() * 55, speed: 0.9 + rng() * 0.7, phase: rng() * TAU, r: 22 });
+    }
+  }
   /* 綠水管：可站立的實體（貼圖＋碰撞平台），並吸附到實際地面避免懸空 */
   if (cfg.biome === 'jungle' || cfg.biome === 'cave') {
     const pipeAt = (dx, s) => {
