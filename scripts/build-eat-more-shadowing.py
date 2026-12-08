@@ -18,9 +18,9 @@ MANIFEST_PATH = ROOT / "scripts/eat-more-clear-selection.json"
 DATA_PATH = DATA_DIR / "sentences.json"
 WAV_PATH = ROOT / "scripts/.cache/dfgUcVVO-KI-source.wav"
 SRT_PATH = ROOT / "eng/sub/2026-12-04-eat-more-vegetables-shadowing-100.srt"
-VOLUME_GAIN = 5.623413  # 10 ** (15 / 20): +6 dB plus the user-approved additional +9 dB.
-VOLUME_GAIN_DB = 15.0
-AUDIO_FILTER = "volume=5.623413:precision=double,alimiter=limit=0.5:level=false:latency=true"
+VOLUME_GAIN = 7.943282  # 10 ** (18 / 20): +15 dB plus the user-approved additional +3 dB.
+VOLUME_GAIN_DB = 18.0
+AUDIO_FILTER = "volume=7.943282:precision=double,alimiter=limit=0.5:level=false:latency=true"
 
 
 def timestamp(seconds: float) -> str:
