@@ -140,7 +140,7 @@ const Game = {
   },
   /* ---------- 執行週期 ---------- */
   startRun() {
-    this.run = { stage: 0, upg: [], hearts: 5, maxHearts: 5, bananas: 0, stars: 0, kills: 0, shield: false, carryStar: false, _runT0: this.t };
+    this.run = { stage: 0, upg: [], hearts: 5, maxHearts: 5, bananas: 0, stars: 0, kills: 0, shield: false, carryStar: false, _runElapsed: 0, _banSpent: 0, _banLives: 0 };
     this.seed = (Math.random() * 1e9) | 0;
     this.beginStage(0);
   },
@@ -154,7 +154,7 @@ const Game = {
   },
   computeGrade() { /* 通關評級：無傷 + 夠快 + 有撿星星 */
     const r = this.run || {};
-    const bananas = Math.max(0, (r.bananas || 0) - (r._stageBan0 || 0));
+    const bananas = Math.max(0, (r.bananas || 0) + (r._banSpent || 0) - (r._stageBan0 || 0) - (r._stageBanSpent0 || 0)); /* 含已兌換香蕉 */
     const stars = Math.max(0, (r.stars || 0) - (r._stageStar0 || 0));
     const time = Math.max(0, r._stageElapsed || 0);
     const noHurt = !r._stageHurt;
@@ -205,7 +205,7 @@ const Game = {
     this.bossWin = false;
     if (this.run.upg.includes('shield')) this.run.shield = true;
     this.banner = this.lvl.name; this.bannerT = 2.4;
-    this.run._stageBan0 = this.run.bananas; this.run._stageStar0 = this.run.stars;
+    this.run._stageBan0 = this.run.bananas; this.run._stageBanSpent0 = this.run._banSpent || 0; this.run._stageStar0 = this.run.stars;
     this.run._stageElapsed = 0; this.run._stageHurt = false; this.run._flawlessPaid = false;
     if (i > Save.data.unlocked) { Save.data.unlocked = i; Save.save(); }
     A.setTempo(1 + i * 0.05); /* 越後面的關卡音樂越快 */
@@ -309,9 +309,9 @@ const Game = {
     this.state = 'win'; this.winT = 0;
     A.playTheme('sky'); /* 勝利畫面的柔和音樂 */
     const d = Save.data;
-    d.wins++; d.bestBananas = Math.max(d.bestBananas, this.run.bananas);
+    d.wins++; d.bestBananas = Math.max(d.bestBananas, this.run.bananas + (this.run._banSpent || 0));
     d.bestStars = Math.max(d.bestStars, this.run.stars);
-    const total = Math.max(0, this.t - (this.run._runT0 || 0));
+    const total = Math.max(0, this.run._runElapsed || 0);
     this.run.totalTime = total;
     if (!d.bestTime || total < d.bestTime) d.bestTime = Math.floor(total);
     Save.save();
@@ -436,6 +436,7 @@ const Game = {
     if (Input.pauseEdge && this.irisDir === 0) { this.state = 'pause'; A.stopMusic(); return; }
     const p = this.player;
     this.run._stageElapsed = (this.run._stageElapsed || 0) + dt; /* 關卡計時只算遊玩時間（暫停/選強化不灌水） */
+    this.run._runElapsed = (this.run._runElapsed || 0) + dt; /* 全程時間同理只算遊玩時間 */
     this.updPlats(dt);
     updatePlayer(p, dt, this);
     if (p.ground) this.airStomps = 0;
@@ -671,6 +672,20 @@ const Game = {
         A.sfx.power(); this.flash('#ffd23f', 0.18);
         this.float(it.x, it.y - 22, '抱到幸運大星星！', '#ffd23f');
         this.burst(it.x, it.y, 14, '#ffd23f', 'pop');
+      }
+    }
+    { /* 每累積 100 香蕉兌換 1 愛心（滿血改退 25 香蕉）；_banSpent 保留評級/最佳紀錄的總 earned 計算 */
+      const earned = this.run.bananas + (this.run._banSpent || 0);
+      const due = Math.floor(earned / 100) - (this.run._banLives || 0);
+      if (due > 0) {
+        this.run._banLives = (this.run._banLives || 0) + due;
+        this.run._banSpent = (this.run._banSpent || 0) + 100 * due;
+        this.run.bananas -= 100 * due;
+        for (let i = 0; i < due; i++) {
+          if (this.run.hearts < this.run.maxHearts) { this.run.hearts++; this.float(p.x + 23, p.y - 30, '🍌100！愛心 +1', '#ff7eb0'); }
+          else { this.run.bananas += 25; this.float(p.x + 23, p.y - 30, '🍌100！+25 香蕉（滿血）', '#ffd23f'); }
+        }
+        A.sfx.heart(); this.burst(p.x + 23, p.y + 20, 14, '#ff7eb0', 'spark');
       }
     }
     /* 星星王座：抱著大星星靠近就歸位 */
