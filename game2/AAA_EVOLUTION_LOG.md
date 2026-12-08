@@ -87,7 +87,7 @@ Round 27 專項 7/7；審查修正專項 8/8。最終全套結果記於 Round 28
 - `npm run test:smoke`：**67 pass / 0 fail**；機器人七關完整通關，0 次死亡（測試用 99 愛心，非無輔助證明）。
 - `npm run test:e2e`：**通過**；Chromium 159，30 幀載入、白邊 0、真實鍵盤／觸控、跳躍、反向、魔王勝利與 DPR=2；無 console/page error。
 - `npm run spec:validate`：**8/8 通過（strict）**。
-- `npm run test:coverage`：**statements/lines 95.25%、branches 88.09%、functions 97.68%**，門檻全通過。
+- `npm run test:coverage`：**statements/lines 95.25%、branches 88.04%、functions 97.68%**，門檻全通過。
 - 人工檢視 Chromium 產出的 `round28-turn.png`、`round28-blink.png`、`round27-boss-stun.png`；未見素材遺失或畫面錯位。
 - iOS Safari、Android 實機與實體手把：**未實際驗證**；僅完成模擬觸控與手把輸入測試。
 
