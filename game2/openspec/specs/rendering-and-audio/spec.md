@@ -55,6 +55,26 @@ The audio system SHALL synthesize six biome themes with a 16-step look-ahead seq
 - **WHEN** 進入關卡、重複要求同一主題、暫停或停止音樂
 - **THEN** 主題使用各自節拍、旋律與低音，排程器以 0.18 秒 look-ahead 排音符；同名主題不重啟，停止後不再排新音符，恢復時依關卡重新選曲
 
+#### Scenario: 主題和聲與分軌排程
+- **GIVEN** 六種主題各自具有四組三和弦與 melody、harmony、bass、drums 分軌
+- **WHEN** 16 步排程器排到旋律、低音或每四步的和聲
+- **THEN** 三個和聲聲部以 12ms 錯開與有限左右寬度排入 harmony bus，旋律與低音保留原節拍；零長度或零音量不得建立新聲音節點，同名主題不得重建共享 graph
+
+#### Scenario: 共享立體聲混響與降級
+- **GIVEN** 使用者手勢已建立 AudioContext，或瀏覽器缺少 Convolver／StereoPanner
+- **WHEN** 初始化音訊 graph 並播放音樂或音效
+- **THEN** 支援時只建立一個雙聲道 0.85 秒程序 IR 與一個 Convolver，music/sfx 在各自 mute 增益後經有限 send 共用濕聲，不得形成 feedback 或繞過靜音；不支援時保留 dry path，重複 ensure 不得重建資源，短音效結束後斷開節點
+
+#### Scenario: 戰鬥、低血量與魔王動態混音
+- **GIVEN** 玩家附近 520px 內有活敵、只剩一顆心、進入魔王戰或魔王血量不高於 3
+- **WHEN** 遊戲每幀更新 AudioSys scene
+- **THEN** combat、danger 與 rage 目標分別改變並以時間常數平滑淡入淡出，戰鬥 ostinato 與低血量脈衝沿用原主題節拍，低血量旋律略退讓，魔王狂暴提高 combat 層；停止音樂時動態層歸零，不重新啟動主題或改變物理
+
+#### Scenario: 世界事件聲像
+- **GIVEN** 螃蟹、貓頭鷹、變色龍、蜜蜂、魔王、敵人擊敗或木桶爆炸具有世界座標
+- **WHEN** 事件透過 A.at 呼叫原有音效
+- **THEN** 以鏡頭中心為 listener，將來源映射到最大 ±0.72 的 StereoPanner，事件與巢狀呼叫結束後還原先前聲像，沒有 panner 時安全置中且不修改原音效參數或玩法
+
 #### Scenario: 遊戲事件音效
 - **GIVEN** 跳躍、收集、受傷、踩擊、衝刺、選卡、檢查點、王座歸位、魔王或勝利事件
 - **WHEN** 事件呼叫 A.sfx

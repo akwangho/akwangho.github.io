@@ -62,6 +62,35 @@ const { chromium } = require('@playwright/test');
     assert.ok(movement.x > x0 + 25, `keyboard movement ${x0} -> ${movement.x}`);
     assert.ok(movement.air, 'Space should jump');
 
+    /* Round 31：真實 Web Audio graph，不透過 mock 或讀取任何圖片。 */
+    const audio = await page.evaluate(() => {
+      const testGain = A.ctx.createGain();
+      const testPan = A._route(testGain, { music: false, pan: 0.5 }, A.ctx.currentTime);
+      const panValue = testPan ? testPan.pan.value : 0;
+      window.__audioTestGain = testGain; window.__audioTestPan = testPan;
+      A.setScene({ combat: true, lowHealth: true, enraged: true });
+      for (let i = 0; i < 120; i++) A.update(1 / 60);
+      const result = {
+        state: A.ctx.state, layers: Object.keys(A.layers),
+        impulseChannels: A.reverb && A.reverb.buffer ? A.reverb.buffer.numberOfChannels : 0,
+        impulseLength: A.reverb && A.reverb.buffer ? A.reverb.buffer.length : 0,
+        combat: A.layers.combat.gain.value, danger: A.layers.danger.gain.value,
+        panValue, sharedImpulse: A._impulse === (A.reverb && A.reverb.buffer)
+      };
+      A.setScene({ active: false }); for (let i = 0; i < 120; i++) A.update(1 / 60);
+      return result;
+    });
+    assert.equal(audio.state, 'running');
+    assert.equal(audio.layers.length, 6);
+    assert.equal(audio.impulseChannels, 2);
+    assert.ok(audio.impulseLength > 1000 && audio.sharedImpulse, JSON.stringify(audio));
+    assert.ok(audio.combat > 0.63 && audio.danger > 0.35, JSON.stringify(audio));
+    await page.waitForFunction(() => window.__audioTestPan && window.__audioTestPan.pan.value > 0.49, null, { timeout: 2000 });
+    await page.evaluate(() => {
+      window.__audioTestGain.disconnect(); window.__audioTestPan.disconnect();
+      delete window.__audioTestGain; delete window.__audioTestPan;
+    });
+
     /* 獨立審查：真實 X 鍵火球命中、短暫擊敗演出、實際選卡換關與檢查點重生。 */
     await page.evaluate(() => {
       Game.beginStage(0); Game.bannerT = 0;

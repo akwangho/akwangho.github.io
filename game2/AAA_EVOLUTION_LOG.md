@@ -189,3 +189,44 @@ Round 27 專項 7/7；審查修正專項 8/8。最終全套結果記於 Round 28
 
 ### 下一輪最值得改善的方向
 **聲音沉浸與動態混音**：在不引入外部 CDN 或大型音檔的前提下，為六種主題加入和弦／低音聲部、適度立體聲像與共享混響送輸，並以探索、戰鬥、低血量與 Boss 階段做不突兀的動態層次，補上目前最大的氛圍缺口。
+
+---
+
+## Round 31 — 聲音沉浸：和聲、立體聲像、共享混響與動態混音
+
+### 原本存在的問題
+- 六種主題只有旋律與低音，沒有和聲聲部；所有聲音進入同一單聲道總線，探索、戰鬥與低血量缺少層次。
+- 沒有空間混響或聲像；敵人警告、魔王攻擊與爆炸不論來源都在正中央。
+- 既有單元測試主要走無 AudioContext 早退，無法證明節點接線、共享資源、靜音濕聲或降級正確。
+
+### 實際完成
+- 六主題各加入四組三和弦；三聲部以 12ms 錯開並分配左右聲像，原旋律、低音、節拍與關卡速度保留。
+- 音樂拆成 melody／harmony／bass／drums／combat／danger 六分軌；近敵 520px 淡入戰鬥 ostinato，低血量加入輕量脈衝並讓旋律退讓，魔王與狂暴提高戰鬥層。
+- `setScene()` 只更新目標，`update()` 以時間常數平滑混音；停止音樂將動態層歸零，不重新啟動主題或改變玩法。
+- 建立單一 0.85 秒雙聲道程序 IR 與共享 Convolver；music/sfx 在各自靜音增益之後送濕聲，無回授、無繞過靜音，重複 ensure 不重建。
+- 新增 `A.at()` 世界事件聲像，套用到螃蟹、貓頭鷹、變色龍、蜜蜂、魔王、敵人擊敗與 TNT 爆炸，最大 ±0.72，巢狀事件也會還原聲像。
+- 缺少 StereoPanner／Convolver 時保留乾聲；短 oscillator／noise 節點在 onended 斷線，零長度／零音量不建立聲音節點。
+- 新增 7 項真正 AudioContext mock 測試與 Chromium 實節點驗收；修正實作期間五項既有魔王測試抓到的 boss-hit 座標錯誤，並修正 Panner 需等待 audio render quantum 的測試時序。
+
+### 修改檔案
+`js/audio.js`、`js/entities.js`、`js/game.js`、`test/round31.test.js`、`test/e2e.js`、`openspec/specs/rendering-and-audio/spec.md`、`openspec/specs/quality-testing/spec.md`、`README.md`、`AAA_QUALITY_AUDIT.md`、本紀錄。
+
+### 玩家可感受差異
+各關不再只有單薄雙聲部，和聲與有限立體寬度讓世界更有空間感；接近敵人時音樂自然增加推進感，脫離戰鬥回到探索，低血量與魔王狂暴更有緊迫層次。敵人警示與爆炸能聽出方向，靜音與舊裝置降級仍安全。
+
+### 測試結果（2026-12-10 最終複驗）
+- `npm run test:unit`：**217 pass / 0 fail**。
+- `npm run test:smoke`：**67 pass / 0 fail**；機器人七關完整通關，0 次死亡（測試用 99 愛心，非無輔助證明）。
+- `npm run test:e2e`：**通過**；Chromium 159 真實 AudioContext running，六分軌、雙聲道 IR、共享 impulse、Panner=0.5 與 combat/danger 動態增益均通過，並維持所有玩法驗收，無 console/page error。
+- 最終 120 幀幀節奏：**60.4 FPS、平均 16.56ms、最大 16.80ms**；粒子數未超過上限。
+- `npm run test:coverage`：**statements/lines 95.02%、branches 88.53%、functions 97.72%**，全部門檻通過。
+- `npm run spec:validate`：**8/8 通過（strict）**。
+- 本輪未讀取任何圖片；音訊以 mock graph、真實 Web Audio 節點及數值驗證，**沒有假稱完成人工試聽**。耳機、揚聲器、iOS Safari 與 Android 實機聽感仍未驗證。
+
+### 尚未解決
+- 音色仍以基本 oscillator／noise 合成，沒有錄製樂器或專業母帶；共享 IR 是輕量程序近似，不代表每種 biome 有獨立空間 impulse。
+- 沒有實機主觀試聽、響度標準化量測或長時間音訊節點記憶體 profiling。
+- 關卡仍缺少真正的秘密房間、分支探索與隱藏收集。
+
+### 下一輪最值得改善的方向
+**探索與秘密區域**：以可重現 seed 加入可辨識線索、秘密房間／高風險支線與隱藏收集，維持主路線可達性、重生安全與七關完整通關，讓音畫進步轉化為實際重玩價值。

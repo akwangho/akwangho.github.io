@@ -525,6 +525,18 @@ const Game = {
       else updateEnemyCorpse(e, dt); /* 擊殺後短暫殘姿，不再憑空消失 */
     }
     this.touchEnemies();
+    /* 音訊導演：近敵／魔王與低血量只調整分軌目標，AudioSys 負責平滑混音。 */
+    const pcx = p.x + p.w / 2, pcy = p.y + p.h / 2;
+    let combat = false;
+    for (const e of this.enemies) {
+      if (e.alive && dist2(pcx, pcy, e.x + e.w / 2, e.y + e.h / 2) < 520 * 520) { combat = true; break; }
+    }
+    const bossActive = !!(this.boss && this.boss.alive);
+    A.setScene({
+      combat, boss: bossActive, enraged: bossActive && this.boss.hp <= 3,
+      lowHealth: this.run.hearts === 1, listenerX: this.cam.x + W / 2
+    });
+    A.update(dt);
     this.projs = this.projs.filter(pr => updateProj(pr, dt, this));
     for (const sw of this.lvl.saws || []) { /* 鋸片沿地面來回滑動，碰到受傷 */
       sw.x = sw.baseX + Math.sin(this.t * sw.speed + sw.phase) * sw.amp;
@@ -667,7 +679,7 @@ const Game = {
     if (!it || it.boom) return;
     it.boom = true; it.taken = true;
     const cx = it.x, cy = it.y - 8;
-    A.sfx.boom();
+    A.at(cx, A.sfx.boom);
     this.shake(12, 0.4);
     this.flash('#ffb03a', 0.3);
     this.burst(cx, cy, 22, '#ff9f43', 'pop');

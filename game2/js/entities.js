@@ -497,7 +497,7 @@ function updateEnemy(e, dt, G) {
       e.st -= dt;
       if (e.st <= -0.3) e.st = rand(0.6, 1.2);
       const dashing = e.st <= 0;
-      if (wasWalk && dashing && dist2(e.x, e.y, p.x, p.y) < 520 * 520) A.sfx.snap();
+      if (wasWalk && dashing && dist2(e.x, e.y, p.x, p.y) < 520 * 520) A.at(e.x + e.w / 2, A.sfx.snap);
       e.vx = e.dir * (dashing ? 175 : e.speed);
       e.vy = Math.min(e.vy + PHYS.grav * dt, PHYS.maxFall);
       const r = moveAndCollide(e, dt, G.lvl.plats);
@@ -528,7 +528,7 @@ function updateEnemy(e, dt, G) {
         const dx = pcx - ecx2;
         if (Math.abs(dx) < 270 && G.player.y > e.y + 26) {
           e.state = 'swoop'; e.st = 0; e.dir = dx < 0 ? -1 : 1;
-          A.sfx.glide();
+          A.at(ecx2, A.sfx.glide);
         }
       }
       break;
@@ -542,7 +542,7 @@ function updateEnemy(e, dt, G) {
         e.st += dt; e.vx = 0;
         /* 進入 aim 時已鎖定方向；前搖不再追蹤，繞背能真正閃掉舌頭 */
         moveAndCollide(e, dt, G.lvl.plats);
-        if (e.st >= 0.45) { e.state = 'fire'; e.st = 0; e.didHit = false; A.sfx.tongue(); }
+        if (e.st >= 0.45) { e.state = 'fire'; e.st = 0; e.didHit = false; A.at(e.x + e.w / 2, A.sfx.tongue); }
       } else if (e.state === 'fire') {
         e.st += dt; e.vx = 0;
         moveAndCollide(e, dt, G.lvl.plats);
@@ -646,7 +646,7 @@ function updateEnemy(e, dt, G) {
           const len = Math.sqrt(dx * dx + dy * dy) || 1;
           e.dvx = dx / len * 320; e.dvy = dy / len * 320; /* 預告當下承諾的方向，不再逐幀改瞄 */
           e.dir = dx >= 0 ? 1 : -1;
-          A.sfx.buzz();
+          A.at(e.x + e.w / 2, A.sfx.buzz);
         }
       }
       break;
@@ -711,14 +711,14 @@ function updateBoss(e, dt, G) {
     if (e.st > (rage ? 0.38 : 0.55)) {
       e.state = 'jump'; e.st = 0;
       e.vy = -700; e.vx = clamp((pcx - ecx) * (rage ? 1.15 : 0.9), -460, 460);
-      A.sfx.bossRoar();
+      A.at(ecx, A.sfx.bossRoar);
     }
   } else if (e.state === 'jump') {
     e.vy += 2100 * dt; e.x += e.vx * dt; e.y += e.vy * dt;
     if (e.y + e.h >= G.lvl.groundY) {
       e.y = G.lvl.groundY - e.h; e.vy = 0; e.vx = 0;
       e.state = 'land'; e.st = 0;
-      G.shake(12, 0.4); G.hitstop = 0.03; A.sfx.stomp();
+      G.shake(12, 0.4); G.hitstop = 0.03; A.at(ecx, A.sfx.stomp);
       G.burst(ecx, G.lvl.groundY, 16, '#cbb7e8', 'dust');
       const gy = G.lvl.groundY - 30;
       const wv = rage ? 330 : 270;
@@ -746,7 +746,7 @@ function updateBoss(e, dt, G) {
       e.state = 'charge'; e.st = 0;
       e.chargeDir = e.dir; /* 鎖定方向：前搖結束後不再追蹤玩家（可往反方向走位閃躲） */
       e.vx = e.chargeDir * 560;
-      A.sfx.bossRoar();
+      A.at(ecx, A.sfx.bossRoar);
     }
   } else if (e.state === 'charge') {
     e.crouch = lerp(e.crouch, 0.35, dt * 8);
@@ -757,7 +757,7 @@ function updateBoss(e, dt, G) {
     if (hitWall || e.st > 1.15) { /* 撞牆（或衝太久）→ 暈眩破綻：給玩家踩頭窗口 */
       e.state = 'stun'; e.st = 0; e.vx = 0;
       const hx = e.x + e.w / 2;
-      G.shake(12, 0.35); G.hitstop = 0.04; A.sfx.stomp();
+      G.shake(12, 0.35); G.hitstop = 0.04; A.at(ecx, A.sfx.stomp);
       G.burst(hx, G.lvl.groundY - 10, 12, '#cbb7e8', 'dust');
       G.float(hx, e.y - 16, '撞暈了！快踩頭！💫', '#ffd23f');
     }
@@ -776,11 +776,11 @@ function damageBoss(G, e) {
   if (e.invT > 0 || !e.alive) return false;
   e.hp--; e.invT = 1.0; e.flash = 1; e.hitT = 0.14;
   e.state = 'wait'; e.st = 0.4;
-  A.sfx.bossHit(); G.shake(10, 0.35); G.hitstop = 0.05;
+  A.at(e.x + e.w / 2, A.sfx.bossHit); G.shake(10, 0.35); G.hitstop = 0.05;
   G.burst(e.x + e.w / 2, e.y + 30, 14, '#ffd23f', 'pop');
   if (e.hp === 3 && !e.rageShown) { /* 二階段演出：只觸發一次 */
     e.rageShown = true;
-    A.sfx.bossRoar(); G.shake(14, 0.5); G.flash('#ffb3ba', 0.25);
+    A.at(e.x + e.w / 2, A.sfx.bossRoar); G.shake(14, 0.5); G.flash('#ffb3ba', 0.25);
     A.setTempo(Math.min(1.5, (A._tempoMul || 1) + 0.3)); /* 狂暴：音樂加速 */
     G.float(e.x + e.w / 2, e.y - 12, '魔王生氣了！💢', '#ff8f8f');
     G.burst(e.x + e.w / 2, e.y + 40, 20, '#ff9f43', 'spark');
@@ -808,7 +808,7 @@ function killEnemy(G, e) {
     G.float(cx, e.y - 30, '金色敵人！+5🍌', '#ffd23f');
     G.burst(cx, cy, 10, '#ffd23f', 'spark');
   }
-  A.sfx.stomp(1 + (G.airStomps || 0) * 0.14); /* 連擊越高、踩踏音越高 */
+  A.at(cx, A.sfx.stomp, 1 + (G.airStomps || 0) * 0.14); /* 連擊越高、踩踏音越高，聲像跟隨敵人 */
   if (chance(0.22)) G.items.push(makeItem('heart', cx, cy - 6));
 }
 /* 殘姿更新只在 play 進行；暫停、選卡與死亡畫面不會偷跑 */
