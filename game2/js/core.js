@@ -1,6 +1,7 @@
 'use strict';
 /* 星星猴子大冒險 — core.js：常數、數學工具、亂數、存檔、輸入 */
 const W = 960, H = 540, TAU = Math.PI * 2;
+const MONKEY_TURN_DURATION = 0.18; /* 真實背面幀轉向；僅演出時間，不延遲輸入 */
 const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
@@ -181,16 +182,21 @@ const Input = {
     this.click.edge = false; this.digitEdge = 0;
     this._kbLeft = this._kbRight = this._kbDown = this._kbJump = this._kbFire = this._kbDash = false;
   },
-  pollPad() { /* 遊戲手把：A=跳、B=衝刺、X=火球、方向鍵/搖桿=移動、Start=暫停 */
+  pollPad() { /* 手把：A=跳/確認、B=衝刺、X=火球、Y=重開本關、方向=移動/選卡、Start=暫停 */
     if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
     let gp = null;
     for (const g2 of navigator.getGamepads()) { if (g2) { gp = g2; break; } }
     if (!gp) return;
     const b = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
     const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+    const padLeft = b(14) || ax < -0.45, padRight = b(15) || ax > 0.45;
+    /* UI 也需要方向「按下邊緣」；持續方向與邊緣分開，避免選卡每幀連跳 */
+    if (padLeft && !this._padLeft) this.leftEdge = true;
+    if (padRight && !this._padRight) this.rightEdge = true;
+    this._padLeft = padLeft; this._padRight = padRight;
     /* 持續型欄位 = 鍵盤/觸控來源(_kb*) 或 手把，任一放開都不會黏住 */
-    this.left = !!this._kbLeft || b(14) || ax < -0.45;
-    this.right = !!this._kbRight || b(15) || ax > 0.45;
+    this.left = !!this._kbLeft || padLeft;
+    this.right = !!this._kbRight || padRight;
     this.down = !!this._kbDown || b(13) || ay > 0.6;
     const jump = b(0) || b(7);
     if (jump && !this._padJump) this.jp = true;
@@ -205,6 +211,8 @@ const Input = {
     this._padDash = b(1);
     if (b(9) && !this._padPause) this.pauseEdge = true;
     this._padPause = b(9);
+    if (b(3) && !this._padRestart) this.restartEdge = true; /* Y：暫停／魔王結算重開本關 */
+    this._padRestart = b(3);
   },
   endFrame() {
     this.jp = false; this.jr = false; this.fireEdge = false; this.dashEdge = false;

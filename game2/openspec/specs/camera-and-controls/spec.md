@@ -50,13 +50,18 @@ The ledge detector SHALL examine grounded support within the configured look-ahe
 - **WHEN** 前方有較低安全表面、相鄰近等高平台或真正缺口
 - **THEN** 安全下降顯示藍色向下提示、相鄰平台不誤報，危險缺口顯示黃色邊緣與跳躍警示並在可判定落點時畫出導引弧線
 
-### Requirement: 鍵盤、指標與觸控輸入
-The game SHALL map keyboard, scaled canvas pointer input, and coarse-pointer touch buttons to held actions and one-frame edges, and SHALL clear held and edge state on blur.
+### Requirement: 鍵盤、指標、觸控與手把輸入
+The game SHALL map keyboard, scaled canvas pointer input, coarse-pointer touch buttons, and gamepads to held actions and one-frame edges, and SHALL clear held and edge state on blur.
 
 #### Scenario: 操作映射
 - **GIVEN** 玩家使用鍵盤或觸控
 - **WHEN** 操作移動、跳躍、火球、衝刺、暫停或靜音
-- **THEN** Left/A 與 Right/D 移動，Space/Up/W/Enter 跳躍，X/J 火球，C/K/左 Shift 衝刺，P/Escape 暫停，M 靜音；觸控提供左右、下、跳、火球、衝刺與暫停／繼續
+- **THEN** Left/A 與 Right/D 移動，Space/Up/W/Enter 跳躍，X/J 火球，K/左 Shift 衝刺，C 只截圖，P/Escape 暫停，M 靜音；觸控提供左右、下、跳、火球、衝刺與暫停／繼續
+
+#### Scenario: 手把遊玩與選單
+- **GIVEN** 瀏覽器提供一個已連接的標準手把
+- **WHEN** 操作方向鍵／左搖桿、A、B、X、Y 或 Start
+- **THEN** 方向控制移動並以按下邊緣操作卡片，A 跳躍／確認、B 衝刺、X 火球、Start 暫停，Y 在暫停或魔王關結算重開本關；持續按住方向或 Y 不得連發邊緣
 
 #### Scenario: 邊緣、卡片與失焦
 - **GIVEN** 玩家按住按鍵、點擊畫布或切換視窗焦點

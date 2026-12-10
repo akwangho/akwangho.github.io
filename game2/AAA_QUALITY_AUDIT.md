@@ -1,6 +1,7 @@
 # AAA 品質審查報告 - 星星猴子大冒險
 
 **審查日期**：2026-12-08
+**最後同步**：2026-12-10（Round 29 實作與驗收結果）
 **審查輪次**：1（首次全面獨立審查）
 **審查範圍**：完整專案（core.js, audio.js, art.js, navigation.js, monkey.js, entities.js, level.js, game.js, monkey_frames.js, tests, specs）
 
@@ -130,11 +131,11 @@
 
 | 測試項目 | 結果 | 備註 |
 |----------|------|------|
-| `npm run test:unit` | ✅ 195/195 pass（Round 28 最終複驗） | 含審查修正 8 條、Round 27 7 條、Round 28 5 條 |
-| `npm run test:smoke` | ✅ 67/67 pass | 機器人 7 關 0 死通關 |
-| `npm run test:e2e` | ✅ 通過 | Chromium 截圖驗證 |
-| `npm run spec:validate` | ✅ 8/8 pass | OpenSpec 全通過 |
-| `npm run test:coverage` | ✅ 94.7% statements | 達標 |
+| `npm run test:unit` | ✅ 203/203 pass（Round 29 最終複驗） | 含擊敗演出、預告鎖定、升級池、手把與勝利浮字回歸測試 |
+| `npm run test:smoke` | ✅ 67/67 pass | 機器人 7 關 0 死通關（測試用 99 愛心） |
+| `npm run test:e2e` | ✅ 通過 | Chromium 159；真實命中、模擬手把、觸控、換關、重生與 60.1 FPS 幀節奏 |
+| `npm run spec:validate` | ✅ 8/8 pass | OpenSpec strict 全通過 |
+| `npm run test:coverage` | ✅ 94.88% statements/lines | branches 87.81%、functions 97.70%，全門檻通過 |
 
 ### 新增單元測試 (`test/audit_fixes.test.js`)
 1. 粒子上限測試：壓力下 `parts.length <= 400`
@@ -150,8 +151,8 @@
 
 ## 尚未解決的問題 (下一輪優先處理)
 
-1. ~~**主角動畫系統重構** (P0 #2)~~ — **Round 28 已完成** 0.12 秒轉向、速度感煞車、貼圖／向量眨眼；完整逐幀跑跳仍是後續項目
-2. **敵人受擊 Squash/Knockback 回饋** (P1 #6) — 需修改 `entities.js` hit 狀態、`art.js` 繪製變形
+1. **主角完整 locomotion 動畫** (P0 #2 後續) — Round 28 已完成速度感煞車與貼圖眨眼，Round 29 改為 0.18 秒真實背面幀轉向；完整逐幀跑跳仍是後續項目
+2. ~~**敵人受擊 Squash／擊敗演出回饋** (P1 #6)~~ — **Round 29 已完成** 一般敵人 0.24 秒方向性壓扁彈出、魔王 0.14 秒受擊擠壓，並鎖定變色龍／蜜蜂預告方向
 3. ~~**Boss 前搖視覺差異化** (P1 #8)~~ — **Round 27 已完成** 衝鋒／躍擊／投擲差異、撞牆暈眩與安全踩頭窗口
 4. **音樂系統升級** (P1 #7) — 和弦、琶音、濾波包絡、立體聲像
 5. **關卡隱藏區域/分支生成** (P1 #9) — 需擴充 `level.js` 結構

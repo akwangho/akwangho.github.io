@@ -10,13 +10,13 @@ The upgrade system SHALL offer three cards after each normal stage, exclude alre
 
 #### Scenario: 選擇卡片
 - **GIVEN** 過關演出後出現三張卡
-- **WHEN** 玩家點擊卡片、以左右鍵加跳躍確認，或按 1/2/3
-- **THEN** 只套用所選效果並回到 clear 轉場，下一關建立玩家時使用更新後能力
+- **WHEN** 玩家點擊卡片、以左右鍵或手把方向加跳躍／A 確認，或按 1/2/3
+- **THEN** 只套用所選效果並回到 clear 轉場，下一關建立玩家時使用更新後能力；手把持續按住方向不得每幀重複移動選擇
 
-#### Scenario: 重複與補血保底
+#### Scenario: 重複、前置能力與補血保底
 - **GIVEN** 部分或全部持久能力已持有
 - **WHEN** 建立候選卡池
-- **THEN** 持久能力 id 不重複加入 run.upg；heart 可提高上限並補滿且可再次出現，候選不足三張時以 heal 補齊，heal 只補滿不進入 run.upg
+- **THEN** 持久能力 id 不重複加入 run.upg；未取得 dash 時排除 wind，已取得 tjump 時排除效果已涵蓋的 djump；heart 可提高上限並補滿且可再次出現，候選不足三張時以 heal 補齊，heal 只補滿不進入 run.upg
 
 ### Requirement: 移動、經濟與防禦強化
 Upgrades SHALL implement djump, spring, boots, magnet, heart, shield, lucky, and feather with their player-construction or gameplay effects.
@@ -57,6 +57,16 @@ Enemies SHALL implement distinct snail and spiky patrols, frog hops, bee pursuit
 - **WHEN** 敵人更新
 - **THEN** 地面敵人巡邏或跳向玩家，飛行敵人依各自追蹤、懸掛俯衝、返回或發射雨滴規則移動，位置與生命值保持有效
 
+#### Scenario: 預告方向承諾
+- **GIVEN** 變色龍或蜜蜂已進入攻擊前搖
+- **WHEN** 玩家在預告期間繞到敵人另一側
+- **THEN** 變色龍保持進入瞄準時的方向，蜜蜂保持預告開始時鎖定的俯衝向量，正式攻擊不再逐幀改瞄
+
+#### Scenario: 一般敵人擊敗演出與即時結算
+- **GIVEN** 一般敵人受到一次有效擊敗效果
+- **WHEN** 碰撞與獎勵結算完成
+- **THEN** alive 立即為 false 且獎勵不可重複取得，同時保留 0.24 秒方向性彈出、壓扁與淡出演出；演出只在 play 更新且不恢復碰撞
+
 ### Requirement: 香蕉大王戰
 The final boss SHALL start with six health, use aimed jumps with two ground waves and thrown nuts, enter a faster three-health rage phase that adds a wall-charge attack ending in a stun punish window, and honor one-second hit invulnerability.
 
@@ -73,7 +83,7 @@ The final boss SHALL start with six health, use aimed jumps with two ground wave
 #### Scenario: 受擊與死亡
 - **GIVEN** 玩家踩魔王頭或火球命中
 - **WHEN** 魔王不處於受擊無敵時間
-- **THEN** 每次有效傷害扣一點血並重設招式狀態，歸零時只標記死亡一次並通知遊戲進入勝利流程
+- **THEN** 每次有效傷害扣一點血、重設招式狀態並播放 0.14 秒受擊擠壓，擠壓不改變碰撞或延長無敵；歸零時只標記死亡一次並通知遊戲進入勝利流程
 
 ### Requirement: 道具、投射物與傷害
 Items and projectiles SHALL apply collection, collision, lifetime, and damage rules without repeated collection or repeated damage during player invulnerability.

@@ -258,7 +258,10 @@ const Game = {
     else if (!r.upg.includes(id)) r.upg.push(id);
   },
   openUpgrade() {
-    const pool = UPGRADES.filter(u => !this.run.upg.includes(u.id));
+    const owned = this.run.upg;
+    const pool = UPGRADES.filter(u => !owned.includes(u.id)
+      && (u.id !== 'wind' || owned.includes('dash')) /* 腰帶需要先有衝刺，避免整輪無效卡 */
+      && (u.id !== 'djump' || !owned.includes('tjump'))); /* 三段跳已包含二段跳效果 */
     for (let i = pool.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
     this.upgChoices = pool.slice(0, 3);
     while (this.upgChoices.length < 3) this.upgChoices.push({ id: 'heal', icon: '💗', name: '愛心補給', desc: '把愛心全部補滿！' });
@@ -493,7 +496,10 @@ const Game = {
     updatePlayer(p, dt, this);
     if (p.ground) this.airStomps = 0;
     this.updCam(dt);
-    for (const e of this.enemies) if (e.alive) { e.age = (e.age || 0) + dt; updateEnemy(e, dt, this); }
+    for (const e of this.enemies) {
+      if (e.alive) { e.age = (e.age || 0) + dt; updateEnemy(e, dt, this); }
+      else updateEnemyCorpse(e, dt); /* 擊殺後短暫殘姿，不再憑空消失 */
+    }
     this.touchEnemies();
     this.projs = this.projs.filter(pr => updateProj(pr, dt, this));
     for (const sw of this.lvl.saws || []) { /* 鋸片沿地面來回滑動，碰到受傷 */
@@ -1047,7 +1053,7 @@ const Game = {
     this.drawEdgeCue(c);
     for (const cp of this.lvl.checkpoints) drawFlag(c, { x: cp.x, y: cp.y }, this.t, cp.on ? 1 : 0.12);
     if (this.lvl.goal) drawFlag(c, { x: this.lvl.goal.x, y: this.lvl.goal.y }, this.t, 1);
-    for (const h of this.lvl.hints) {
+    if (this.state !== 'over' && this.state !== 'win') for (const h of this.lvl.hints) {
       c.save(); c.globalAlpha = 0.92;
       text(c, h.txt, h.x, h.y + Math.sin(this.t * 2 + h.x) * 4, 24, '#ffffff');
       c.restore();
@@ -1061,17 +1067,30 @@ const Game = {
       drawQBlock(c, qb, this.t);
     }
     for (const e of this.enemies) {
-      if (!e.alive || e.x + e.w < this.cam.x - 90 || e.x > this.cam.x + W + 90) continue;
+      const dead = !e.alive && e.deadT > 0;
+      if ((!e.alive && !dead) || e.x + e.w < this.cam.x - 90 || e.x > this.cam.x + W + 90) continue;
       if (e.invT > 0 && Math.floor(this.t * 16) % 2 === 0) continue;
-      const ss = spawnScale(e);
-      if (ss < 1 || e.golden) {
+      const ss = spawnScale(e), hitK = e.type === 'boss' ? clamp((e.hitT || 0) / 0.14, 0, 1) : 0;
+      if (ss < 1 || e.golden || dead || hitK > 0) {
         c.save();
         if (e.golden) c.filter = 'sepia(0.9) saturate(2.6) hue-rotate(-12deg)';
         if (ss < 1) { c.translate(e.x + e.w / 2, e.y + e.h); c.scale(ss, ss); c.translate(-(e.x + e.w / 2), -(e.y + e.h)); }
+        if (dead) { /* 0.24 秒：向外彈出、壓扁，最後 0.1 秒淡出；邏輯碰撞早已移除 */
+          const q = clamp(1 - e.deadT / (e.deadMax || 0.24), 0, 1);
+          const ex = e.x + e.w / 2, ey = e.y + e.h;
+          c.globalAlpha = clamp(e.deadT / 0.1, 0, 1);
+          c.translate(ex, ey); c.rotate((e.deadDir || 1) * q * 0.18);
+          c.scale(1 + q * 0.28, Math.max(0.12, 1 - q * 0.88));
+          c.translate(-ex, -ey);
+        }
+        if (hitK > 0) { /* 魔王受擊 0.14 秒 squash，與白閃/hitstop 分層 */
+          const ex = e.x + e.w / 2, ey = e.y + e.h / 2;
+          c.translate(ex, ey); c.scale(1 + hitK * 0.1, 1 - hitK * 0.12); c.translate(-ex, -ey);
+        }
       }
       drawEnemy(c, e, this.t);
-      if (ss < 1 || e.golden) { c.filter = 'none'; c.restore(); }
-      if (e.type === 'boss' && e.hp <= 3) {
+      if (ss < 1 || e.golden || dead || hitK > 0) { c.filter = 'none'; c.restore(); }
+      if (e.alive && e.type === 'boss' && e.hp <= 3) {
         c.save();
         c.globalAlpha = 0.25 + Math.sin(this.t * 8) * 0.12;
         c.strokeStyle = '#ff5e6c'; c.lineWidth = 5;

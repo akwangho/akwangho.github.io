@@ -334,7 +334,7 @@ function updatePlayer(p, dt, G) {
       G.parts.push({ kind: 'dust', x: p.x + p.w / 2 + p.face * 14, y: p.y + p.h - 3, vx: p.face * rand(40, 120), vy: rand(-95, -30), life: 0.35, maxLife: 0.35, size: rand(4, 8), color: 'rgba(255,255,255,0.85)', rot: 0, vr: 0 });
     }
   }
-  if (p.face !== prevFace) p.turnT = 0.12; /* 方向真正改變時播放 0.12 秒翻身過場 */
+  if (p.face !== prevFace) p.turnT = MONKEY_TURN_DURATION; /* 方向真正改變時播放背面幀過場，輸入不延遲 */
 }
 /* ---- 大地踐踏衝擊波：落地時震倒附近敵人、重擊魔王 ---- */
 function poundShock(G, p) {
@@ -525,7 +525,7 @@ function updateEnemy(e, dt, G) {
       const efeet = e.y + e.h, pfeet = G.player.y + G.player.h;
       if (e.state === 'aim') {
         e.st += dt; e.vx = 0;
-        e.dir = pcx < e.x + e.w / 2 ? -1 : 1;
+        /* 進入 aim 時已鎖定方向；前搖不再追蹤，繞背能真正閃掉舌頭 */
         moveAndCollide(e, dt, G.lvl.plats);
         if (e.st >= 0.45) { e.state = 'fire'; e.st = 0; e.didHit = false; A.sfx.tongue(); }
       } else if (e.state === 'fire') {
@@ -602,14 +602,10 @@ function updateEnemy(e, dt, G) {
     }
     case 'bee': {
       const d2 = dist2(e.x + e.w / 2, e.y + e.h / 2, pcx, p.y);
-      if (e.mode === 'aim') { /* 蓄勢：原地抖動瞄準，給玩家反應時間 */
+      if (e.mode === 'aim') { /* 蓄勢：方向與俯衝向量在進入 aim 時已鎖定 */
         e.mt -= dt; e.vx = 0; e.vy = 0;
-        e.dir = pcx >= e.x + e.w / 2 ? 1 : -1;
         if (e.mt <= 0) {
           e.mode = 'dive'; e.mt = 0.5; e.sx = e.x; e.sy = e.y;
-          const dx = pcx - (e.x + e.w / 2), dy = (p.y + 30) - (e.y + e.h / 2);
-          const len = Math.sqrt(dx * dx + dy * dy) || 1;
-          e.dvx = dx / len * 320; e.dvy = dy / len * 320;
         }
       } else if (e.mode === 'dive') { /* 俯衝：直線短衝，之後冷卻一陣子 */
         e.mt -= dt;
@@ -629,7 +625,14 @@ function updateEnemy(e, dt, G) {
         e.dir = e.vx >= 0 ? 1 : -1;
         e.x = clamp(e.x + e.vx * dt, e.ax - 280, e.ax + 280);
         e.y += e.vy * dt;
-        if (!(e.cd > 0) && d2 < 260 * 260 && Math.abs(p.y - e.y) < 170) { e.mode = 'aim'; e.mt = 0.45; A.sfx.buzz(); }
+        if (!(e.cd > 0) && d2 < 260 * 260 && Math.abs(p.y - e.y) < 170) {
+          e.mode = 'aim'; e.mt = 0.45;
+          const dx = pcx - (e.x + e.w / 2), dy = (p.y + 30) - (e.y + e.h / 2);
+          const len = Math.sqrt(dx * dx + dy * dy) || 1;
+          e.dvx = dx / len * 320; e.dvy = dy / len * 320; /* 預告當下承諾的方向，不再逐幀改瞄 */
+          e.dir = dx >= 0 ? 1 : -1;
+          A.sfx.buzz();
+        }
       }
       break;
     }
@@ -677,6 +680,7 @@ function updateBoss(e, dt, G) {
   const p = G.player, pcx = p.x + p.w / 2, ecx = e.x + e.w / 2;
   const rage = e.hp <= 3; /* 二階段：血量過半後加速 */
   e.invT -= dt; e.st += dt;
+  e.hitT = Math.max(0, (e.hitT || 0) - dt); /* 受擊壓扁只影響演出，不延長無敵或改變碰撞 */
   /* 衝鋒與暈眩時身體也要保持衝刺方向，避免玩家繞背後出現「倒著衝」 */
   e.dir = (e.state === 'charge' || e.state === 'stun') && e.chargeDir ? e.chargeDir : (pcx < ecx ? -1 : 1);
   if (e.state === 'wait') {
@@ -755,7 +759,7 @@ function updateBoss(e, dt, G) {
 }
 function damageBoss(G, e) {
   if (e.invT > 0 || !e.alive) return false;
-  e.hp--; e.invT = 1.0; e.flash = 1;
+  e.hp--; e.invT = 1.0; e.flash = 1; e.hitT = 0.14;
   e.state = 'wait'; e.st = 0.4;
   A.sfx.bossHit(); G.shake(10, 0.35); G.hitstop = 0.05;
   G.burst(e.x + e.w / 2, e.y + 30, 14, '#ffd23f', 'pop');
@@ -777,6 +781,10 @@ function killEnemy(G, e) {
   G.run.kills++;
   if (G.player) G.player.dashCd = 0; /* 擊殺立即回復衝刺，鼓勵積極進攻 */
   const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+  /* 死亡演出與邏輯分離：碰撞/獎勵立即結算，殘姿保留 0.24 秒壓扁彈出 */
+  e.deadT = e.deadMax = 0.24;
+  e.deadDir = G.player && cx < G.player.x + G.player.w / 2 ? -1 : 1;
+  e.deadVy = -170;
   G.burst(cx, cy, 12, ENEMY_COLOR[e.type] || '#fff', 'pop');
   G.run.bananas += 2;
   G.float(cx, e.y - 8, '+2', '#ffd23f');
@@ -787,6 +795,15 @@ function killEnemy(G, e) {
   }
   A.sfx.stomp(1 + (G.airStomps || 0) * 0.14); /* 連擊越高、踩踏音越高 */
   if (chance(0.22)) G.items.push(makeItem('heart', cx, cy - 6));
+}
+/* 殘姿更新只在 play 進行；暫停、選卡與死亡畫面不會偷跑 */
+function updateEnemyCorpse(e, dt) {
+  if (e.alive || !(e.deadT > 0)) return false;
+  e.deadT = Math.max(0, e.deadT - dt);
+  e.deadVy = (e.deadVy == null ? -170 : e.deadVy) + 900 * dt;
+  e.x += (e.deadDir || 1) * 80 * dt;
+  e.y += e.deadVy * dt;
+  return e.deadT > 0;
 }
 /* 敵人出場縮放：0→1 在 0.25 秒內放大（老敵人 age 未計時視為全尺寸） */
 function spawnScale(e) {

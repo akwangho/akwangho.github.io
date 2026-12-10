@@ -21,7 +21,7 @@ const { chromium } = require('@playwright/test');
   try {
     await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
     await page.waitForFunction(() => typeof Game !== 'undefined' && Game.state === 'title');
-    await page.waitForFunction(() => MonkeyArt.ready && MONKEY_FRAME_META.every(m => !!MonkeyArt.get(m.key)), { timeout: 15000 });
+    await page.waitForFunction(() => MonkeyArt.ready && MONKEY_FRAME_META.every(m => !!MonkeyArt.get(m.key)), null, { timeout: 15000 });
     const assets = await page.evaluate(() => ({
       frames: MONKEY_FRAME_META.length,
       loaded: MonkeyArt.loaded,
@@ -52,7 +52,7 @@ const { chromium } = require('@playwright/test');
     await page.screenshot({ path: path.join(artifacts, 'title.png') });
 
     await page.keyboard.press('Space');
-    await page.waitForFunction(() => Game.state === 'play', { timeout: 5000 });
+    await page.waitForFunction(() => Game.state === 'play', null, { timeout: 5000 });
     await page.evaluate(() => { Game.seed = 424242; Game.beginStage(0); Game.enemies = []; });
     const x0 = await page.evaluate(() => Game.player.x);
     await page.keyboard.down('ArrowRight'); await page.waitForTimeout(450);
@@ -62,14 +62,59 @@ const { chromium } = require('@playwright/test');
     assert.ok(movement.x > x0 + 25, `keyboard movement ${x0} -> ${movement.x}`);
     assert.ok(movement.air, 'Space should jump');
 
+    /* 獨立審查：真實 X 鍵火球命中、短暫擊敗演出、實際選卡換關與檢查點重生。 */
+    await page.evaluate(() => {
+      Game.beginStage(0); Game.bannerT = 0;
+      Game.lvl.plats = [{ x: 0, y: 460, w: 2400, h: 140, ground: true, seed: 1, biome: 'jungle' }];
+      Game.lvl.goal = { x: 1800, y: 460 }; Game.lvl.checkpoints = [{ x: 900, y: 460, on: false }];
+      Game.lvl.saws = []; Game.lvl.vines = []; Game.lvl.qblocks = []; Game.lvl.hints = []; Game.lvl.props = [];
+      Game.items = []; Game.applyUpgrade('fire');
+      window.__auditFoe = makeEnemy('snail', 620, 422); Game.enemies = [window.__auditFoe];
+      Object.assign(Game.player, { x: 300, y: 396, vx: 0, vy: 0, face: 1, ground: true });
+    });
+    await page.keyboard.press('KeyX');
+    await page.waitForFunction(() => !window.__auditFoe.alive, null, { timeout: 3000 });
+    assert.ok(await page.evaluate(() => window.__auditFoe.deadT > 0), 'defeat should leave a short impact animation');
+    await page.screenshot({ path: path.join(artifacts, 'round29-impact.png') });
+    await page.waitForFunction(() => window.__auditFoe.deadT === 0, null, { timeout: 2000 });
+
+    await page.evaluate(() => { Game.player.x = Game.lvl.goal.x; Game.player.y = 396; });
+    await page.waitForFunction(() => Game.state === 'upgrade' && Game.irisDir === 0, null, { timeout: 7000 });
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(() => Game.upgSel === 1, null, { timeout: 2000 });
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => Game.state === 'play' && Game.run.stage === 1, null, { timeout: 5000 });
+    assert.ok(await page.evaluate(() => Game.run.upg.includes('fire')), 'existing upgrade must survive stage transition');
+    await page.evaluate(() => {
+      const cp = Game.lvl.checkpoints[0];
+      Game.run.hearts = 3; Game.player.x = cp.x + 2; Game.player.y = cp.y - 64;
+    });
+    await page.waitForFunction(() => Game.lvl.checkpoints[0].on);
+    await page.evaluate(() => { Game.run.hearts = 3; Game.player.y = 800; });
+    await page.waitForFunction(() => Game.run.hearts === 2 && Game.player.y < 700);
+    assert.ok(await page.evaluate(() => Math.abs(Game.player.x - Game.respawn.x) < 2), 'pitfall should return to checkpoint');
+
+    /* 模擬瀏覽器 Gamepad（非實體手把）：方向邊緣選卡、A 確認。 */
+    await page.evaluate(() => {
+      window.__fakePad = { buttons: Array.from({ length: 16 }, () => ({ pressed: false })), axes: [0, 0] };
+      Object.defineProperty(navigator, 'getGamepads', { configurable: true, writable: true, value: () => [window.__fakePad] });
+      Game.openUpgrade(); Game.irisDir = 0; Game.upgSel = 0;
+      window.__fakePad.buttons[15].pressed = true;
+    });
+    await page.waitForFunction(() => Game.upgSel === 1, null, { timeout: 2000 });
+    await page.evaluate(() => { window.__fakePad.buttons[15].pressed = false; window.__fakePad.buttons[0].pressed = true; });
+    await page.waitForFunction(() => Game.state === 'clear' || Game.state === 'play', null, { timeout: 3000 });
+    await page.evaluate(() => { window.__fakePad.buttons[0].pressed = false; navigator.getGamepads = () => []; });
+
     /* Round 28 實景：真正鍵盤反向會觸發轉向，待機貼圖可眨眼。 */
     await page.evaluate(() => {
-      Game.beginStage(0); Game.enemies = []; Game.lvl.hints = [];
+      Game.beginStage(0); Game.bannerT = 0; Game.enemies = []; Game.lvl.hints = [];
       Object.assign(Game.player, { x: 220, y: 396, vx: 0, vy: 0, face: 1, ground: true, idleT: 0 });
     });
     await page.keyboard.down('ArrowRight'); await page.waitForTimeout(140);
-    await page.keyboard.up('ArrowRight'); await page.keyboard.down('ArrowLeft'); await page.waitForTimeout(35);
+    await page.keyboard.up('ArrowRight'); await page.keyboard.down('ArrowLeft'); await page.waitForTimeout(90);
     assert.ok(await page.evaluate(() => Game.player.face === -1 && Game.player.turnT > 0), 'real keyboard reversal should start turn transition');
+    assert.ok(await page.evaluate(() => (monkeyTurnFrame({ dir: Game.player.face, pose: 'run', turnT: Game.player.turnT })?.key || '').startsWith('back')), 'mid-turn must use a real back/quarter-back frame, not horizontal squash');
     await page.screenshot({ path: path.join(artifacts, 'round28-turn.png') });
     await page.keyboard.up('ArrowLeft');
     await page.evaluate(() => { Game.t = 3.0; Game.player.vx = 0; Game.player.idleT = 0; });
@@ -91,7 +136,7 @@ const { chromium } = require('@playwright/test');
 
     /* 高台實景：前方真的是無底缺口，地面與跳躍提示都必須進入畫面。 */
     await page.evaluate(() => {
-      Game.beginStage(0); Game.enemies = []; Game.items = []; Game.lvl.hints = [];
+      Game.beginStage(0); Game.bannerT = 0; Game.enemies = []; Game.items = []; Game.lvl.hints = [];
       Game.lvl.checkpoints = []; Game.lvl.vines = []; Game.lvl.qblocks = []; Game.lvl.props = [];
       Game.lvl.plats = [
         { x: 0, y: 460, w: 300, h: 140, ground: true, seed: 1, biome: 'jungle' },
@@ -116,6 +161,19 @@ const { chromium } = require('@playwright/test');
     assert.ok(high.groundScreen >= 420 && high.groundScreen <= 500, JSON.stringify(high));
     assert.ok(high.playerScreen > 80 && high.playerScreen < 320, JSON.stringify(high));
     await page.screenshot({ path: path.join(artifacts, 'high-platform.png') });
+    const perf = await page.evaluate(() => new Promise(resolve => {
+      const samples = []; let last = performance.now();
+      const measure = now => {
+        samples.push(now - last); last = now;
+        if (samples.length < 120) requestAnimationFrame(measure);
+        else {
+          const avg = samples.reduce((a, b) => a + b, 0) / samples.length;
+          resolve({ fps: 1000 / avg, avgMs: avg, maxMs: Math.max(...samples), parts: Game.parts.length, cap: Game.PART_CAP });
+        }
+      };
+      requestAnimationFrame(measure);
+    }));
+    assert.ok(perf.fps > 20 && perf.parts <= perf.cap, `frame pacing ${JSON.stringify(perf)}`);
 
     await page.keyboard.down('ArrowDown'); await page.waitForTimeout(700);
     const lookDownY = await page.evaluate(() => Game.cam.y);
@@ -130,7 +188,7 @@ const { chromium } = require('@playwright/test');
     await page.waitForTimeout(50);
     await page.screenshot({ path: path.join(artifacts, 'round27-boss-stun.png') });
     await page.evaluate(() => { while (Game.boss.alive) { Game.boss.invT = 0; damageBoss(Game, Game.boss); } });
-    await page.waitForFunction(() => Game.state === 'win', { timeout: 7000 });
+    await page.waitForFunction(() => Game.state === 'win' && Game.irisDir === 0 && Game.iris === 0 && Game.winT > 0.8, null, { timeout: 7000 });
     await page.screenshot({ path: path.join(artifacts, 'win.png') });
     assert.deepEqual(errors, [], errors.join('\n'));
 
@@ -145,7 +203,7 @@ const { chromium } = require('@playwright/test');
     assert.equal(visible, true, 'touch controls should be visible');
     await touchPage.locator('.tbtn[data-k="jump"]').dispatchEvent('pointerdown', { pointerId: 5 });
     await touchPage.locator('.tbtn[data-k="jump"]').dispatchEvent('pointerup', { pointerId: 5 });
-    await touchPage.waitForFunction(() => Game.state === 'play', { timeout: 5000 });
+    await touchPage.waitForFunction(() => Game.state === 'play', null, { timeout: 5000 });
     await touchPage.locator('.tbtn[data-k="right"]').dispatchEvent('pointerdown', { pointerId: 7 });
     assert.equal(await touchPage.evaluate(() => Input.right), true);
     await touchPage.locator('.tbtn[data-k="right"]').dispatchEvent('pointerup', { pointerId: 7 });
@@ -170,6 +228,8 @@ const { chromium } = require('@playwright/test');
 
     console.log(`✓ Chromium ${browser.version()}：30 幀載入、外輪廓白邊=${matte.exteriorWhite}、鍵盤、觸控暫停、跳躍、魔王勝利`);
     console.log(`✓ 高台構圖：玩家 y=${high.playerScreen.toFixed(1)}、地面 y=${high.groundScreen.toFixed(1)}、缺口警示=${high.danger}`);
+    console.log(`✓ 實際火球命中／擊敗演出、鍵盤選卡換關、檢查點重生、模擬手把選卡`);
+    console.log(`✓ 幀節奏（120 幀）：${perf.fps.toFixed(1)} FPS、平均 ${perf.avgMs.toFixed(2)}ms、最大 ${perf.maxMs.toFixed(2)}ms、粒子 ${perf.parts}`);
     console.log(`✓ 截圖：${artifacts}`);
   } finally {
     await browser.close();

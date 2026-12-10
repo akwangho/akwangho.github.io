@@ -11,20 +11,29 @@ function reset() {
   return h;
 }
 
-test('轉向曲線由舊方向經側身到新方向，結束後完全展開', () => {
+test('轉向使用真實背面幀，不再經過零寬紙片狀態', () => {
   const h = createGame(), g = h.g;
-  assert.equal(g('monkeyTurnScale({dir:1,turnT:0.12})'), -1, '轉向起點仍為舊方向');
-  assert.ok(Math.abs(g('monkeyTurnScale({dir:1,turnT:0.06})')) < 1e-6, '中點壓成側身');
-  assert.equal(g('monkeyTurnScale({dir:1,turnT:0})'), 1, '結束回到新方向');
-  assert.equal(g('monkeyTurnScale({dir:-1,turnT:0.12})'), 1, '左轉右同理由舊方向開始');
+  const at = q => g(`monkeyTurnFrame({dir:1,pose:'run',turnT:MONKEY_TURN_DURATION*${1 - q}})`);
+  assert.equal(at(0).key, 'side');
+  assert.equal(at(0).dir, -1);
+  assert.equal(at(0).q, 0);
+  assert.equal(at(0.25).key, 'back2');
+  assert.equal(at(0.25).dir, -1, '前段仍為舊方向的四分之三背面');
+  assert.equal(at(0.5).key, 'back3');
+  assert.equal(at(0.75).key, 'back2');
+  assert.equal(at(0.75).dir, 1, '後段換成新方向的四分之三背面');
+  assert.equal(at(0.9).key, 'side');
+  assert.equal(at(0.9).dir, 1);
+  assert.equal(at(1), null, '過場結束回到原本姿態');
+  assert.equal(g('monkeyTurnFrame({dir:1,pose:"jump",turnT:0.1})'), null, '空中姿態不套用站立背面幀');
 });
 
-test('玩家反向輸入觸發一次 0.12 秒轉向，持續同方向不重置', () => {
+test('玩家反向輸入觸發一次 0.18 秒背面幀轉向，持續同方向不重置', () => {
   const h = reset(), g = h.g;
   g('Game.player.face = 1; Game.player.turnT = 0; Input.right = false; Input.left = true');
   g('updatePlayer(Game.player, 1/60, Game)');
   assert.equal(g('Game.player.face'), -1, '操控方向立即生效');
-  assert.ok(g('Game.player.turnT') > 0.1, '觸發轉向動畫');
+  assert.ok(g('Game.player.turnT') > 0.17, '觸發轉向動畫');
   const t0 = g('Game.player.turnT');
   g('updatePlayer(Game.player, 1/60, Game)');
   assert.ok(g('Game.player.turnT') < t0, '同方向持續移動只倒數、不重新觸發');

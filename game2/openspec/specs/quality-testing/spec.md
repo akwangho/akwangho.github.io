@@ -35,17 +35,17 @@ The smoke suite SHALL exercise major mechanics, generated-level sampling, item r
 - **THEN** 抽樣道具與終點通過既定近似模型，全強化及混亂輸入期間無未捕捉例外或非法狀態；抽樣結果不外推為所有種子的形式化證明
 
 ### Requirement: 真實瀏覽器驗證
-Browser tests SHALL use Playwright Chromium against the actual file:// index.html, load real PNG assets, exercise keyboard and touch input, inspect camera behavior, and capture gameplay screenshots.
+Browser tests SHALL use Playwright Chromium against the actual file:// index.html, load real PNG assets, exercise keyboard, simulated gamepad and touch input, inspect camera behavior and frame pacing, and capture unobscured gameplay screenshots.
 
 #### Scenario: 執行瀏覽器測試
 - **GIVEN** 已安裝 Playwright Chromium
 - **WHEN** 執行 npm run test:e2e
-- **THEN** 30 幀圖片載入成功且無 console error 或 pageerror，外輪廓半透明近白像素為零，開始、移動、跳躍、暫停、恢復、觸控按下放開與觸控暫停、高台地面可視、向下查看與轉向穩定均通過斷言
+- **THEN** 30 幀圖片載入成功且無 console error 或 pageerror，外輪廓半透明近白像素為零，開始、移動、跳躍、真實火球命中與短暫擊敗演出、選卡換關、檢查點重生、模擬手把選卡、暫停、觸控、高台視野、向下查看、轉向穩定與 120 幀幀節奏均通過斷言
 
 #### Scenario: 魔王與證據邊界
 - **GIVEN** 真實頁面中的魔王關
 - **WHEN** 測試以 damageBoss 反覆造成有效傷害
-- **THEN** 勝利狀態與 title、高台、win 截圖被驗證；此端對端案例是狀態驗收，不假稱以玩家操作有機擊敗魔王
+- **THEN** 勝利狀態與 title、高台、win 截圖被驗證，動作截圖不得被關卡橫幅遮蔽且 win 必須等待圓形轉場完全展開；此端對端案例是狀態驗收，不假稱以玩家操作有機擊敗魔王，模擬手把也不假稱實體手把驗證
 
 ### Requirement: OpenSpec 離線命令與嚴格驗證
 OpenSpec SHALL be installed as a lockfile-recorded local development dependency, and its local CLI SHALL support version reporting and strict spec validation without network access after installation.

@@ -60,7 +60,7 @@ const MONKEY_REF_H = 324;            /* idle1 幀高＝遊戲中 size 的基準 
    套在縮放 s 上，腳底錨點 ax/ay 與 climb 藤蔓對位都不受影響。
    坐／躺／抱坐等姿態本來就矮，只把頭部大小對齊，不拉到站立高度。 */
 const FRAME_SCALE = {
-  idle1: 1.00, idle2: 1.06, side: 1.00, run: 1.18, wave: 1.35, jump: 1.47,
+  idle1: 1.00, idle2: 1.06, side: 1.00, back1: 1.02, back2: 1.02, back3: 1.02, run: 1.18, wave: 1.35, jump: 1.47,
   sit: 1.20, crouch: 1.38, lie: 1.24, sleep: 1.28, carry: 1.15,
   carryWalk: 1.18, climb: 1.39, hang: 1.05, cheer: 1.12, shock: 1.72
 };
@@ -95,13 +95,19 @@ const POSE_DYN = {
   sleep: (t) => ({ bob: Math.sin(t * 1.1) * 5, rot: Math.sin(t * 1.1) * 0.02 }),
   hang: (t) => ({ bob: Math.sin(t * 2.4) * 8, rot: Math.sin(t * 2.4) * 0.05 })
 };
-/* 轉向：舊方向 → 側身壓扁 → 新方向，0.12 秒完成；不改變碰撞體或輸入方向 */
-function monkeyTurnScale(o) {
-  const dir = (o && o.dir) || 1;
+/* 真實轉向幀：舊側面 → 背面四分之三 → 正背面 → 新四分之三 → 新側面。
+   不使用水平壓扁，因此中間幀不會變成紙片；地面移動姿態專用。 */
+function monkeyTurnFrame(o) {
   const tt = (o && o.turnT) || 0;
-  if (tt <= 0) return dir;
-  const q = clamp(1 - tt / 0.12, 0, 1);
-  return dir * -Math.cos(Math.PI * q);
+  const pose = (o && o.pose) || 'idle';
+  if (tt <= 0 || !['idle', 'walk', 'run', 'skid', 'crouch'].includes(pose)) return null;
+  const nextDir = (o && o.dir) || 1, prevDir = -nextDir;
+  const q = clamp(1 - tt / MONKEY_TURN_DURATION, 0, 1);
+  if (q < 0.2) return { key: 'side', dir: prevDir, q };
+  if (q < 0.4) return { key: 'back2', dir: prevDir, q };
+  if (q < 0.6) return { key: 'back3', dir: 1, q };
+  if (q < 0.8) return { key: 'back2', dir: nextDir, q };
+  return { key: 'side', dir: nextDir, q };
 }
 /* 貼圖眨眼的眼眶位置（原始 PNG 座標；只覆蓋 0.13 秒，不修改自動生成素材） */
 const SPRITE_BLINK_EYES = {
@@ -116,9 +122,10 @@ function drawMonkey(ctx, o) {
 }
 function drawMonkeySprite(ctx, o) {
   const pose = o.pose || 'idle';
+  const turn = monkeyTurnFrame(o);
   let keys = POSE_FRAMES[pose] || POSE_FRAMES.idle;
-  let key = keys[0];
-  if (keys.length > 1) {
+  let key = turn ? turn.key : keys[0];
+  if (!turn && keys.length > 1) {
     const ph = (o.t || 0) * 1.4;
     key = keys[Math.floor(ph) % keys.length];
   }
@@ -127,7 +134,9 @@ function drawMonkeySprite(ctx, o) {
   const hurt = pose === 'hurt' || pose === 'dead';
   const use = hurt ? (MonkeyArt.tinted(key, 'rgba(255,70,90,0.42)') || img) : img;
   const s = ((o.size || 118) / MONKEY_REF_H) * (FRAME_SCALE[key] || 1);
-  const dyn = (POSE_DYN[pose] || (() => ({})))((o.t || 0), o.phase || 0, o);
+  const dyn = turn
+    ? { bob: -Math.sin(turn.q * Math.PI) * 5, rot: 0, lean: 0 }
+    : (POSE_DYN[pose] || (() => ({})))((o.t || 0), o.phase || 0, o);
   const bob = dyn.bob || 0, rot = (dyn.rot || 0) + (o.rot || 0) + (dyn.lean || 0) * (o.dir || 1);
   const sq = (o.squash || 0) + (dyn.squash || 0), st = o.stretch || 0;
   ctx.save();
@@ -138,7 +147,7 @@ function drawMonkeySprite(ctx, o) {
     x = o.vineX - (o.dir || 1) * s * (vineC - m.ax);
   }
   ctx.translate(x, o.y + bob * s);
-  ctx.scale(monkeyTurnScale(o) * s, s);
+  ctx.scale((turn ? turn.dir : (o.dir || 1)) * s, s);
   if (rot) ctx.rotate(rot);
   if (sq || st) ctx.scale(1 + sq * 1.1 - st * 0.45, 1 - sq * 1.6 + st * 1.25);
   ctx.imageSmoothingEnabled = true;
@@ -286,7 +295,7 @@ function drawMonkeyVector(ctx, o) {
   monkeyPatterns(ctx);
   ctx.save();
   ctx.translate(o.x, o.y);
-  ctx.scale(monkeyTurnScale(o) * s, s);
+  ctx.scale((o.dir || 1) * s, s); /* 備援不壓扁；貼圖就緒時使用真正的背面轉向幀 */
   if (o.rot) ctx.rotate(o.rot);
   if (P.lie) ctx.rotate(-1.32);
   const sq = o.squash || 0, st = o.stretch || 0;
