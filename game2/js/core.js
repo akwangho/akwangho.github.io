@@ -2,6 +2,8 @@
 /* 星星猴子大冒險 — core.js：常數、數學工具、亂數、存檔、輸入 */
 const W = 960, H = 540, TAU = Math.PI * 2;
 const MONKEY_TURN_DURATION = 0.18; /* 真實背面幀轉向；僅演出時間，不延遲輸入 */
+const MONKEY_TAKEOFF_DURATION = 0.075; /* 起跳前 75ms 的壓縮→伸展貼圖過場，物理立即起跳 */
+const MONKEY_HURT_DURATION = 0.36; /* 受傷動作獨立於 1.6 秒無敵時間 */
 const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);

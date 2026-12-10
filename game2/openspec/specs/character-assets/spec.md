@@ -44,6 +44,16 @@ The renderer SHALL map idle, walk, run, jump, fall, skid, hurt, dead, win, climb
 - **WHEN** 方向反轉、高速煞車或眨眼週期到達
 - **THEN** 貼圖地面轉向以 0.18 秒側面、四分之三背面、正背面序列演出且物理方向立即生效，不經過零寬紙片狀態；向量備援同樣不作零寬壓扁，煞車變形幅度隨速度增加，idle 與 walk 貼圖以不修改來源 PNG 的眼眶覆繪眨眼
 
+#### Scenario: 距離驅動的地面步態
+- **GIVEN** 玩家使用保留單一官方 side/run 貼圖的走路或跑步姿態
+- **WHEN** 玩家在地面實際位移、鬆開方向後滑行、離地或持續推牆
+- **THEN** 正規化步態相位依實際位移與速度階層前進，四個程序關鍵姿態平滑插值且循環邊界連續；滑行延續相位、空中凍結、推牆不原地踏步，不得混拼身形不同的 side/run 貼圖或改變碰撞與操作數值
+
+#### Scenario: 起跳、滯空、落地與受傷過場
+- **GIVEN** 玩家跳躍、經過頂點、下落、落地、真正受傷或從坑洞重生
+- **WHEN** 選擇 locomotion 姿態與程序動態
+- **THEN** 起跳在輸入當幀生效並以 airT/vy 演出上升與頂點差異，下落速度影響姿態，軟／重落地分別有 0.10／0.16 秒重心過場；0.36 秒 hurtT 獨立於 1.6 秒 inv，重生只閃爍不誤播 hurt，彈簧與再次離地立即取消落地過場，所有貼圖維持腳底 ax/ay 錨點
+
 ### Requirement: 離線載入與備援
 The game SHALL load sprite metadata as a plain generated script without fetch and SHALL retain a vector monkey fallback for loading, missing-frame, or image-failure cases.
 

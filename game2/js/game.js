@@ -15,6 +15,30 @@ const UPGRADES = [
   { id: 'wind', icon: '🎀', name: '疾風腰帶', desc: '衝刺更久、冷卻更快！' },
   { id: 'feather', icon: '🪶', name: '羽毛帽', desc: '空中更好控制、緩降' }
 ];
+/* 主角 locomotion 的純狀態選擇：只決定演出，不改變碰撞、輸入或能力數值。 */
+function resolvePlayerMotion(p, opts = {}) {
+  const speed = Math.abs(p.vx || 0);
+  let pose = 'idle';
+  if (opts.state === 'dying') pose = 'dead';
+  else if (opts.state === 'clear' || opts.state === 'upgrade') pose = 'win';
+  else if (p.onVine) pose = 'climb';
+  else if ((p.hurtT || 0) > 0) pose = 'hurt';
+  else if (!p.ground) {
+    /* 上升與頂點共用官方 jump 幀，POSE_DYN 再依 airT/vy 區分起跳與滯空。 */
+    pose = p.vy < -40 || Math.abs(p.vy) <= 150 ? 'jump' : 'fall';
+  } else if ((p.landT || 0) > 0) pose = 'crouch';
+  else if (speed > 130 && ((opts.inputLeft && p.vx > 60) || (opts.inputRight && p.vx < -60))) pose = 'skid';
+  else if (opts.inputDown && speed <= 30) pose = 'crouch';
+  else if (speed > 30) pose = speed > p.maxSpeed * 0.72 ? 'run' : 'walk';
+  else if (p.idleT > 9) pose = 'sleep';
+  else if (p.idleT > 4) pose = 'sit';
+  /* 抱星與發射保留原優先級，且絕不覆蓋受傷、死亡或爬藤。 */
+  if (opts.carryStar && pose !== 'hurt' && pose !== 'dead' && !p.onVine) {
+    pose = p.ground && speed > 30 ? 'carryWalk' : 'carry';
+  }
+  if (p.fireCd > 0.24 && (pose === 'idle' || pose === 'walk' || pose === 'run')) pose = 'shoot';
+  return { pose, phase: p.runT || 0, turnT: p.ground && !(p.landT > 0) && !(p.hurtT > 0) ? p.turnT : 0 };
+}
 const Game = {
   state: 'title', /* title|play|pause|clear|upgrade|over|win */
   run: null, lvl: null, player: null, boss: null, bossWin: false,
@@ -529,6 +553,7 @@ const Game = {
       }
       p.x = this.respawn.x; p.y = this.respawn.y - p.h;
       p.vx = 0; p.vy = 0; p.inv = 2; p.dashT = 0; p.onVine = null;
+      p.hurtT = 0; p.landT = 0; /* 重生只閃爍，不誤播受傷或落地動作 */
       this.cam.floorY = this.respawn.y; this.cam.lookAhead = 0;
       if (this.run.carryStar) {
         this.run.carryStar = false;
@@ -1165,31 +1190,16 @@ const Game = {
     }
     const blink = p.inv > 0 && Math.floor(this.t * 18) % 2 === 0 && p.dashT <= 0;
     if (!blink) {
-      let pose = 'idle', phase = 0;
-      if (this.state === 'dying') pose = 'dead';
-      else if (this.state === 'clear' || this.state === 'upgrade') pose = 'win';
-      else if (p.onVine) pose = 'climb';
-      else if (p.inv > 1.25) pose = 'hurt';
-      else if (!p.ground) { pose = p.vy < -40 ? 'jump' : 'fall'; }
-      else if (Math.abs(p.vx) > 130 && ((Input.left && p.vx > 60) || (Input.right && p.vx < -60))) { pose = 'skid'; }
-      else if (Input.down && Math.abs(p.vx) <= 30) { pose = 'crouch'; }
-      else if (Math.abs(p.vx) > 30) {
-        pose = Math.abs(p.vx) > p.maxSpeed * 0.72 ? 'run' : 'walk';
-        phase = (p.runT * 2.4) % 1;
-      } else if (p.idleT > 9) pose = 'sleep';
-      else if (p.idleT > 4) pose = 'sit';
-      /* 抱星星：站著抱 / 走路抱（跳躍與下落也用抱姿） */
-      if (this.run.carryStar && pose !== 'hurt' && pose !== 'dead' && !p.onVine) {
-        if (p.ground && Math.abs(p.vx) > 30) pose = 'carryWalk';
-        else if (p.ground) pose = 'carry';
-        else pose = 'carry';
-      }
-      /* 剛發射火球：舉手投擲姿 */
-      if (p.fireCd > 0.24 && (pose === 'idle' || pose === 'walk' || pose === 'run')) pose = 'shoot';
+      const motion = resolvePlayerMotion(p, {
+        state: this.state, carryStar: this.run.carryStar,
+        inputLeft: Input.left, inputRight: Input.right, inputDown: Input.down
+      });
+      const pose = motion.pose, phase = motion.phase;
       if (p.starT > 0) { c.save(); c.filter = 'hue-rotate(' + ((this.t * 420) % 360).toFixed(0) + 'deg)'; } /* 無敵星星彩虹色 */
       drawMonkey(c, {
         x: cx, y: bottom, size: 118, dir: p.face,
-        pose, phase, t: this.t, speed: p.vx, turnT: p.turnT,
+        pose, phase, t: this.t, speed: p.vx, turnT: motion.turnT,
+        airT: p.airT, vy: p.vy, landT: p.landT, hurtT: p.hurtT,
         vineX: pose === 'climb' && p.onVine ? p.onVine.x : undefined,
         squash: p.squash * 2, stretch: p.stretch * 1.6,
         rot: this.state === 'dying' ? (p.deadRot || 0)

@@ -72,19 +72,57 @@ const POSE_FRAMES = {
   carryWalk: ['carryWalk'], shoot: ['wave'], sit: ['sit'], sleep: ['sleep'], hang: ['hang']
 };
 const MONKEY_POSES = Object.keys(POSE_FRAMES);
-/* 每幀微調：傾斜／抬起（sheet px），讓單幀也有生命感 */
+/* 單幀程序關鍵姿態：不把身形不同的 side/run 硬拼成連續幀。
+   每個循環包含接觸、下沉、經過、抬起四個姿態，smoothstep 插值避免機械式跳動。 */
+const MONKEY_WALK_CLIP = [
+  { bob: 2, rot: -0.045, lean: 0.045, squash: 0.014 },
+  { bob: -6, rot: 0, lean: 0.065, stretch: 0.012 },
+  { bob: 2, rot: 0.045, lean: 0.045, squash: 0.014 },
+  { bob: -6, rot: 0, lean: 0.065, stretch: 0.012 }
+];
+const MONKEY_RUN_CLIP = [
+  { bob: 3, rot: -0.07, lean: 0.16, squash: 0.026 },
+  { bob: -12, rot: 0.025, lean: 0.12, stretch: 0.022 },
+  { bob: 3, rot: 0.07, lean: 0.16, squash: 0.026 },
+  { bob: -12, rot: -0.025, lean: 0.12, stretch: 0.022 }
+];
+function monkeyKeyframed(ph, frames) {
+  const x = (((ph || 0) % 1 + 1) % 1) * frames.length;
+  const i = Math.floor(x) % frames.length, j = (i + 1) % frames.length;
+  const u = x - Math.floor(x), k = u * u * (3 - 2 * u), a = frames[i], b = frames[j], out = {};
+  for (const prop of ['bob', 'rot', 'lean', 'squash', 'stretch']) out[prop] = lerp(a[prop] || 0, b[prop] || 0, k);
+  return out;
+}
+/* 每幀微調：傾斜／抬起（sheet px）；air/land/hurt 由獨立動作時間驅動。 */
 const POSE_DYN = {
   idle: t => ({ bob: Math.sin(t * 2.1) * 7, rot: Math.sin(t * 2.1) * 0.015 }),
-  walk: (t, ph) => ({ bob: -Math.abs(Math.cos(Math.PI * 2 * ph)) * 8, rot: -Math.sin(Math.PI * 2 * ph) * 0.05 }),
-  run: (t, ph) => ({ bob: -Math.abs(Math.cos(Math.PI * 2 * ph)) * 13, rot: Math.sin(Math.PI * 2 * ph) * 0.09, lean: 0.10 }),
-  jump: () => ({ rot: -0.06, lean: -0.04 }),
-  fall: (t) => ({ rot: Math.sin(t * 9) * 0.05, bob: Math.sin(t * 7) * 5 }),
+  walk: (t, ph) => monkeyKeyframed(ph, MONKEY_WALK_CLIP),
+  run: (t, ph) => monkeyKeyframed(ph, MONKEY_RUN_CLIP),
+  jump: (t, ph, o) => { /* 起跳壓縮→上升伸展→頂點安定；不曾延遲實際跳躍 */
+    const air = Math.max(0, (o && o.airT) || 0), vy = (o && o.vy) || 0;
+    const takeoff = 1 - clamp(air / MONKEY_TAKEOFF_DURATION, 0, 1);
+    const apex = 1 - clamp(Math.abs(vy) / 170, 0, 1);
+    return { bob: -4 * takeoff + 2 * apex, rot: lerp(-0.11, -0.02, clamp(air / 0.18, 0, 1)), lean: -0.04 + apex * 0.08, stretch: takeoff * 0.035 };
+  },
+  fall: (t, ph, o) => {
+    const k = clamp(Math.max(0, (o && o.vy) || 0) / 920, 0, 1);
+    return { rot: Math.sin(t * 8) * 0.025 + k * 0.055, bob: Math.sin(t * 6) * 2 + k * 3, lean: 0.03 + k * 0.07 };
+  },
   skid: (t, ph, o) => { /* 煞車速度越快，後仰與壓低越明顯 */
     const k = clamp(Math.abs((o && o.speed) || 0) / 330, 0, 1);
     return { rot: -0.10 - k * 0.18, lean: -0.08 - k * 0.12, squash: 0.035 * k };
   },
-  crouch: t => ({ bob: Math.sin(t * 2.1) * 2.5 }),
-  hurt: (t) => ({ rot: Math.sin(t * 22) * 0.09, bob: Math.sin(t * 18) * 6 }),
+  crouch: (t, ph, o) => {
+    if (o && o.landT > 0) { /* 落地只補重心過場；重落地 squash 由物理事件統一處理，不重複壓扁 */
+      const q = 1 - clamp(o.landT / 0.16, 0, 1);
+      return { bob: (1 - q) * 3, rot: Math.sin(q * Math.PI) * 0.035, lean: (1 - q) * 0.06 };
+    }
+    return { bob: Math.sin(t * 2.1) * 2.5 };
+  },
+  hurt: (t, ph, o) => { /* 0.36 秒後仰→抖動→恢復，不再從 inv 猜測動作 */
+    const q = o && o.hurtT != null ? 1 - clamp(o.hurtT / MONKEY_HURT_DURATION, 0, 1) : 0.35;
+    return { rot: -(1 - q) * 0.18 + Math.sin(q * Math.PI * 5) * (1 - q) * 0.12, bob: -Math.sin(q * Math.PI) * 8 };
+  },
   dead: (t) => ({ bob: Math.sin(t * 3) * 4 }),
   win: (t) => ({ bob: Math.abs(Math.sin(t * 6.2)) * -14, rot: Math.sin(t * 6.2) * 0.05 }),
   climb: (t) => ({ bob: Math.sin(t * 4.5) * 6, rot: Math.sin(t * 4.5) * 0.04 }),
@@ -138,7 +176,7 @@ function drawMonkeySprite(ctx, o) {
     ? { bob: -Math.sin(turn.q * Math.PI) * 5, rot: 0, lean: 0 }
     : (POSE_DYN[pose] || (() => ({})))((o.t || 0), o.phase || 0, o);
   const bob = dyn.bob || 0, rot = (dyn.rot || 0) + (o.rot || 0) + (dyn.lean || 0) * (o.dir || 1);
-  const sq = (o.squash || 0) + (dyn.squash || 0), st = o.stretch || 0;
+  const sq = (o.squash || 0) + (dyn.squash || 0), st = (o.stretch || 0) + (dyn.stretch || 0);
   ctx.save();
   /* climb：把幀內建藤蔓對位到關卡藤蔓（vineX），其餘以腳底中心錨點 */
   let x = o.x;
@@ -270,6 +308,12 @@ function monkeyPose(o) {
       P.armF = 0.85; P.armB = 0.55;
       P.earL = 0.3; P.mouth = 'o'; P.swing = 0.8;
       break;
+    case 'crouch': {
+      const landQ = o.landT > 0 ? 1 - clamp(o.landT / 0.16, 0, 1) : 0;
+      P.bob = 6 - landQ * 5; P.lean = 0.18; P.legF = 0.82; P.legB = -0.62;
+      P.armF = 0.85; P.armB = 0.62; P.earL = 0.22; P.mouth = 'o'; P.swing = 0.45;
+      break;
+    }
     case 'hurt':
       P.lean = -0.42; P.legF = -0.2; P.legB = 0.5;
       P.armF = 2.8; P.armB = 2.95; P.armWig = 1;

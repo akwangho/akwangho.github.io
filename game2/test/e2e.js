@@ -121,6 +121,27 @@ const { chromium } = require('@playwright/test');
     await page.waitForTimeout(25);
     await page.screenshot({ path: path.join(artifacts, 'round28-blink.png') });
 
+    /* Round 30：以真實鍵盤跑跳並記錄純狀態，不讀取截圖或依賴圖像辨識。 */
+    await page.evaluate(() => {
+      Game.beginStage(0); Game.bannerT = 0; Game.enemies = []; Game.items = []; Game.lvl.hints = [];
+      Game.lvl.vines = []; Game.lvl.qblocks = []; Game.lvl.saws = [];
+      Game.lvl.plats = [{ x: 0, y: 460, w: 2400, h: 140, ground: true, seed: 1, biome: 'jungle' }];
+      Object.assign(Game.player, { x: 160, y: 396, vx: 0, vy: 0, face: 1, ground: true, wasGround: true, runT: 0, landT: 0, hurtT: 0 });
+      window.__motionSeen = new Set(); window.__resolvePlayerMotionBase = resolvePlayerMotion;
+      resolvePlayerMotion = (p, opts) => {
+        const motion = window.__resolvePlayerMotionBase(p, opts);
+        window.__motionSeen.add(motion.pose); return motion;
+      };
+    });
+    await page.keyboard.down('ArrowRight'); await page.waitForTimeout(350);
+    await page.keyboard.down('Space'); await page.waitForTimeout(220); await page.keyboard.up('Space');
+    await page.waitForFunction(() => window.__motionSeen.has('fall') && Game.player.ground && Game.player.landT > 0, null, { timeout: 5000 });
+    await page.keyboard.up('ArrowRight');
+    const locomotion = await page.evaluate(() => ({ seen: [...window.__motionSeen], phase: Game.player.runT, hurtT: Game.player.hurtT }));
+    for (const pose of ['walk', 'run', 'jump', 'fall', 'crouch']) assert.ok(locomotion.seen.includes(pose), `missing real-input motion ${pose}: ${JSON.stringify(locomotion)}`);
+    assert.ok(locomotion.phase > 0 && locomotion.hurtT === 0, JSON.stringify(locomotion));
+    await page.evaluate(() => { resolvePlayerMotion = window.__resolvePlayerMotionBase; delete window.__motionSeen; });
+
     await page.keyboard.press('KeyP'); await page.waitForFunction(() => Game.state === 'pause');
     await page.keyboard.press('KeyP'); await page.waitForFunction(() => Game.state === 'play');
 

@@ -128,19 +128,22 @@ function makePlayer(x, y, run) {
     maxSpeed: u.includes('boots') ? PHYS.boostSpeed : PHYS.maxSpeed,
     feather: u.includes('feather'), inv: 0,
     squash: 0, stretch: 0, runT: 0, airT: 0, flipT: 0, turnT: 0, dustT: 0, stepT: 0,
+    landT: 0, hurtT: 0, /* runT=距離驅動的正規化步態相位；land/hurt 只影響演出 */
     dashT: 0, dashCd: 0, dashGhostT: 0, fireCd: 0, trailT: 0,
     onVine: null, vineCd: 0, idleT: 0, pounded: false, stepAcc: 0
   };
 }
 function doJump(p, G) {
-  p.vy = -p.jumpV; p.ground = false; p.coyote = 0;
+  p.vy = -p.jumpV; p.ground = false; p.coyote = 0; p.landT = 0;
   p.stretch = 0.14; p.squash = 0;
   G.burst(p.x + p.w / 2, p.y + p.h, 6, '#ffffff', 'dust');
 }
 function updatePlayer(p, dt, G) {
   const run = G.run, u = run.upg;
-  const prevFace = p.face;
+  const prevFace = p.face, prevX = p.x;
   p.turnT = Math.max(0, (p.turnT || 0) - dt); /* 轉向動畫只影響繪製，不改變操控與碰撞 */
+  p.landT = Math.max(0, (p.landT || 0) - dt);
+  p.hurtT = Math.max(0, (p.hurtT || 0) - dt);
   p.inv -= dt; p.dashCd -= dt; p.fireCd -= dt; p.vineCd -= dt;
   p.starT = Math.max(0, (p.starT || 0) - dt); /* 星星無敵倒數 */
   if (p.starT > 0 && chance(dt * 18)) { /* 無敵星星的彩虹火花尾 */
@@ -151,6 +154,7 @@ function updatePlayer(p, dt, G) {
   p.stretch = Math.max(0, p.stretch - dt * 2.2);
   /* ---- 藤蔓攀爬（官方「爬藤」姿態） ---- */
   if (p.onVine) {
+    p.landT = 0;
     const v = p.onVine;
     const wantV = (Input.jump ? -170 : 0) + (Input.down ? 210 : 0);
     p.vy = wantV;
@@ -188,7 +192,7 @@ function updatePlayer(p, dt, G) {
   } else {
     const want = (Input.right ? 1 : 0) - (Input.left ? 1 : 0);
     if (want !== 0) {
-      p.face = want; p.runT += dt;
+      p.face = want;
       if (p.ground && Math.abs(p.vx) > 140) { /* 奔跑揚塵 + 腳步聲 */
         p.dustT = (p.dustT || 0) - dt;
         if (p.dustT <= 0) { p.dustT = 0.13; G.burst(p.x + p.w / 2 - want * 10, p.y + p.h - 3, 1, 'rgba(255,255,255,0.75)', 'dust'); }
@@ -196,7 +200,7 @@ function updatePlayer(p, dt, G) {
         if (p.stepT <= 0) { p.stepT = 0.17; A.sfx.step(); }
       }
       p.vx += want * (p.ground ? PHYS.acc : (p.feather ? 2200 : PHYS.airAcc)) * dt;
-    } else { p.runT = 0; }
+    }
     if (want === 0 && p.ground) {
       const s = Math.sign(p.vx);
       p.vx -= s * PHYS.fric * dt;
@@ -273,7 +277,17 @@ function updatePlayer(p, dt, G) {
   /* 發呆計時（姿態：坐著 → 睡著） */
   if (p.ground && Math.abs(p.vx) < 12 && !Input.left && !Input.right && p.dashT <= 0) p.idleT += dt;
   else p.idleT = 0;
-  if (p.ground) { p.airT = 0; } else { p.airT += dt; }
+  if (p.ground) {
+    p.airT = 0;
+    if (!p.wasGround && prevVy > 0) { /* 軟落地 0.10s、重落地 0.16s；不鎖輸入或物理 */
+      p.landT = prevVy > 500 ? 0.16 : 0.10;
+    }
+    if (Math.abs(p.vx) > 30) { /* 以實際位移驅動步態：滑行可延續、撞牆不原地踏步、空中凍結 */
+      const speedK = clamp(Math.abs(p.vx) / p.maxSpeed, 0, 1);
+      const stride = lerp(72, 112, speedK);
+      p.runT = ((p.runT || 0) + Math.abs(p.x - prevX) / stride) % 1;
+    } else if (Math.abs(p.vx) <= 12) p.runT = 0;
+  } else { p.airT += dt; p.landT = 0; }
   if (r.ceil && prevVy < -520 && !p.pounded) { /* 用力撞到天花板：星星火花 + 小震 */
     G.burst(p.x + p.w / 2, p.y + 2, 6, '#ffd23f', 'spark');
     A.sfx.bump();
@@ -302,7 +316,7 @@ function updatePlayer(p, dt, G) {
   const padPlatNow = (r.ground && prevVy > 400) ? G.lvl.plats.find(pl => pl.pad && p.x + p.w > pl.x && p.x < pl.x + pl.w && Math.abs((p.y + p.h) - pl.y) < 12) : null; /* 高速同幀跨過彈簧與地面時改主動搜尋 */
   if (padPlatNow) {
     p.vy = p._poundSpring ? -1600 : -1180; p.ground = false; p.wasGround = false; /* 踐踏落彈簧：超級彈跳 */
-    p.stretch = 0.22; p.jumps = 1;
+    p.stretch = 0.22; p.jumps = 1; p.landT = 0; /* 彈起時立即取消落地姿態 */
     padPlatNow.padT = 0.25;
     A.sfx.bounce();
     if (p._poundSpring) G.float(p.x + p.w / 2, p.y - 20, '踐踏超級彈跳！', '#ff6b81');
@@ -377,6 +391,7 @@ function damagePlayer(G, srcX) {
   G.run.hearts--;
   G.run._stageHurt = true;
   p.inv = 1.6; p.vy = -380;
+  p.hurtT = MONKEY_HURT_DURATION; p.landT = 0; /* 受傷演出與無敵／坑洞重生解耦 */
   p.vx = (p.x + p.w / 2 <= srcX ? -1 : 1) * 300;
   /* 抱著的大星星會掉在原地（可以再撿起來） */
   if (G.run.carryStar) {

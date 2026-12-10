@@ -40,7 +40,7 @@ Browser tests SHALL use Playwright Chromium against the actual file:// index.htm
 #### Scenario: 執行瀏覽器測試
 - **GIVEN** 已安裝 Playwright Chromium
 - **WHEN** 執行 npm run test:e2e
-- **THEN** 30 幀圖片載入成功且無 console error 或 pageerror，外輪廓半透明近白像素為零，開始、移動、跳躍、真實火球命中與短暫擊敗演出、選卡換關、檢查點重生、模擬手把選卡、暫停、觸控、高台視野、向下查看、轉向穩定與 120 幀幀節奏均通過斷言
+- **THEN** 30 幀圖片載入成功且無 console error 或 pageerror，外輪廓半透明近白像素為零，開始、移動、跳躍、真實跑跳的 walk/run/jump/fall/落地狀態序列、真實火球命中與短暫擊敗演出、選卡換關、檢查點重生、模擬手把選卡、暫停、觸控、高台視野、向下查看、轉向穩定與 120 幀幀節奏均通過斷言；locomotion 以純狀態記錄驗證，不依賴圖像辨識
 
 #### Scenario: 魔王與證據邊界
 - **GIVEN** 真實頁面中的魔王關
