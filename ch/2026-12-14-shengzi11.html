@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 11 課 耶誕禮物 · 生字成語與語詞對照（南一五乙）</title>
+<style>
+:root{
+  --paper:#fbf8f0;
+  --card:#fffdf8;
+  --ink:#232a34;
+  --soft:#5d6675;
+  --line:#e4ddcd;
+  --red:#b23a30;
+  --jade:#2f8f7a;
+  --jade-soft:#e6f5f0;
+  --gold:#b9791a;
+  --gold-soft:#fff4d8;
+  --blue:#3d6ea8;
+  --blue-soft:#eaf1fa;
+  --shadow:0 2px 10px rgba(90,75,50,.06), 0 12px 28px rgba(90,75,50,.06);
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#15181d; --card:#1e2228; --ink:#eee9df; --soft:#b3b8c2;
+    --line:#343a42; --red:#ff8f85; --jade:#72d8bd; --jade-soft:#1d2f2b;
+    --gold:#efbc67; --gold-soft:#2e2719; --blue:#8fb8ee; --blue-soft:#1d2733;
+    --shadow:0 2px 10px rgba(0,0,0,.4);
+  }
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  font-family:"Noto Sans TC","PingFang TC","Hiragino Sans TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,sans-serif;
+  background:var(--paper); color:var(--ink); line-height:1.6;
+  font-size:18px; padding-bottom:52px; -webkit-tap-highlight-color:transparent;
+  background-image:radial-gradient(circle at 10% 0%, rgba(178,58,48,.05), transparent 42%),
+                   radial-gradient(circle at 94% 4%, rgba(185,121,26,.06), transparent 38%);
+}
+@media (min-width:1024px){ body{font-size:19px} }
+
+header{padding:38px 20px 26px;text-align:center;border-bottom:1px solid var(--line);position:relative}
+.back{
+  position:absolute;top:14px;left:16px;display:inline-block;
+  font-size:.84rem;font-weight:800;color:var(--soft);text-decoration:none;
+  border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--card);
+}
+.back:hover,.back:focus-visible{color:var(--red);border-color:var(--red);outline:none}
+@media (max-width:700px){
+  .back{position:static;margin-bottom:12px}
+}
+.eyebrow{
+  display:inline-block;font-size:.76rem;letter-spacing:.18em;font-weight:800;
+  color:var(--red);background:rgba(178,58,48,.08);border-radius:999px;
+  padding:5px 15px;margin-bottom:13px;
+}
+header h1{font-size:clamp(1.7rem,5.6vw,2.7rem);font-weight:900;letter-spacing:.04em;line-height:1.25}
+header h1 .accent{color:var(--red)}
+header p{margin-top:10px;font-size:.98rem;color:var(--soft);line-height:1.7}
+
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+
+.toc{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+.toc a{
+  display:inline-block;text-decoration:none;color:var(--soft);font-weight:800;font-size:.9rem;
+  border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--card);
+}
+.toc a:hover,.toc a:focus-visible{border-color:var(--red);color:var(--red);outline:none}
+
+.notice{
+  margin:24px auto 0;background:var(--card);border:1px solid var(--line);
+  border-left:5px solid var(--red);border-radius:14px;padding:18px 20px;
+  box-shadow:var(--shadow);font-size:.95rem;color:var(--soft);line-height:1.75;
+}
+.notice strong,.notice b{color:var(--ink)}
+.notice .star{color:var(--gold);font-weight:900;font-size:1.1em}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:11px;font-size:.88rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:11px;height:11px;border-radius:3px;display:inline-block}
+.dot.a{background:var(--red)} .dot.b{background:var(--blue)} .dot.c{background:var(--jade)}
+.dot.rec{background:var(--gold)} .dot.done{background:var(--jade)}
+
+.sheet{margin-top:36px;scroll-margin-top:16px}
+.sheet-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.sheet-head h2{font-size:1.55rem;font-weight:900;letter-spacing:.04em}
+.pill{
+  display:inline-block;font-size:.72rem;font-weight:800;color:var(--jade);
+  background:var(--jade-soft);border-radius:999px;padding:2px 10px;
+}
+.sheet-head p{color:var(--soft);font-size:.9rem;line-height:1.6}
+.hint{text-align:right;font-size:.78rem;color:var(--soft);margin:6px 2px 6px;opacity:.85}
+
+.scroll{
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;
+  scrollbar-color:var(--line) transparent;
+  border:1px solid var(--line);border-radius:var(--r);
+  background:var(--card);box-shadow:var(--shadow);
+}
+table{
+  border-collapse:separate;border-spacing:0;width:100%;
+  min-width:calc(96px + 192px * var(--cols));
+}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:9px 8px;vertical-align:top}
+tr:last-child td,tr:last-child th{border-bottom:none}
+.scroll::-webkit-scrollbar{height:9px}
+.scroll::-webkit-scrollbar-track{background:transparent}
+.scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+th:last-child,td:last-child{border-right:none}
+thead th{background:linear-gradient(180deg,var(--card),var(--paper))}
+
+.rowhead{
+  position:sticky;left:0;z-index:2;
+  width:96px;min-width:96px;max-width:96px;
+  background:var(--paper);text-align:left;
+  font-size:.86rem;color:var(--soft);font-weight:800;line-height:1.35;
+  box-shadow:1px 0 0 var(--line);
+}
+thead .rowhead{z-index:3;background:var(--card);vertical-align:middle}
+.rowhead.top{font-size:.95rem;color:var(--ink)}
+.cat{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:1.6em;height:1.6em;border-radius:50%;
+  color:#fff;font-size:.78rem;font-weight:900;margin-right:5px;vertical-align:1px;
+}
+.cat-a{background:var(--red)} .cat-b{background:var(--blue)} .cat-c{background:var(--jade)}
+
+th.char{text-align:center;min-width:192px;width:192px;padding:15px 8px 12px}
+.char .zi{
+  display:block;font-family:"Kaiti TC","BiauKai","DFKai-SB","Noto Serif TC",serif;
+  font-size:3.7rem;line-height:1.05;color:var(--red);font-weight:700;
+}
+.char .phon{
+  display:block;font-family:"Noto Sans TC","PingFang TC",sans-serif;
+  font-size:1.05rem;color:var(--soft);letter-spacing:.07em;margin-top:5px;
+}
+
+.cell{min-width:192px;width:192px}
+.chipslot{position:relative;display:flex;height:100%}
+.chipslot>.chip{flex:1 1 auto}
+.chip{
+  display:flex;flex-direction:column;gap:3px;height:100%;
+  padding:11px 11px 9px;border:1.5px solid var(--line);border-radius:13px;
+  background:var(--card);text-decoration:none;color:inherit;position:relative;
+  transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease;
+}
+.chip:hover,.chip:focus-visible{
+  border-color:var(--gold);box-shadow:0 5px 16px rgba(90,75,50,.13);
+  transform:translateY(-1px);outline:none;
+}
+.chip.rec{
+  background:linear-gradient(180deg,var(--gold-soft),var(--card) 72%);
+  border-color:var(--gold);box-shadow:0 0 0 2px rgba(185,121,26,.12);
+  padding-top:16px;
+}
+.chip.done{
+  background:linear-gradient(180deg,var(--jade-soft),var(--card) 72%);
+  border-color:var(--jade);
+}
+.badge{
+  position:absolute;top:-9px;right:8px;z-index:1;
+  font-size:.66rem;font-weight:900;letter-spacing:.04em;
+  border-radius:999px;padding:2px 7px;color:#fff;white-space:nowrap;
+}
+.badge-rec{
+  background:var(--gold);border:none;cursor:pointer;
+  font-family:inherit;line-height:1.5;
+}
+.badge-rec:hover,.badge-rec:focus-visible{background:#a86b14;outline:2px solid var(--ink);outline-offset:2px}
+.badge-rec[aria-expanded="true"]{background:var(--red)}
+.badge-done{background:var(--jade)}
+.chip .word{font-size:1.62rem;font-weight:900;letter-spacing:.03em;line-height:1.3;color:var(--ink)}
+.chip.rec .word{color:var(--gold)}
+.chip.done .word{color:var(--jade)}
+.mini{
+  display:inline-block;font-style:normal;font-size:.5rem;font-weight:900;
+  color:var(--jade);background:var(--jade-soft);border:1px solid currentColor;
+  border-radius:4px;padding:0 3px;margin-left:3px;vertical-align:3px;letter-spacing:0;
+}
+.chip .phon{font-size:.9rem;color:var(--soft);letter-spacing:.03em;line-height:1.6}
+.syl{display:inline-block;white-space:nowrap}
+.chip .def{font-size:.98rem;color:var(--soft);line-height:1.7;margin-top:3px}
+.chip .go{font-size:.7rem;color:var(--jade);font-weight:800;margin-top:auto;padding-top:5px}
+.none{display:block;text-align:center;color:var(--soft);opacity:.4;font-size:1.3rem;padding:20px 0}
+
+.reason{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  display:flex;justify-content:center;
+  padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+  pointer-events:none;
+}
+.reason[hidden]{display:none}
+.reason-card{
+  pointer-events:auto;position:relative;width:min(640px,100%);
+  background:var(--card);border:1.5px solid var(--gold);border-radius:18px;
+  box-shadow:0 10px 42px rgba(0,0,0,.2);padding:16px 52px 17px 20px;
+  animation:reason-in .16s ease-out;
+}
+@keyframes reason-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.reason-kicker{
+  display:inline-block;font-size:.74rem;font-weight:900;letter-spacing:.06em;
+  color:var(--gold);background:var(--gold-soft);border-radius:999px;padding:3px 11px;
+}
+.reason-word{display:block;font-size:1.38rem;font-weight:900;margin-top:9px;color:var(--ink);letter-spacing:.03em}
+.reason-text{font-size:1.16rem;line-height:1.78;color:var(--ink);margin-top:6px}
+.reason-close{
+  position:absolute;top:7px;right:7px;width:40px;height:40px;
+  border:1px solid var(--line);border-radius:50%;background:var(--card);
+  color:var(--soft);font-size:1.35rem;line-height:1;cursor:pointer;font-family:inherit;
+}
+.reason-close:hover,.reason-close:focus-visible{border-color:var(--gold);color:var(--gold);outline:none}
+@media (min-width:1024px){ .reason-text{font-size:1.24rem} }
+
+.density{
+  display:inline-flex;align-items:center;gap:8px;margin-top:14px;
+  font-size:.88rem;color:var(--soft);
+}
+.density button{
+  font:inherit;font-weight:800;color:var(--ink);cursor:pointer;
+  background:var(--card);border:1.5px solid var(--line);border-radius:999px;
+  padding:7px 16px;min-height:44px;transition:border-color .12s,color .12s;
+}
+.density button:hover,.density button:focus-visible{border-color:var(--gold);color:var(--gold);outline:none}
+
+body.fit .scroll table{min-width:calc(80px + 130px * var(--cols))}
+body.fit .rowhead{width:80px;min-width:80px;max-width:80px;font-size:.76rem}
+body.fit th.char,body.fit .cell{min-width:130px;width:130px}
+body.fit th.char{padding:10px 6px 8px}
+body.fit .char .zi{font-size:2.5rem}
+body.fit .char .phon{font-size:.78rem;margin-top:3px}
+body.fit .chip{padding:8px 8px 7px;gap:2px;border-radius:10px}
+body.fit .chip.rec{padding-top:13px}
+body.fit .chip .word{font-size:1.22rem}
+body.fit .chip .phon{font-size:.74rem;line-height:1.5}
+body.fit .chip .def{font-size:.8rem;line-height:1.55}
+body.fit .chip .go{font-size:.64rem}
+body.fit .badge{font-size:.6rem;padding:1px 6px;top:-8px}
+body.fit .mini{font-size:.46rem}
+body.fit .hint{display:none}
+
+footer{
+  max-width:1200px;margin:54px auto 0;padding:0 20px;
+  text-align:center;font-size:.82rem;color:var(--soft);line-height:1.8;
+}
+footer a{color:var(--jade);text-decoration:none;border-bottom:1px dotted currentColor}
+footer a:hover{color:var(--red)}
+
+@media (max-width:700px){
+  body{font-size:17px}
+  .wrap{padding:0 12px}
+  header{padding:30px 14px 22px}
+  .rowhead{width:82px;min-width:82px;max-width:82px;font-size:.82rem}
+  th.char{min-width:166px;width:166px}
+  .cell{min-width:166px;width:166px}
+  .char .zi{font-size:3.1rem}
+  .chip .word{font-size:1.48rem}
+  .chip .def{font-size:.88rem}
+  footer{padding:0 14px}
+}
+
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff;color:#000;font-size:10.5pt;padding:0}
+  header,.notice,.toc,.hint,.reason,footer{display:none}
+  .wrap{max-width:none;padding:0}
+  .sheet{margin:0;break-inside:avoid;break-after:page}
+  .scroll{overflow:visible;border:none;box-shadow:none}
+  table{min-width:0;width:100%}
+  .rowhead{position:static;box-shadow:none}
+  .chip{box-shadow:none;border:1px solid #bbb}
+  .chip .go{display:none}
+  .char .zi{color:#000}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← 回目錄</a>
+  <span class="eyebrow">南一國語（五乙）· 第 11 課 生字練習</span>
+  <h1>耶誕禮物 <span class="accent">生字 成語 / 語詞</span></h1>
+  <p>依課本頁碼 39 → 41 排列 · 每個生字最多 3 個選項 · 點字詞可開啟教育部辭典</p>
+  <nav class="toc"><a href="#p39">第 39 頁</a><a href="#p40">第 40 頁</a><a href="#p41">第 41 頁</a></nav>
+  <div class="density">
+    <button type="button" id="density" aria-pressed="false">切換全覽（一頁看全部生字）</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="notice">
+    <strong>怎麼看：</strong>每一欄是一個生字，下面照順序放
+    <b>a 成語</b>（《成語典》收錄，多附典故／出處）、
+    <b>b 四字語詞</b>（《重編國語辭典》）、
+    <b>c 語詞</b>（兩、三字）。<br>
+    <span class="star">★</span> 是建議先寫的選項：以「常見、好寫、盡量四個字」為主；如果該生字沒有合適成語，就從四字語詞或語詞挑。直式四格剛好可以寫一個四字詞。<br>
+    少數生字（瀑、禱、鬍、訝、錶）可用的成語或四字語詞較少，a／b 從缺以「—」表示，<b>不硬湊</b>。<br>
+    <strong>點一下 <span class="star">★ 建議</span></strong> 會在看板下方顯示這個詞被推薦的原因，不會離開本頁。
+    <div class="legend">
+      <span><i class="dot rec"></i>★ 建議先寫</span>
+      <span><i class="dot a"></i>a 成語</span>
+      <span><i class="dot b"></i>b 四字語詞</span>
+      <span><i class="dot c"></i>c 語詞</span>
+    </div>
+  </div>
+
+  <section class="sheet" id="p39">
+      <div class="sheet-head">
+        <h2>第 39 頁</h2>
+        <span class="pill">6 個生字</span>
+        <p>照片 1 · 「瀑」「錶」沒有合適成語；「懸瀑」「錶帶」避開課本的「瀑布」「金錶／錶鍊」，「黯淡無光」避開「黯然失色」。</p>
+      </div>
+      <p class="hint">← 左右滑動看全部生字 →</p>
+      <div class="scroll">
+        <table style="--cols:6">
+          <thead>
+            <tr><th class="rowhead top" scope="col">生字</th><th class="char" scope="col"><span class="zi">錶</span><span class="phon"><span class="syl">ㄅㄧㄠˇ</span></span></th><th class="char" scope="col"><span class="zi">黯</span><span class="phon"><span class="syl">ㄢˋ</span></span></th><th class="char" scope="col"><span class="zi">炫</span><span class="phon"><span class="syl">ㄒㄩㄢˋ</span></span></th><th class="char" scope="col"><span class="zi">財</span><span class="phon"><span class="syl">ㄘㄞˊ</span></span></th><th class="char" scope="col"><span class="zi">垂</span><span class="phon"><span class="syl">ㄔㄨㄟˊ</span></span></th><th class="char" scope="col"><span class="zi">瀑</span><span class="phon"><span class="syl">ㄆㄨˋ</span></span></th></tr>
+          </thead>
+          <tbody>
+
+            <tr><th class="rowhead" scope="row"><span class="cat cat-a">a</span>成語</th>
+<td class="cell" data-cat="a"><span class="none">—</span></td>
+<td class="cell" data-cat="a"><div class="chipslot"><a class="chip" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=13570&q=1" target="_blank" rel="noopener" aria-label="黯然神傷，開啟教育部辭典"><span class="word">黯然神傷</span><span class="phon"><span class="syl">ㄢˋ</span> <span class="syl">ㄖㄢˊ</span> <span class="syl">ㄕㄣˊ</span> <span class="syl">ㄕㄤ</span></span><span class="def">心情低落，神情憂傷。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="a"><div class="chipslot"><a class="chip" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=23556&q=1" target="_blank" rel="noopener" aria-label="炫異爭奇，開啟教育部辭典"><span class="word">炫異爭奇</span><span class="phon"><span class="syl">ㄒㄩㄢˋ</span> <span class="syl">ㄧˋ</span> <span class="syl">ㄓㄥ</span> <span class="syl">ㄑㄧˊ</span></span><span class="def">爭相炫耀奇特，互相比較。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="a"><div class="chipslot"><a class="chip rec" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=17529&q=1" target="_blank" rel="noopener" aria-label="財運亨通，開啟教育部辭典"><span class="word">財運亨通</span><span class="phon"><span class="syl">ㄘㄞˊ</span> <span class="syl">ㄩㄣˋ</span> <span class="syl">ㄏㄥ</span> <span class="syl">ㄊㄨㄥ</span></span><span class="def">賺錢的運氣好，財源順利。</span><span class="go">教育部辭典 ↗</span></a><button class="badge badge-rec" type="button" data-word="財運亨通" data-reason="「財富」課本已出現；這個四字語詞意思喜氣、好記，過年過節常用。" aria-expanded="false" aria-label="看「財運亨通」的建議原因">★ 建議</button></div></td>
+<td class="cell" data-cat="a"><div class="chipslot"><a class="chip rec" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=707&q=1" target="_blank" rel="noopener" aria-label="垂頭喪氣，開啟教育部辭典"><span class="word">垂頭喪氣</span><span class="phon"><span class="syl">ㄔㄨㄟˊ</span> <span class="syl">ㄊㄡˊ</span> <span class="syl">ㄙㄤˋ</span> <span class="syl">ㄑㄧˋ</span></span><span class="def">低著頭，因失意而沒精神。</span><span class="go">教育部辭典 ↗</span></a><button class="badge badge-rec" type="button" data-word="垂頭喪氣" data-reason="「垂掛」課文已用；「垂頭喪氣」四字常見，具體表現「垂」往下掉的樣子。" aria-expanded="false" aria-label="看「垂頭喪氣」的建議原因">★ 建議</button></div></td>
+<td class="cell" data-cat="a"><span class="none">—</span></td>
+</tr>
+            <tr><th class="rowhead" scope="row"><span class="cat cat-b">b</span>四字語詞</th>
+<td class="cell" data-cat="b"><span class="none">—</span></td>
+<td class="cell" data-cat="b"><div class="chipslot"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=148202&q=1&word=%E9%BB%AF%E6%B7%A1%E7%84%A1%E5%85%89" target="_blank" rel="noopener" aria-label="黯淡無光，開啟教育部辭典"><span class="word">黯淡無光</span><span class="phon"><span class="syl">ㄢˋ</span> <span class="syl">ㄉㄢˋ</span> <span class="syl">ㄨˊ</span> <span class="syl">ㄍㄨㄤ</span></span><span class="def">昏暗不明亮。</span><span class="go">教育部辭典 ↗</span></a><button class="badge badge-rec" type="button" data-word="黯淡無光" data-reason="「黯然失色」課本已出現；改挑「黯淡無光」：四字、畫面清楚，直接形容光線昏暗。" aria-expanded="false" aria-label="看「黯淡無光」的建議原因">★ 建議</button></div></td>
+<td class="cell" data-cat="b"><span class="none">—</span></td>
+<td class="cell" data-cat="b"><div class="chipslot"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=141110&q=1&word=%E8%B2%A1%E5%A4%A7%E6%B0%A3%E7%B2%97" target="_blank" rel="noopener" aria-label="財大氣粗，開啟教育部辭典"><span class="word">財大氣粗</span><span class="phon"><span class="syl">ㄘㄞˊ</span> <span class="syl">ㄉㄚˋ</span> <span class="syl">ㄑㄧˋ</span> <span class="syl">ㄘㄨ</span></span><span class="def">仗著有錢，氣勢凌人。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="b"><div class="chipslot"><a class="chip" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=489&q=1" target="_blank" rel="noopener" aria-label="永垂不朽，開啟教育部辭典"><span class="word">永垂不朽</span><span class="phon"><span class="syl">ㄩㄥˇ</span> <span class="syl">ㄔㄨㄟˊ</span> <span class="syl">ㄅㄨˋ</span> <span class="syl">ㄒㄧㄡˇ</span></span><span class="def">名聲或事蹟永遠流傳。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="b"><span class="none">—</span></td>
+</tr>
+            <tr><th class="rowhead" scope="row"><span class="cat cat-c">c</span>語詞</th>
+<td class="cell" data-cat="c"><div class="chipslot"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=18636&q=1&word=%E9%8C%B6%E5%B8%B6" target="_blank" rel="noopener" aria-label="錶帶，開啟教育部辭典"><span class="word">錶帶</span><span class="phon"><span class="syl">ㄅㄧㄠˇ</span> <span class="syl">ㄉㄞˋ</span></span><span class="def">把錶固定在手腕上的帶子。</span><span class="go">教育部辭典 ↗</span></a><button class="badge badge-rec" type="button" data-word="錶帶" data-reason="「手錶」「懷錶」是生字造詞，「金錶」「錶鍊」課文已用；改挑「錶帶」：兩個字、生活常用，也完全避開課本詞。" aria-expanded="false" aria-label="看「錶帶」的建議原因">★ 建議</button></div></td>
+<td class="cell" data-cat="c"><div class="chipslot"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=148201&q=1&word=%E9%BB%AF%E6%B7%A1" target="_blank" rel="noopener" aria-label="黯淡，開啟教育部辭典"><span class="word">黯淡</span><span class="phon"><span class="syl">ㄢˋ</span> <span class="syl">ㄉㄢˋ</span></span><span class="def">陳舊灰暗、不明亮的樣子。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="c"><div class="chipslot"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=112369&q=1&word=%E7%82%AB%E7%9B%AE" target="_blank" rel="noopener" aria-label="炫目，開啟教育部辭典"><span class="word">炫目</span><span class="phon"><span class="syl">ㄒㄩㄢˋ</span> <span class="syl">ㄇㄨˋ</span></span><span class="def">光彩耀眼，使人看不清楚。</span><span class="go">教育部辭典 ↗</span></a><button class="badge badge-rec" type="button" data-word="炫目" data-reason="「炫耀」課本已用；「炫目」最常見，兩個字好寫，也能接「光彩炫目」的語感。" aria-expanded="false" aria-label="看「炫目」的建議原因">★ 建議</button></div></td>
+<td class="cell" data-cat="c"><div class="chipslot"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=141119&q=1&word=%E8%B2%A1%E5%8A%9B" target="_blank" rel="noopener" aria-label="財力，開啟教育部辭典"><span class="word">財力</span><span class="phon"><span class="syl">ㄘㄞˊ</span> <span class="syl">ㄌㄧˋ</span></span><span class="def">資金、錢財的數量。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="c"><div class="chipslot"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=105681&q=1&word=%E4%B8%8B%E5%9E%82" target="_blank" rel="noopener" aria-label="下垂，開啟教育部辭典"><span class="word">下垂</span><span class="phon"><span class="syl">ㄒㄧㄚˋ</span> <span class="syl">ㄔㄨㄟˊ</span></span><span class="def">一頭往下墜。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="c"><div class="chipslot"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=112205&q=1&word=%E6%87%B8%E7%80%91" target="_blank" rel="noopener" aria-label="懸瀑，開啟教育部辭典"><span class="word">懸瀑</span><span class="phon"><span class="syl">ㄒㄩㄢˊ</span> <span class="syl">ㄆㄨˋ</span></span><span class="def">從高處垂下的水流；瀑布。</span><span class="go">教育部辭典 ↗</span></a><button class="badge badge-rec" type="button" data-word="懸瀑" data-reason="「瀑布」是課本語詞，「飛瀑」是生字造詞；改挑「懸瀑」：兩個字，意思清楚又不重複。" aria-expanded="false" aria-label="看「懸瀑」的建議原因">★ 建議</button></div></td>
+</tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  <section class="sheet" id="p40">
+      <div class="sheet-head">
+        <h2>第 40 頁</h2>
+        <span class="pill">7 個生字</span>
+        <p>照片 2 · 「禱」「鬍」沒有合適成語；「祈禱」避開課本的「禱告」，「八字鬍」避開「吹鬍子」。</p>
+      </div>
+      <p class="hint">← 左右滑動看全部生字 →</p>
+      <div class="scroll">
+        <table style="--cols:7">
+          <thead>
+            <tr><th class="rowhead top" scope="col">生字</th><th class="char" scope="col"><span class="zi">禱</span><span class="phon"><span class="syl">ㄉㄠˇ</span></span></th><th class="char" scope="col"><span class="zi">司</span><span class="phon"><span class="syl">ㄙ</span></span></th><th class="char" scope="col"><span class="zi">貨</span><span class="phon"><span class="syl">ㄏㄨㄛˋ</span></span></th><th class="char" scope="col"><span class="zi">逝</span><span class="phon"><span class="syl">ㄕˋ</span></span></th><th class="char" scope="col"><span class="zi">盈</span><span class="phon"><span class="syl">ㄧㄥˊ</span></span></th><th class="char" scope="col"><span class="zi">鬍</span><span class="phon"><span class="syl">ㄏㄨˊ</span></span></th><th class="char" scope="col"><span class="zi">衛</span><span class="phon"><span class="syl">ㄨㄟˋ</span></span></th></tr>
+          </thead>
+          <tbody>
+
+            <tr><th class="rowhead" scope="row"><span class="cat cat-a">a</span>成語</th>
+<td class="cell" data-cat="a"><span class="none">—</span></td>
+<td class="cell" data-cat="a"><div class="chipslot"><a class="chip" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=27&q=1" target="_blank" rel="noopener" aria-label="司空見慣，開啟教育部辭典"><span class="word">司空見慣</span><span class="phon"><span class="syl">ㄙ</span> <span class="syl">ㄎㄨㄥ</span> <span class="syl">ㄐㄧㄢˋ</span> <span class="syl">ㄍㄨㄢˋ</span></span><span class="def">經常看到，不覺得稀奇。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="a"><div class="chipslot"><a class="chip" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=42&q=1" target="_blank" rel="noopener" aria-label="奇貨可居，開啟教育部辭典"><span class="word">奇貨可居</span><span class="phon"><span class="syl">ㄑㄧˊ</span> <span class="syl">ㄏㄨㄛˋ</span> <span class="syl">ㄎㄜˇ</span> <span class="syl">ㄐㄩ</span></span><span class="def">把稀有貨品囤起來，等好價錢。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="a"><span class="none">—</span></td>
+<td class="cell" data-cat="a"><div class="chipslot"><a class="chip" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=686&q=1" target="_blank" rel="noopener" aria-label="惡貫滿盈，開啟教育部辭典"><span class="word">惡貫滿盈</span><span class="phon"><span class="syl">ㄜˋ</span> <span class="syl">ㄍㄨㄢˋ</span> <span class="syl">ㄇㄢˇ</span> <span class="syl">ㄧㄥˊ</span></span><span class="def">壞事做盡，罪惡深重。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="a"><span class="none">—</span></td>
+<td class="cell" data-cat="a"><div class="chipslot"><a class="chip" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1195&q=1" target="_blank" rel="noopener" aria-label="精衛填海，開啟教育部辭典"><span class="word">精衛填海</span><span class="phon"><span class="syl">ㄐㄧㄥ</span> <span class="syl">ㄨㄟˋ</span> <span class="syl">ㄊㄧㄢˊ</span> <span class="syl">ㄏㄞˇ</span></span><span class="def">精衛鳥銜石填海；比喻意志堅定。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+</tr>
+            <tr><th class="rowhead" scope="row"><span class="cat cat-b">b</span>四字語詞</th>
+<td class="cell" data-cat="b"><span class="none">—</span></td>
+<td class="cell" data-cat="b"><div class="chipslot"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=68385&q=1&word=%E5%90%84%E5%8F%B8%E5%85%B6%E4%BA%8B" target="_blank" rel="noopener" aria-label="各司其事，開啟教育部辭典"><span class="word">各司其事</span><span class="phon"><span class="syl">ㄍㄜˋ</span> <span class="syl">ㄙ</span> <span class="syl">ㄑㄧˊ</span> <span class="syl">ㄕˋ</span></span><span class="def">各自負責自己的職務。</span><span class="go">教育部辭典 ↗</span></a><button class="badge badge-rec" type="button" data-word="各司其事" data-reason="「司儀」是生字造詞；「各司其事」四字，能練「司＝掌管」，也對應課文人物各做各的事。" aria-expanded="false" aria-label="看「各司其事」的建議原因">★ 建議</button></div></td>
+<td class="cell" data-cat="b"><div class="chipslot"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=84501&q=1&word=%E8%B2%A8%E7%9C%9F%E5%83%B9%E5%AF%A6" target="_blank" rel="noopener" aria-label="貨真價實，開啟教育部辭典"><span class="word">貨真價實</span><span class="phon"><span class="syl">ㄏㄨㄛˋ</span> <span class="syl">ㄓㄣ</span> <span class="syl">ㄐㄧㄚˋ</span> <span class="syl">ㄕˊ</span></span><span class="def">貨品真實，價格合理。</span><span class="go">教育部辭典 ↗</span></a><button class="badge badge-rec" type="button" data-word="貨真價實" data-reason="「百貨公司」「貨物」課本已用；「貨真價實」四字常用，買東西時常說。" aria-expanded="false" aria-label="看「貨真價實」的建議原因">★ 建議</button></div></td>
+<td class="cell" data-cat="b"><div class="chipslot"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=129702&q=1&word=%E7%A8%8D%E7%B8%B1%E5%8D%B3%E9%80%9D" target="_blank" rel="noopener" aria-label="稍縱即逝，開啟教育部辭典"><span class="word">稍縱即逝</span><span class="phon"><span class="syl">ㄕㄠ</span> <span class="syl">ㄗㄨㄥˋ</span> <span class="syl">ㄐㄧˊ</span> <span class="syl">ㄕˋ</span></span><span class="def">一放鬆就消失；形容時間或機會容易錯過。</span><span class="go">教育部辭典 ↗</span></a><button class="badge badge-rec" type="button" data-word="稍縱即逝" data-reason="「飛逝」課本已出現；「稍縱即逝」四字，意思更具體，常用來提醒把握時間。" aria-expanded="false" aria-label="看「稍縱即逝」的建議原因">★ 建議</button></div></td>
+<td class="cell" data-cat="b"><div class="chipslot"><a class="chip rec" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=26447&q=1" target="_blank" rel="noopener" aria-label="熱淚盈眶，開啟教育部辭典"><span class="word">熱淚盈眶</span><span class="phon"><span class="syl">ㄖㄜˋ</span> <span class="syl">ㄌㄟˋ</span> <span class="syl">ㄧㄥˊ</span> <span class="syl">ㄎㄨㄤ</span></span><span class="def">感動得眼淚充滿眼眶。</span><span class="go">教育部辭典 ↗</span></a><button class="badge badge-rec" type="button" data-word="熱淚盈眶" data-reason="「輕盈」課本已用；「熱淚盈眶」四字，畫面感強，也能練「盈＝充滿」。" aria-expanded="false" aria-label="看「熱淚盈眶」的建議原因">★ 建議</button></div></td>
+<td class="cell" data-cat="b"><span class="none">—</span></td>
+<td class="cell" data-cat="b"><div class="chipslot"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=161453&q=1&word=%E8%A1%9B%E6%98%9F%E5%B0%8E%E8%88%AA" target="_blank" rel="noopener" aria-label="衛星導航，開啟教育部辭典"><span class="word">衛星導航</span><span class="phon"><span class="syl">ㄨㄟˋ</span> <span class="syl">ㄒㄧㄥ</span> <span class="syl">ㄉㄠˇ</span> <span class="syl">ㄏㄤˊ</span></span><span class="def">用衛星訊號判斷位置、指引路線。</span><span class="go">教育部辭典 ↗</span></a><button class="badge badge-rec" type="button" data-word="衛星導航" data-reason="「守衛」課本已用；「衛星導航」四字，生活常見（手機、車上），好懂。" aria-expanded="false" aria-label="看「衛星導航」的建議原因">★ 建議</button></div></td>
+</tr>
+            <tr><th class="rowhead" scope="row"><span class="cat cat-c">c</span>語詞</th>
+<td class="cell" data-cat="c"><div class="chipslot"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=98411&q=1&word=%E7%A5%88%E7%A6%B1" target="_blank" rel="noopener" aria-label="祈禱，開啟教育部辭典"><span class="word">祈禱</span><span class="phon"><span class="syl">ㄑㄧˊ</span> <span class="syl">ㄉㄠˇ</span></span><span class="def">向神求福或表達心願。</span><span class="go">教育部辭典 ↗</span></a><button class="badge badge-rec" type="button" data-word="祈禱" data-reason="「禱告」「上帝」課本已出現，改挑同義的「祈禱」，意思一樣但不重複；這個字沒有合適成語，a 從缺。" aria-expanded="false" aria-label="看「祈禱」的建議原因">★ 建議</button></div></td>
+<td class="cell" data-cat="c"><div class="chipslot"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=143139&q=1&word=%E5%8F%B8%E6%A9%9F" target="_blank" rel="noopener" aria-label="司機，開啟教育部辭典"><span class="word">司機</span><span class="phon"><span class="syl">ㄙ</span> <span class="syl">ㄐㄧ</span></span><span class="def">開車的人。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="c"><div class="chipslot"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=84503&q=1&word=%E8%B2%A8%E8%BB%8A" target="_blank" rel="noopener" aria-label="貨車，開啟教育部辭典"><span class="word">貨車</span><span class="phon"><span class="syl">ㄏㄨㄛˋ</span> <span class="syl">ㄔㄜ</span></span><span class="def">載運貨物的車輛。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="c"><div class="chipslot"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=63436&q=1&word=%E6%B5%81%E9%80%9D" target="_blank" rel="noopener" aria-label="流逝，開啟教育部辭典"><span class="word">流逝</span><span class="phon"><span class="syl">ㄌㄧㄡˊ</span> <span class="syl">ㄕˋ</span></span><span class="def">時間像流水一樣過去。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="c"><div class="chipslot"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=158111&q=1&word=%E7%9B%88%E9%A4%98" target="_blank" rel="noopener" aria-label="盈餘，開啟教育部辭典"><span class="word">盈餘</span><span class="phon"><span class="syl">ㄧㄥˊ</span> <span class="syl">ㄩˊ</span></span><span class="def">收入扣除支出後剩下的錢。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="c"><div class="chipslot"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=12131&q=1&word=%E5%85%AB%E5%AD%97%E9%AC%8D" target="_blank" rel="noopener" aria-label="八字鬍，開啟教育部辭典"><span class="word">八字鬍</span><span class="phon"><span class="syl">ㄅㄚ</span> <span class="syl">ㄗˋ</span> <span class="syl">ㄏㄨˊ</span></span><span class="def">上脣兩撇像「八」字的鬍子。</span><span class="go">教育部辭典 ↗</span></a><button class="badge badge-rec" type="button" data-word="八字鬍" data-reason="「鬍子」「吹鬍子」課本已出現；「八字鬍」三個字，具體好想像，也避開重複。" aria-expanded="false" aria-label="看「八字鬍」的建議原因">★ 建議</button></div></td>
+<td class="cell" data-cat="c"><div class="chipslot"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=161466&q=1&word=%E8%A1%9B%E7%94%9F" target="_blank" rel="noopener" aria-label="衛生，開啟教育部辭典"><span class="word">衛生</span><span class="phon"><span class="syl">ㄨㄟˋ</span> <span class="syl">ㄕㄥ</span></span><span class="def">維護健康、保持清潔。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+</tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  <section class="sheet" id="p41">
+      <div class="sheet-head">
+        <h2>第 41 頁</h2>
+        <span class="pill">5 個生字</span>
+        <p>照片 3 · 「訝」只有語詞可用，a、b 從缺；「恍如隔世」避開課本的「恍然大悟」。</p>
+      </div>
+      <p class="hint">← 左右滑動看全部生字 →</p>
+      <div class="scroll">
+        <table style="--cols:5">
+          <thead>
+            <tr><th class="rowhead top" scope="col">生字</th><th class="char" scope="col"><span class="zi">昂</span><span class="phon"><span class="syl">ㄤˊ</span></span></th><th class="char" scope="col"><span class="zi">悟</span><span class="phon"><span class="syl">ㄨˋ</span></span></th><th class="char" scope="col"><span class="zi">恍</span><span class="phon"><span class="syl">ㄏㄨㄤˇ</span></span></th><th class="char" scope="col"><span class="zi">訝</span><span class="phon"><span class="syl">ㄧㄚˋ</span></span></th><th class="char" scope="col"><span class="zi">帝</span><span class="phon"><span class="syl">ㄉㄧˋ</span></span></th></tr>
+          </thead>
+          <tbody>
+
+            <tr><th class="rowhead" scope="row"><span class="cat cat-a">a</span>成語</th>
+<td class="cell" data-cat="a"><div class="chipslot"><a class="chip" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1309&q=1" target="_blank" rel="noopener" aria-label="氣宇軒昂，開啟教育部辭典"><span class="word">氣宇軒昂</span><span class="phon"><span class="syl">ㄑㄧˋ</span> <span class="syl">ㄩˇ</span> <span class="syl">ㄒㄩㄢ</span> <span class="syl">ㄤˊ</span></span><span class="def">神采洋溢、氣度不凡。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="a"><div class="chipslot"><a class="chip" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1067&q=1" target="_blank" rel="noopener" aria-label="執迷不悟，開啟教育部辭典"><span class="word">執迷不悟</span><span class="phon"><span class="syl">ㄓˊ</span> <span class="syl">ㄇㄧˊ</span> <span class="syl">ㄅㄨˋ</span> <span class="syl">ㄨˋ</span></span><span class="def">堅持錯誤想法而不醒悟。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="a"><span class="none">—</span></td>
+<td class="cell" data-cat="a"><span class="none">—</span></td>
+<td class="cell" data-cat="a"><div class="chipslot"><a class="chip rec" href="https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=17246&q=1" target="_blank" rel="noopener" aria-label="三皇五帝，開啟教育部辭典"><span class="word">三皇五帝</span><span class="phon"><span class="syl">ㄙㄢ</span> <span class="syl">ㄏㄨㄤˊ</span> <span class="syl">ㄨˇ</span> <span class="syl">ㄉㄧˋ</span></span><span class="def">古代傳說中的幾位帝王。</span><span class="go">教育部辭典 ↗</span></a><button class="badge badge-rec" type="button" data-word="三皇五帝" data-reason="「上帝」課本已用；「三皇五帝」四字，社會課也會提到，能把「帝」放進歷史脈絡。" aria-expanded="false" aria-label="看「三皇五帝」的建議原因">★ 建議</button></div></td>
+</tr>
+            <tr><th class="rowhead" scope="row"><span class="cat cat-b">b</span>四字語詞</th>
+<td class="cell" data-cat="b"><div class="chipslot"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=148294&q=1&word=%E6%98%82%E9%A6%96%E9%97%8A%E6%AD%A5" target="_blank" rel="noopener" aria-label="昂首闊步，開啟教育部辭典"><span class="word">昂首闊步</span><span class="phon"><span class="syl">ㄤˊ</span> <span class="syl">ㄕㄡˇ</span> <span class="syl">ㄎㄨㄛˋ</span> <span class="syl">ㄅㄨˋ</span></span><span class="def">抬頭挺胸，大步向前。</span><span class="go">教育部辭典 ↗</span></a><button class="badge badge-rec" type="button" data-word="昂首闊步" data-reason="「昂貴」課本已用；「昂首闊步」四字，動作畫面清楚，比「氣宇軒昂」好寫。" aria-expanded="false" aria-label="看「昂首闊步」的建議原因">★ 建議</button></div></td>
+<td class="cell" data-cat="b"><div class="chipslot"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=41567&q=1&word=%E5%A4%A7%E5%BE%B9%E5%A4%A7%E6%82%9F" target="_blank" rel="noopener" aria-label="大徹大悟，開啟教育部辭典"><span class="word">大徹大悟</span><span class="phon"><span class="syl">ㄉㄚˋ</span> <span class="syl">ㄔㄜˋ</span> <span class="syl">ㄉㄚˋ</span> <span class="syl">ㄨˋ</span></span><span class="def">徹底明白、完全醒悟。</span><span class="go">教育部辭典 ↗</span></a><button class="badge badge-rec" type="button" data-word="大徹大悟" data-reason="「恍然大悟」課本已出現；「大徹大悟」四字，意思更徹底，也避開課本詞。" aria-expanded="false" aria-label="看「大徹大悟」的建議原因">★ 建議</button></div></td>
+<td class="cell" data-cat="b"><div class="chipslot"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=86679&q=1&word=%E6%81%8D%E5%A6%82%E9%9A%94%E4%B8%96" target="_blank" rel="noopener" aria-label="恍如隔世，開啟教育部辭典"><span class="word">恍如隔世</span><span class="phon"><span class="syl">ㄏㄨㄤˇ</span> <span class="syl">ㄖㄨˊ</span> <span class="syl">ㄍㄜˊ</span> <span class="syl">ㄕˋ</span></span><span class="def">好像隔了一個世代，變化很大。</span><span class="go">教育部辭典 ↗</span></a><button class="badge badge-rec" type="button" data-word="恍如隔世" data-reason="「恍然大悟」課本已用；「恍如隔世」四字，能表達景物變化很大，寫遊記好用。" aria-expanded="false" aria-label="看「恍如隔世」的建議原因">★ 建議</button></div></td>
+<td class="cell" data-cat="b"><span class="none">—</span></td>
+<td class="cell" data-cat="b"><span class="none">—</span></td>
+</tr>
+            <tr><th class="rowhead" scope="row"><span class="cat cat-c">c</span>語詞</th>
+<td class="cell" data-cat="c"><div class="chipslot"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=69082&q=1&word=%E9%AB%98%E6%98%82" target="_blank" rel="noopener" aria-label="高昂，開啟教育部辭典"><span class="word">高昂</span><span class="phon"><span class="syl">ㄍㄠ</span> <span class="syl">ㄤˊ</span></span><span class="def">價格高；也指情緒激動高揚。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="c"><div class="chipslot"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=159979&q=1&word=%E6%82%9F%E6%80%A7" target="_blank" rel="noopener" aria-label="悟性，開啟教育部辭典"><span class="word">悟性</span><span class="phon"><span class="syl">ㄨˋ</span> <span class="syl">ㄒㄧㄥˋ</span></span><span class="def">領會、理解事物的能力。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="c"><div class="chipslot"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=86672&q=1&word=%E6%81%8D%E6%83%9A" target="_blank" rel="noopener" aria-label="恍惚，開啟教育部辭典"><span class="word">恍惚</span><span class="phon"><span class="syl">ㄏㄨㄤˇ</span> <span class="syl">˙ㄏㄨ</span></span><span class="def">神志不清或隱約模糊。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+<td class="cell" data-cat="c"><div class="chipslot"><a class="chip rec" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=152310&q=1&word=%E8%A8%9D%E7%95%B0" target="_blank" rel="noopener" aria-label="訝異，開啟教育部辭典"><span class="word">訝異</span><span class="phon"><span class="syl">ㄧㄚˋ</span> <span class="syl">ㄧˋ</span></span><span class="def">覺得意外、奇怪。</span><span class="go">教育部辭典 ↗</span></a><button class="badge badge-rec" type="button" data-word="訝異" data-reason="「驚訝」課本已出現；「訝異」意思相同但字形不同，兩個字好寫；這個字沒有合適成語，a、b 從缺。" aria-expanded="false" aria-label="看「訝異」的建議原因">★ 建議</button></div></td>
+<td class="cell" data-cat="c"><div class="chipslot"><a class="chip" href="https://dict.revised.moe.edu.tw/dictView.jsp?ID=45545&q=1&word=%E5%B8%9D%E4%BD%8D" target="_blank" rel="noopener" aria-label="帝位，開啟教育部辭典"><span class="word">帝位</span><span class="phon"><span class="syl">ㄉㄧˋ</span> <span class="syl">ㄨㄟˋ</span></span><span class="def">皇帝的位子。</span><span class="go">教育部辭典 ↗</span></a></div></td>
+</tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+
+</div>
+
+<footer>
+  <p>資料來源：<a href="https://dict.idioms.moe.edu.tw/" target="_blank" rel="noopener">教育部《成語典》</a>、
+  <a href="https://dict.revised.moe.edu.tw/" target="_blank" rel="noopener">教育部《重編國語辭典修訂本》</a>。
+  釋義為簡要整理，完整解釋、典故與例句請點各字詞連結。</p>
+  <p>排列方式：每個生字一欄，a 成語 → b 四字語詞 → c 語詞；第 11 課課文、語詞表與生字造詞已出現的詞都已避開。</p>
+  <p>小提醒：教育部辭典偶爾會先給空白頁，按一下重新整理（或再點一次連結）就會出現內容。</p>
+  <p><a href="index.html">← 回目錄</a></p>
+</footer>
+
+
+<div class="reason" id="reason" hidden>
+  <div class="reason-card" role="dialog" aria-modal="false" aria-labelledby="reason-word">
+    <button class="reason-close" type="button" id="reason-close" aria-label="關閉建議原因">×</button>
+    <span class="reason-kicker">★ 建議原因</span>
+    <strong class="reason-word" id="reason-word"></strong>
+    <p class="reason-text" id="reason-text"></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var btn = document.getElementById('density');
+  var KEY = 'ch-shengzi11-density';
+  function apply(fit) {
+    document.body.classList.toggle('fit', fit);
+    btn.textContent = fit ? '切換大字（好抄寫）' : '切換全覽（一頁看全部生字）';
+    btn.setAttribute('aria-pressed', fit ? 'true' : 'false');
+  }
+  var saved = false;
+  try { saved = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  apply(saved);
+  btn.addEventListener('click', function () {
+    var fit = !document.body.classList.contains('fit');
+    apply(fit);
+    try { localStorage.setItem(KEY, fit ? '1' : '0'); } catch (e) {}
+  });
+})();
+
+(function () {
+  var panel = document.getElementById('reason');
+  var wordEl = document.getElementById('reason-word');
+  var textEl = document.getElementById('reason-text');
+  var closeBtn = document.getElementById('reason-close');
+  var current = null;
+
+  function close() {
+    if (!current) return;
+    current.setAttribute('aria-expanded', 'false');
+    current = null;
+    panel.hidden = true;
+  }
+
+  function open(badge) {
+    if (current === badge) { close(); return; }
+    if (current) current.setAttribute('aria-expanded', 'false');
+    wordEl.textContent = badge.getAttribute('data-word');
+    textEl.textContent = badge.getAttribute('data-reason');
+    panel.hidden = false;
+    badge.setAttribute('aria-expanded', 'true');
+    current = badge;
+  }
+
+  document.addEventListener('click', function (e) {
+    var badge = e.target.closest ? e.target.closest('.badge-rec') : null;
+    if (badge) {
+      e.preventDefault();
+      open(badge);
+      return;
+    }
+    if (!panel.hidden && !e.target.closest('.reason-card')) close();
+  });
+
+  closeBtn.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') close();
+  });
+})();
+</script>
+</body>
+</html>

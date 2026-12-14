@@ -4,7 +4,7 @@ description: >-
   為國語課本生字建立「a 成語／b 四字語詞／c 語詞」對照表，並為課本語詞建立
   「解釋＋例句」頁：一律查教育部《成語典》《重編國語辭典修訂本》（簡編本只補
   例句），每個生字最多 3 個選項並標一個★建議，且必須避開課本已出現的詞語。
-  Use when 更新 ch/2026-12-07-shengzi.html、ch/index.html 目錄，或新增
+  Use when 更新 ch/*-shengzi*.html、ch/index.html 目錄，或新增
   ch/YYYY-MM-DD-*.html 語詞頁、查生字造詞、查語詞解釋、
   維護禁用詞清單，或需要新增「不能使用／查不到」的查找規則。
 ---
@@ -16,7 +16,7 @@ description: >-
 | 產出 | 檔案 | 內容 |
 |---|---|---|
 | 目錄 | [`ch/index.html`](../../index.html) | **只有目錄**，依日期新→舊列出各主題，不放大段內容 |
-| 生字表 | [`ch/2026-12-07-shengzi.html`](../../2026-12-07-shengzi.html) | 每個生字 **a 成語 → b 四字語詞 → c 語詞** 三層對照 |
+| 生字表 | `ch/YYYY-MM-DD-shengzi*.html`（例：[`2026-12-07-shengzi.html`](../../2026-12-07-shengzi.html)、[`2026-12-14-shengzi11.html`](../../2026-12-14-shengzi11.html)） | 每個生字 **a 成語 → b 四字語詞 → c 語詞** 三層對照 |
 | 語詞解釋頁 | `ch/YYYY-MM-DD-<英文slug>.html` | 每個課本語詞的注音、白話釋義、例句、辭典連結 |
 
 **檔案命名**：內容頁一律 `YYYY-MM-DD-英文小寫slug.html`，日期用「建立／改版當天」，
@@ -88,7 +88,8 @@ https://pedia.cloud.edu.tw/Bookmark/TCollection?TextNameId=<TextNameId>
 3. **過濾**：禁用詞、倒裝／同義改寫、過度冷僻、負面不雅、非教育部來源。
 4. **選 3 個＋1 個★**：照「常見、好寫、四字」排序。
 5. **抓資料**：用 `meta[name=Description]` 取得官方注音與釋義，再改寫成白話。
-6. **產生頁面**：更新 `ch/2026-12-07-shengzi.html`（表格、連結、★ 原因、從缺註記）。
+6. **產生頁面**：新增 `ch/YYYY-MM-DD-shengzi*.html`（表格、連結、★ 原因、從缺註記），
+   並在 `ch/index.html` 目錄最上面加一張卡；舊課的頁面保留，不覆蓋。
 7. **驗收**：
    - 跑 `python3 ch/skills/shengzi-lookup/check_exclusions.py`（0 命中）。
    - 每個連結的 `meta` 標題與詞相符、ID 正確。
@@ -279,3 +280,6 @@ python3 ch/skills/shengzi-lookup/check_exclusions.py
   「0 byte 重試、`search.jsp` 單筆跳轉取 ID、代理只讀官方內容」；第七節新增 9 條規則。
 - **2026-12-08** 改為「目錄＋日期內容頁」結構：`index.html` 只做目錄（新→舊），內容移到
   `2026-12-08-vocabulary-definitions.html`，生字表改名 `2026-12-07-shengzi.html`。
+- **2026-12-14** 新增第 11 課〈耶誕禮物〉生字頁 `2026-12-14-shengzi11.html`（18 字、40 個選項）。
+  生字表改為「每課一份日期檔」，`check_exclusions.py` 預設掃描 `ch/*-shengzi*.html`；
+  禁用詞補第 11 課課文、語詞表與生字造詞。
