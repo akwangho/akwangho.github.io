@@ -255,6 +255,12 @@ export default function App() {
                   <button key={v} disabled={!ready} onClick={() => start(v)} className="rounded-full bg-white/90 px-4 py-1.5 font-semibold text-slate-800 shadow hover:bg-yellow-200">{n}</button>
                 ))}
               </div>
+              <a
+                href="2027-01-02-attack-of-the-leftover-monster-learning.html"
+                className="rounded-full border-2 border-yellow-300 bg-slate-900/70 px-5 py-2 font-bold text-yellow-200 shadow backdrop-blur transition hover:bg-slate-800"
+              >
+                📜 學習網頁：劇本・單字・遊戲 ➜
+              </a>
               <p className="text-sm text-white/90">選角色可以練習台詞：輪到你時，電腦會安靜等你唸。請開啟喇叭 🔊（空白鍵：播放／暫停，←→：上一句／下一句）</p>
             </div>
           </div>
@@ -276,6 +282,7 @@ export default function App() {
             ))}
             <button className={chip(more)} onClick={() => setMore(!more)}>⚙️ 設定</button>
             <button className={btn} onClick={() => setShowScript(true)}>📜 劇本</button>
+            <a className={btn} href="2027-01-02-attack-of-the-leftover-monster-learning.html" title="劇本朗讀、單字卡、遊戲">📖 學習網頁</a>
           </div>
           {more && (
           <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">

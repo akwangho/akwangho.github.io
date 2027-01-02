@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-display: "Baloo 2", "Noto Sans TC", "PingFang TC", sans-serif;
+}
+
+body {
+  background-color: #fff7e0;
+  background-image: radial-gradient(#fcd34d55 3px, transparent 3px), radial-gradient(#86efac66 4px, transparent 4px);
+  background-size: 46px 46px, 70px 70px;
+  color: #1e293b;
+}
+
+button {
+  cursor: pointer;
+}
+
+@layer components {
+  .card {
+    @apply rounded-3xl border-4 border-white bg-white/95 p-4 shadow-lg;
+  }
+  .btn {
+    @apply rounded-full px-4 py-2 font-bold shadow transition active:scale-95;
+  }
+}
+
+.pop {
+  animation: pop 0.3s ease-out;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
