@@ -1,4 +1,5 @@
 import type { Line, Music, Who } from "./script";
+import TIMINGS from "./audio/timings.json";
 
 let ctx: AudioContext | null = null;
 let master: GainNode, musicBus: GainNode, sfxBus: GainNode;
@@ -11,6 +12,11 @@ let curAudio: HTMLAudioElement | null = null;
 // Pre-recorded human voices (Microsoft neural TTS via edge-tts, one mp3 per dialogue line).
 // Inlined as data URIs by vite-plugin-singlefile at build time.
 const LINE_AUDIO = import.meta.glob("./audio/*.mp3", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+
+// Word-level timestamps from the TTS engine (scripts/gen-voices.py):
+// d = audio duration in seconds; w = [wordStartInSeconds, displayTextCharOffset][]
+type WordTiming = { d: number; w: [number, number][] };
+const WORD_TIMINGS = TIMINGS as unknown as Record<string, WordTiming>;
 
 export const settings = { voice: true, sfx: true, music: true };
 
@@ -272,8 +278,10 @@ export function performLine(line: Line, rate: number, muted: boolean, onChar: (i
   const wantVoice = !muted && settings.voice && line.kind !== "end" && !line.tune;
   // Human voice recording for this line; browser speechSynthesis is only a fallback.
   const audioUrl = wantVoice ? LINE_AUDIO[`./audio/line-${String(line.id).padStart(3, "0")}.mp3`] : undefined;
+  const timing = audioUrl ? WORD_TIMINGS[String(line.id)] : undefined;
   let realDur = 0;
   let useSynth = false;
+  let wordPtr = 0;
   const dur = line.tune ? melodyDur : est;
 
   if (audioUrl) {
@@ -313,11 +321,20 @@ export function performLine(line: Line, rate: number, muted: boolean, onChar: (i
     if (finished) return;
     if (ctx?.state === "suspended") return;
     const el = (performance.now() - start) / 1000;
-    const effDur = realDur || dur;
-    if (!boundary) onChar(Math.min(text.length, (el / (effDur * 0.9)) * text.length));
+    if (timing && timing.w.length) {
+      // word-exact karaoke: highlight each word exactly when the recording speaks it
+      const at = el * rate; // audio seconds (playbackRate = rate)
+      while (wordPtr < timing.w.length && at >= timing.w[wordPtr][0]) onChar(timing.w[wordPtr++][1]);
+    } else if (!boundary) {
+      // fallback: proportional highlight (songs span the whole melody)
+      const effDur = realDur || dur;
+      const prog = line.tune ? el / effDur : el / (effDur * 0.9);
+      onChar(Math.min(text.length, prog * text.length));
+    }
     // if the browser has no working voice, fall back to the timer
     const stuck = useSynth && !speechDone && ((el > est + 0.5 && !synth.speaking) || el > est * 2.5 + 3);
-    const min = realDur ? Math.max(minDur, realDur + 0.25) : minDur;
+    const known = timing?.d || realDur;
+    const min = known ? Math.max(minDur, known / rate + 0.25) : minDur;
     if (el >= min && (audioUrl || useSynth ? speechDone || stuck : el >= dur)) {
       finished = true;
       onChar(text.length);
