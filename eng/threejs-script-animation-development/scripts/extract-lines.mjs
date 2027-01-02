@@ -16,13 +16,23 @@ const LINES = mod.LINES;
 const spokenText = (s) =>
   s.replace(/\((clap|sing)\)\s*/g, "").replace(/\b[A-Z]{2,}\b/g, (w) => w.toLowerCase()).replace(/—/g, ", ");
 
+// Scene banners are spoken as-is ("Scene 1: The Sneaky Plan").
+// Headings keep only the inner announcement: 【Chant 1: Picky Eater Blues】（2-2-3 拍子）
+//   -> "Chant 1: Picky Eater Blues" (bracket notes/rhythm cues are not spoken).
+const headingSpoken = (s) => {
+  const m = s.match(/【(.+?)】/);
+  return (m ? m[1] : s).replace(/[（(][^）)]*[）)]/g, "").trim();
+};
+const spokenFor = (l) =>
+  l.kind === "heading" ? headingSpoken(l.text) : l.kind === "end" ? "" : spokenText(l.text);
+
 const rows = LINES.map((l, i) => ({
   id: i,
   kind: l.kind,
   speaker: l.speaker,
   who: l.who,
   text: l.text,
-  spoken: spokenText(l.text),
+  spoken: spokenFor(l),
   tune: l.tune ?? null,
 }));
 writeFileSync(new URL("./lines.json", import.meta.url), JSON.stringify(rows, null, 1));

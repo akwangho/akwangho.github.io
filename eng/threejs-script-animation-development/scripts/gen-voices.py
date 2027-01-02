@@ -82,7 +82,7 @@ def file_seconds(path: Path) -> float:
 
 lines = json.loads((ROOT / "scripts" / "lines.json").read_text())
 jobs = [l for l in lines
-        if l["kind"] in ("line", "title") and not l["tune"] and l["spoken"].strip()]
+        if l["kind"] in ("line", "title", "scene", "heading") and not l["tune"] and l["spoken"].strip()]
 
 sem = asyncio.Semaphore(4)
 timings: dict = {}
@@ -90,7 +90,8 @@ problems = []
 
 
 async def gen(l):
-    who = "n1" if l["kind"] == "title" else (l["who"] or ["n1"])[0]
+    # title/scene/heading announcements are read by the narrator (N1, Aria)
+    who = "n1" if l["kind"] in ("title", "scene", "heading") else (l["who"] or ["n1"])[0]
     voice, pitch, rate = VOICES.get(who, VOICES["n1"])
     path = OUT / f"line-{l['id']:03d}.mp3"
     async with sem:
